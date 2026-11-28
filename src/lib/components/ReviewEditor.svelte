@@ -57,6 +57,7 @@
 	import { nutrientAmounts, suggestDrinkTypes } from '$lib/utils/drink-facts';
 	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '$lib/content/soda';
 	import { fullSodaName, normalizeSodaName } from '$lib/utils/review-name';
+	import { formatBeerPrice } from '$lib/utils/price';
 	import { ratingFromAverage } from '$lib/utils/ratings';
 	import { decodeReviewImage } from '$lib/utils/image-upload';
 	import { encodeReviewWebp } from '$lib/utils/image-encode';
@@ -139,6 +140,7 @@
 			return terms.every((term) => name.includes(term));
 		});
 	});
+	const referencePrice = $derived(formatBeerPrice(referenceReview?.beerPriceKr) ?? undefined);
 	const referenceTasting = $derived(referenceReview?.sodaTasting);
 	const referenceLegacy = $derived(referenceReview?.sodaRatings);
 	let copyFields = $state<string[]>([]);
@@ -1293,6 +1295,7 @@
 							bind:volumeMl
 							{volumeRevision}
 							bind:beerPriceKr={price}
+							{referencePrice}
 							bind:isOnSale
 							prefix="review-1"
 							required

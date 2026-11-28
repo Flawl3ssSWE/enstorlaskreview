@@ -941,11 +941,16 @@ test('search finds a comparison by name and reviewer and keeps the current selec
 	await search.press('Enter');
 	await expect(dataStep).toHaveAttribute('aria-current', 'step');
 	await reference.selectOption('testsoda-robin');
+	await expect(page.getByLabel('Pris i kronor', { exact: true })).toHaveAccessibleDescription(
+		'Jämförelse 30 kr'
+	);
+	await expect(page.locator('#review-1-reference-price')).toBeVisible();
 	await search.fill('finns inte');
 	await expect(page.getByText('Inga recensioner matchar sökningen.')).toBeVisible();
 	await expect(reference).toHaveValue('testsoda-robin');
 	await page.getByRole('button', { name: '3. Smak', exact: true }).click();
 	await expect(page.locator('#tasting-taste-reference')).toHaveText(/Jämförelse:\s*0\/5/);
+	await expect(page.locator('#extra-value-reference')).not.toContainText('30 kr');
 	await search.clear();
 	await expect(
 		reference.getByRole('option', { name: 'Testläsk Hallonsoda – test', exact: true })
@@ -967,6 +972,17 @@ test('a reference shows comparable scores and copies only selected product facts
 	const referenceScore = page.locator('#tasting-taste-reference');
 	for (const width of [375, 1280]) {
 		await page.setViewportSize({ width, height: 812 });
+		const priceBadge = page.locator('#review-1-reference-price');
+		await expect(priceBadge).toHaveText('Jämförelse 20 kr');
+		await expect
+			.poll(() =>
+				priceBadge.evaluate((badge) => {
+					const price = badge.getBoundingClientRect();
+					const label = badge.previousElementSibling!.getBoundingClientRect();
+					return price.left >= label.right && price.top < label.bottom && price.bottom > label.top;
+				})
+			)
+			.toBe(true);
 		await expect(referenceScore.locator('..')).toContainText('3/5');
 		await expect
 			.poll(() =>
@@ -1001,6 +1017,7 @@ test('a reference shows comparable scores and copies only selected product facts
 		'Pappmugg'
 	);
 	await reference.selectOption('');
+	await expect(page.locator('#review-1-reference-price')).toHaveCount(0);
 	await expect(page.locator('#tasting-taste-reference')).toHaveCount(0);
 	const { json } = await exportJson(page);
 	expect(json).toMatchObject({

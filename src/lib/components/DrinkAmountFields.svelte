@@ -10,6 +10,7 @@
 		prefix,
 		volumeRevision = 0,
 		required = false,
+		referencePrice,
 		children
 	}: {
 		volumeMl?: number;
@@ -18,6 +19,7 @@
 		prefix: string;
 		volumeRevision?: number;
 		required?: boolean;
+		referencePrice?: string;
 		children?: import('svelte').Snippet;
 	} = $props();
 	let priceInput = $state('');
@@ -93,19 +95,30 @@
 		{/if}
 	</div>
 	{#if children}<div class="space-y-3">{@render children()}</div>{/if}
-	<label for={`${prefix}-price`}
-		>Pris i kronor{required ? '' : ' (valfritt)'}<input
+	<div>
+		<div class="flex items-baseline gap-2">
+			<label for={`${prefix}-price`}>Pris i kronor{required ? '' : ' (valfritt)'}</label>
+			{#if referencePrice}
+				<span
+					id={`${prefix}-reference-price`}
+					class="shrink-0 whitespace-nowrap rounded-md bg-accent-soft px-1.5 text-xs leading-5 tabular-nums text-ink"
+					>Jämförelse {referencePrice}</span
+				>
+			{/if}
+		</div>
+		<input
 			id={`${prefix}-price`}
 			bind:this={priceElement}
 			{required}
+			aria-describedby={referencePrice ? `${prefix}-reference-price` : undefined}
 			type="text"
 			inputmode="decimal"
 			value={priceInput}
 			oninput={updatePrice}
 			placeholder="12,5"
 			class={inputClass}
-		/></label
-	>
+		/>
+	</div>
 	<div class="sm:pt-8">
 		<label class="flex min-h-11 items-center gap-2">
 			<input type="checkbox" bind:checked={isOnSale} class="size-5 accent-ember" />
