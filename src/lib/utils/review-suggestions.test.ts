@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-	fullSodaName,
 	suggestBrand,
 	suggestContainer,
 	suggestIce,
+	suggestReviewSlug,
 	suggestSodaId,
 	suggestionValue
 } from './review-suggestions';
+import { fullSodaName } from './review-name';
 
 it('combines brand and name without repeating a brand already in the name', () => {
 	expect(fullSodaName('Zero', 'Coca Cola')).toBe('Coca Cola Zero');
@@ -15,6 +16,19 @@ it('combines brand and name without repeating a brand already in the name', () =
 });
 
 describe('editor suggestions', () => {
+	it('builds distinct review slugs for the same soda name from different brands', () => {
+		expect(suggestReviewSlug('Julmust Sockerfri', 'Apotekarnes', 'Anton')).toBe(
+			'apotekarnes-julmust-sockerfri-anton'
+		);
+		expect(suggestReviewSlug('Julmust Sockerfri', 'Nygårda', 'Anton')).toBe(
+			'nygarda-julmust-sockerfri-anton'
+		);
+		expect(suggestReviewSlug('Nygårda Julmust Sockerfri', 'Nygårda', 'Anton')).toBe(
+			'nygarda-julmust-sockerfri-anton'
+		);
+		expect(suggestReviewSlug('a'.repeat(200), 'Nygårda', 'Anton')).toMatch(/^nygarda-[a-]+-anton$/);
+		expect(suggestReviewSlug('a'.repeat(200), 'Nygårda', 'Anton')).toHaveLength(160);
+	});
 	it('matches normalized brand prefixes, preferring the longest', () => {
 		expect(suggestBrand('  CÓCA-COLA Zero', ['Cola', 'Coca Cola'])).toBe('Coca Cola');
 		expect(suggestBrand('Spirit of Sweden Fish', ['Spirit', 'Spirit of Sweden'])).toBe(

@@ -64,7 +64,7 @@ test('static RSS parses with all fixture reviews, absolute URLs and full text', 
 	for (const [index, review] of fixtures.entries()) {
 		const url = `${siteUrl}${encodeURIComponent(review.slug)}/`;
 		expect(parsed.items[index]).toMatchObject({
-			title: review.title,
+			title: review.slug === 'testlask-hallonsoda' ? 'Testläsk Hallonsoda' : review.title,
 			link: url,
 			guid: url,
 			permalink: 'true',

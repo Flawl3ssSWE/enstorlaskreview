@@ -1,13 +1,14 @@
 import type { DrinkContainer, ReviewContent } from '$lib/types/bar-review';
 import { generateSodaId } from './slug';
+import { fullSodaName, normalizeSodaName as normalize } from './review-name';
 
-const normalize = (value: string) =>
-	value
-		.normalize('NFD')
-		.replace(/\p{M}/gu, '')
-		.toLocaleLowerCase('sv')
-		.replace(/[^\p{L}\p{N}]+/gu, ' ')
-		.trim();
+export function suggestReviewSlug(title: string, brand: string, author: string): string {
+	const name = generateSodaId(fullSodaName(title, brand));
+	if (!name) return '';
+	const reviewer = generateSodaId(author).slice(0, 100).replace(/-$/, '');
+	const suffix = reviewer ? `-${reviewer}` : '';
+	return name.slice(0, 160 - suffix.length).replace(/-$/, '') + suffix;
+}
 
 export function suggestBrand(
 	title: string,
@@ -26,12 +27,6 @@ export function suggestBrand(
 			.filter((brand) => name === normalize(brand) || name.startsWith(`${normalize(brand)} `))
 			.sort((a, b) => normalize(b).length - normalize(a).length)[0] ?? ''
 	);
-}
-
-export function fullSodaName(title: string, brand: string): string {
-	const name = normalize(title);
-	const prefix = normalize(brand);
-	return !prefix || name === prefix || name.startsWith(`${prefix} `) ? title : `${brand} ${title}`;
 }
 
 export function suggestSodaId(

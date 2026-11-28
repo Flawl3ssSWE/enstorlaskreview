@@ -239,9 +239,11 @@ export function validateReview(value: unknown, filename: string): PublicReview {
 			if (data.sodaRatings !== undefined) fail('Använd en läskbetygsmodell per recension.');
 			const tasting = validateObject(
 				data.sodaTasting,
-				['profile', 'ratings', 'extras'],
-				'Läskbetyg v2'
+				['version', 'profile', 'ratings', 'extras'],
+				'Läskbetyg'
 			);
+			if (tasting.version !== undefined && tasting.version !== 3)
+				fail('Okänd version av läskbetyget.');
 			const range = { minimum: minimumRating };
 			validateRatings(tasting.profile, TASTING_PROFILE_METRICS, 'Smakprofil', range);
 			validateRatings(tasting.ratings, TASTING_RATING_METRICS, 'Delbetyg', range);

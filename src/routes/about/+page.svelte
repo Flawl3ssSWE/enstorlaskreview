@@ -5,7 +5,7 @@
 		OVERALL_RATING_LEVELS,
 		TASTING_REPURCHASE_POTENTIAL_LABELS,
 		TASTING_MIN_RATING,
-		TASTING_RATING_METRICS
+		TASTING_V3_METRICS
 	} from '$lib/review-metadata';
 </script>
 
@@ -34,18 +34,19 @@
 			<section>
 				<h2 class="text-2xl font-semibold text-ink">Hur fungerar betygen?</h2>
 				<p class="mt-2 text-secondary">
-					Läsken får ett helhetsbetyg mellan 0 och 3 muggar. För nya recensioner väger vi ihop fyra
+					Läsken får ett helhetsbetyg mellan 0 och 3 muggar. För nya recensioner väger vi ihop fem
 					delbetyg på skalan 1–5. Äldre recensioner behåller sin tidigare beräkning.
 				</p>
 				<ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-secondary">
-					{#each TASTING_RATING_METRICS as metric (metric.key)}
-						<li>{metric.label} <strong>{metric.weight} %</strong></li>
+					{#each TASTING_V3_METRICS as metric (metric.key)}
+						<li>{metric.label} <strong>{metric.weight.toLocaleString('sv-SE')} %</strong></li>
 					{/each}
 				</ul>
 				<p class="mt-3 text-secondary">
 					Smakprofilen beskriver hur tydligt sötma, surhet, kolsyra, fyllighet och beska märks. En
 					riktigt sur läsk kan få full poäng i balans om syran fungerar ihop med resten av smaken.
-					Namn, förpackning, prisvärdhet och återköpspotential visas separat i den nya modellen.
+					Prisvärdhet bedöms utifrån vad du betalade för den mängd du fick. Namn, förpackning och
+					återköpspotential visas separat från helhetsbetyget.
 				</p>
 				<ul class="mt-3 space-y-2 text-secondary">
 					{#each OVERALL_RATING_LEVELS as { rating, label } (rating)}

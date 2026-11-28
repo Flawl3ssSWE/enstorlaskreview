@@ -28,7 +28,7 @@ test('header category symbols explain themselves on focus and tap without invent
 	await expect(symbols.getByRole('button', { name: 'Om sockrad', exact: true })).toHaveCount(0);
 	await expect(facts).toContainText('Koffein: 32 mg/100 ml');
 	await expect(facts).not.toContainText('Koffein: 0');
-	await page.goto('hallonsoda/');
+	await page.goto('testlask-hallonsoda/');
 	await expect(page.getByRole('button', { name: 'Om energidryck', exact: true })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Om elektrolytdryck', exact: true })).toHaveCount(
 		0

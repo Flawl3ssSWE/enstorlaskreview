@@ -6,9 +6,8 @@
 		reviewScore,
 		selectReviewer,
 		favoriteLabel,
-		isSodaReview
+		reviewDisplayName
 	} from '$lib/content/soda';
-	import { fullSodaName } from '$lib/utils/review-suggestions';
 	import { capitalizeAuthorName } from '$lib/utils/authors';
 	import { onMount, onDestroy } from 'svelte';
 	import { watchUserLocation } from '$lib/client/user-location';
@@ -105,8 +104,6 @@
 	});
 
 	const normalize = (value: string) => value.toLowerCase();
-	const cardTitle = (review: PublicReview) =>
-		isSodaReview(review) ? fullSodaName(review.title, review.beerBrand ?? '') : review.title;
 	const normalizeSort = (value: string | null | undefined): ReviewSort => {
 		if (value === 'oldest' || value === 'score' || value === 'nearest') return value;
 		return 'latest';
@@ -170,7 +167,7 @@
 			? bars
 			: bars.filter((bar) => {
 					const haystack = [
-						cardTitle(bar),
+						reviewDisplayName(bar),
 						bar.location,
 						bar.description,
 						bar.beerBrand,
@@ -435,7 +432,7 @@
 					imagePriority={index === 0}
 					drink={bar}
 					distanceKm={distanceKm(userLocation.position, bar)}
-					title={cardTitle(bar)}
+					title={reviewDisplayName(bar)}
 					description={bar.description}
 					rating={bar.rating}
 					favorite={favoriteLabel(bar)}

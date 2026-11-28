@@ -8,6 +8,7 @@
 		beerPriceKr = $bindable(),
 		isOnSale = $bindable(false),
 		prefix,
+		volumeRevision = 0,
 		required = false,
 		children
 	}: {
@@ -15,6 +16,7 @@
 		beerPriceKr?: number;
 		isOnSale?: boolean;
 		prefix: string;
+		volumeRevision?: number;
 		required?: boolean;
 		children?: import('svelte').Snippet;
 	} = $props();
@@ -27,17 +29,17 @@
 		priceInput = (event.currentTarget as HTMLInputElement).value;
 		beerPriceKr = parsePriceInput(priceInput);
 	}
-	let customVolume = $state(false);
+	let customVolumeRevision = $state<number>();
 	const selectedVolume = $derived(
-		customVolume ||
+		customVolumeRevision === volumeRevision ||
 			(volumeMl !== undefined && !DRINK_VOLUMES_ML.some((value) => value === volumeMl))
 			? 'custom'
 			: String(volumeMl ?? '')
 	);
 	function selectVolume(event: Event) {
 		const value = (event.currentTarget as HTMLSelectElement).value;
-		customVolume = value === 'custom';
-		volumeMl = value === '' || customVolume ? undefined : Number(value);
+		customVolumeRevision = value === 'custom' ? volumeRevision : undefined;
+		volumeMl = value === '' || value === 'custom' ? undefined : Number(value);
 	}
 	let volumeElement: HTMLSelectElement;
 	$effect(() => {
@@ -84,7 +86,7 @@
 					step="any"
 					required
 					bind:value={volumeMl}
-					oninput={() => (customVolume = true)}
+					oninput={() => (customVolumeRevision = volumeRevision)}
 					class={inputClass}
 				/>
 			</label>

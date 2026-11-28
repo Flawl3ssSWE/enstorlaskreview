@@ -3,7 +3,12 @@
 	import RatingCells from '$lib/components/RatingCells.svelte';
 	import ReviewImage from '$lib/components/ReviewImage.svelte';
 	import RepurchasePotential from '$lib/components/RepurchasePotential.svelte';
-	import { favoriteLabel, isSodaReview, sweetnessBalance } from '$lib/content/soda';
+	import {
+		favoriteLabel,
+		isSodaReview,
+		reviewDisplayName,
+		sweetnessBalance
+	} from '$lib/content/soda';
 	import { resolve, base } from '$app/paths';
 	import type { PublicReview } from '$lib/types/bar-review';
 	import { UNKNOWN_BRAND_LABEL } from '$lib/brand';
@@ -28,6 +33,7 @@
 		SODA_RATING_METRICS,
 		TASTING_PROFILE_METRICS,
 		TASTING_RATING_METRICS,
+		TASTING_V3_METRICS,
 		TASTING_EXTRA_METRICS,
 		TASTING_VENUE_RATING_METRICS,
 		VENUE_RATING_METRICS
@@ -160,7 +166,7 @@
 				<div class="relative overflow-hidden rounded-2xl">
 					<ReviewImage
 						src={imageSrc ?? `${base}/images/${bar.image}`}
-						alt={bar.title}
+						alt={reviewDisplayName(bar)}
 						focusX={bar.imageFocusX}
 						focusY={bar.imageFocusY}
 						zoom={bar.imageZoom}
@@ -179,7 +185,7 @@
 				<h1
 					class="break-words text-balance text-3xl font-semibold text-ink sm:text-4xl lg:text-5xl"
 				>
-					{bar.title}
+					{reviewDisplayName(bar)}
 				</h1>
 				{#if bar.location}
 					<a
@@ -259,11 +265,14 @@
 					<section class="min-w-0 space-y-3" aria-labelledby="ratings-heading">
 						<h2 id="ratings-heading" class="text-base font-semibold text-ink">Delbetyg</h2>
 						{@render ratingBars(
-							TASTING_RATING_METRICS.map((metric) => ({
-								...metric,
-								value: tasting.ratings[metric.key],
-								description: `${metric.description} ${metric.weight} % av helhetsbetyget.`
-							}))
+							(tasting.version === 3 ? TASTING_V3_METRICS : TASTING_RATING_METRICS).map(
+								(metric) => ({
+									...metric,
+									value:
+										metric.key === 'value' ? tasting.extras.value : tasting.ratings[metric.key],
+									description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
+								})
+							)
 						)}
 					</section>
 					<section
@@ -316,7 +325,7 @@
 				<section class="space-y-3" aria-labelledby="extras-heading">
 					<h2 id="extras-heading" class="text-base font-semibold text-ink">Övriga betyg</h2>
 					<ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">
-						{#each TASTING_EXTRA_METRICS as metric (metric.key)}
+						{#each TASTING_EXTRA_METRICS.filter(({ key }) => bar.sodaTasting?.version !== 3 || key !== 'value') as metric (metric.key)}
 							{@const Icon = extraIcons[metric.key]}
 							<li
 								class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-line bg-surface-raised/50 px-3 py-1.5"

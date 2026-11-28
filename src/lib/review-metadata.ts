@@ -152,6 +152,18 @@ export const TASTING_RATING_METRICS = [
 	}
 ] as const;
 
+export const TASTING_VALUE_METRIC = {
+	key: 'value',
+	label: 'Prisvärdhet',
+	description: 'Hur prisvärd var läsken till det pris du betalade för den här mängden?',
+	weight: 10
+} as const;
+
+export const TASTING_V3_METRICS = [
+	...TASTING_RATING_METRICS.map((metric) => ({ ...metric, weight: (metric.weight * 9) / 10 })),
+	TASTING_VALUE_METRIC
+];
+
 export const TASTING_EXTRA_METRICS = [
 	{
 		key: 'name',
@@ -164,11 +176,7 @@ export const TASTING_EXTRA_METRICS = [
 		description:
 			'Bedöm utseende och känsla. För läsk från tapp kan du bedöma glaset eller muggen den serverades i.'
 	},
-	{
-		key: 'value',
-		label: 'Prisvärdhet',
-		description: 'Hur prisvärd är läsken till det pris du betalade?'
-	}
+	TASTING_VALUE_METRIC
 ] as const;
 
 export const ADDITIONAL_VENUE_RATING_KEYS = ['quality', 'price', 'barhopPotential'] as const;

@@ -9,7 +9,7 @@ import { reviewScore } from './soda';
 import { validateReview } from './validation';
 import { reviewStructuredData } from './seo';
 
-const tasting = tastingFixture.sodaTasting;
+const { version: _version, ...tasting } = tastingFixture.sodaTasting;
 const validateTasting = (sodaTasting: unknown) =>
 	validateReview({ ...tastingFixture, sodaTasting }, 'exempellask.json');
 
@@ -53,6 +53,27 @@ it('uses only quality ratings to score V2 and accepts one as the lowest score', 
 	});
 	expect(reviewScore(minimum)).toBe(1);
 	expect(minimum.rating).toBe(0);
+});
+
+it('uses the price paid assessment to move V3 across the three-mug threshold', () => {
+	const ratings = { taste: 5, balance: 5, aftertaste: 5, mouthfeel: 3 };
+	const extras = { name: 5, packaging: 5, value: 2 };
+	const v2 = validateTasting({ ...tasting, ratings, extras });
+	const v3 = validateTasting({ ...tasting, version: 3, ratings, extras });
+	const betterValue = validateTasting({
+		...tasting,
+		version: 3,
+		ratings,
+		extras: { ...extras, value: 3 }
+	});
+	expect(reviewScore(v2)).toBe(4.7);
+	expect(v2.rating).toBe(3);
+	expect(reviewOverview(v3)).toMatchObject({ scoreModel: 'v3', score: 4.43, rating: 2 });
+	expect(reviewOverview(betterValue)).toMatchObject({ score: 4.53, rating: 3 });
+	expect(() => validateTasting({ ...tasting, version: '3' })).toThrow('Okänd version');
+	expect(() =>
+		validateTasting({ ...tasting, version: 3, extras: { ...extras, value: 0 } })
+	).toThrow('Prisvärdhet');
 });
 
 it.each([
@@ -124,7 +145,10 @@ it('rejects mixed scoring models', () => {
 
 it('supports mixed-model collections without combining their attribute ratings', () => {
 	const legacy = validateReview(sodaFixture, 'testsoda.json');
-	const review = validateReview({ ...tastingFixture, sodaId: legacy.sodaId }, 'exempellask.json');
+	const review = validateReview(
+		{ ...tastingFixture, sodaTasting: tasting, sodaId: legacy.sodaId },
+		'exempellask.json'
+	);
 	const statistics = buildReviewStatistics([legacy, review]);
 	expect(statistics.sodaReviewCount).toBe(2);
 	expect(statistics.averageSodaScore).toBe(4.625);

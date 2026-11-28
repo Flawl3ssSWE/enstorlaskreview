@@ -4,7 +4,7 @@ import {
 	REVIEW_BASE_BRANCH,
 	REVIEW_REPOSITORY
 } from '../site';
-import { isSodaReview } from '../content/soda';
+import { isSodaReview, reviewDisplayName } from '../content/soda';
 import { validateReview } from '../content/validation';
 import { contentKey, type ReviewSubmission } from '../content/submission';
 import type { ReviewContent } from '../types/bar-review';
@@ -275,6 +275,8 @@ export async function publishReview(
 		return job.prUrl;
 	}
 	const { input } = job;
+	const reviewPath = `content/reviews/${input.review.slug}.json`;
+	const title = `${input.baseline ? 'Uppdatera' : 'Lägg till'} recension: ${reviewDisplayName(input.review)}`;
 	if (!job.commitSha) {
 		progress('Kontrollerar recensioner och bilder på GitHub…');
 		const snapshot = await inspectSubmission(client, input);
@@ -285,7 +287,7 @@ export async function publishReview(
 			encoding: 'utf-8'
 		});
 		entries.push({
-			path: `content/reviews/${input.review.slug}.json`,
+			path: reviewPath,
 			mode: '100644',
 			type: 'blob',
 			sha: jsonBlob.sha
@@ -304,7 +306,7 @@ export async function publishReview(
 			tree: entries
 		});
 		const commit = await client.request<{ sha: string }>(`${repositoryPath}/git/commits`, {
-			message: `${input.baseline ? 'Uppdatera' : 'Lägg till'} recension: ${input.review.title}`,
+			message: title,
 			tree: tree.sha,
 			parents: [snapshot.parentSha]
 		});
@@ -341,14 +343,14 @@ export async function publishReview(
 		await requestReviewAutomerge(client, job, account);
 		return job.prUrl;
 	}
-	const paths = [`content/reviews/${input.review.slug}.json`];
+	const paths = [reviewPath];
 	if (input.image) paths.push(`content/reviews/images/${input.review.image}`);
 	if (input.baseline && input.baseline.image !== input.review.image)
 		paths.push(
 			`Tidigare bild: content/reviews/images/${input.baseline.image} (behålls om den delas)`
 		);
 	const pr = await client.request<{ html_url: string; number: number }>(`${repositoryPath}/pulls`, {
-		title: `${input.baseline ? 'Uppdatera' : 'Lägg till'} recension: ${input.review.title}`,
+		title,
 		body: `Recension av ${input.review.author}.\n\n${paths.map((path) => `- ${path}`).join('\n')}\n\nSkickad från recensionsformuläret. Granska ändringarna och invänta kontrollerna före merge.`,
 		head: job.branch,
 		base: REVIEW_BASE_BRANCH,

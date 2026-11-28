@@ -450,7 +450,7 @@ test('JSON import loads an existing review and exports its edits with stable ide
 	await expect(page.locator('#soda-taste')).toHaveValue('5');
 	await expect(page.getByLabel('Författare', { exact: true })).toHaveValue('Alex');
 	await expect(page.locator('#review-1-volume')).toHaveValue('330');
-	await expect(page.getByLabel('Slug / filnamn')).toHaveAttribute('readonly', '');
+	await expect(page.getByLabel('Slug')).toHaveAttribute('readonly', '');
 	await expect(page.getByRole('img', { name: 'Förhandsvisning av recensionsbild' })).toHaveCSS(
 		'object-position',
 		'25% 75%'
@@ -472,7 +472,7 @@ test('JSON import loads an existing review and exports its edits with stable ide
 	await expect(page.getByRole('button', { name: 'Ladda ner bild' })).toBeDisabled();
 	await page.getByRole('button', { name: 'Skapa ny recension', exact: true }).click();
 	await expect(page.getByLabel('Läskens namn / rubrik')).toHaveValue('');
-	await expect(page.getByLabel('Slug / filnamn')).not.toHaveAttribute('readonly', '');
+	await expect(page.getByLabel('Slug')).not.toHaveAttribute('readonly', '');
 	await expect(page.getByRole('img', { name: 'Förhandsvisning av recensionsbild' })).toHaveCount(0);
 });
 
@@ -560,11 +560,11 @@ test('generator rejects reserved and duplicate slugs and incomplete coordinates'
 }) => {
 	await fillReview(page);
 	for (const slug of ['skapa', 'testbaren']) {
-		await page.getByLabel('Slug / filnamn').fill(slug);
+		await page.getByLabel('Slug').fill(slug);
 		await page.getByRole('button', { name: 'Ladda ner JSON' }).click();
 		await expect(page.getByRole('alert')).toBeVisible();
 	}
-	await page.getByLabel('Slug / filnamn').fill('ny-hallonsoda');
+	await page.getByLabel('Slug').fill('ny-hallonsoda');
 	await page.getByText('Koordinater för kartan (valfritt)', { exact: true }).click();
 	await page.getByLabel('Latitud', { exact: true }).fill('57.7');
 	await page.getByRole('button', { name: 'Ladda ner JSON' }).click();
@@ -576,7 +576,7 @@ test('generator rejects reserved and duplicate slugs and incomplete coordinates'
 });
 
 test('soda detail shows separate soda and venue ratings', async ({ page }) => {
-	await page.goto('hallonsoda/');
+	await page.goto('testlask-hallonsoda/');
 	await expect(page.getByRole('heading', { name: 'Läskbetyg', exact: true })).toBeVisible();
 	const venue = page.getByRole('region', { name: 'Betyg på stället', exact: true });
 	await expect(venue.getByRole('heading', { name: 'Betyg på stället', exact: true })).toBeVisible();
@@ -631,8 +631,8 @@ test('editing keeps the existing review slug, image and creation date', async ({
 		.getByRole('combobox', { name: 'Redigera en befintlig recension' })
 		.selectOption('testsoda');
 	await expect(page.getByLabel('Författare', { exact: true })).toHaveValue('Alex');
-	await expect(page.getByLabel('Slug / filnamn')).toHaveValue('testsoda');
-	await expect(page.getByLabel('Slug / filnamn')).toHaveAttribute('readonly', '');
+	await expect(page.getByLabel('Slug')).toHaveValue('testsoda');
+	await expect(page.getByLabel('Slug')).toHaveAttribute('readonly', '');
 	await expect(page.locator('#container')).toHaveValue('Burk');
 	await expect(page.locator('#review-1-volume')).toHaveValue('330');
 	await expect(page.getByRole('checkbox', { name: 'Köpt på rea', exact: true })).toBeChecked();
@@ -659,7 +659,7 @@ test('editing keeps the existing review slug, image and creation date', async ({
 	await expect(page.getByRole('checkbox', { name: 'Köpt på rea', exact: true })).not.toBeChecked();
 	await page
 		.getByRole('combobox', { name: 'Redigera en befintlig recension' })
-		.selectOption('hallonsoda');
+		.selectOption('testlask-hallonsoda');
 	await expect(page.getByRole('checkbox', { name: 'Köpt på rea', exact: true })).not.toBeChecked();
 	await expect(page.locator('#venue-atmosphere')).toHaveValue('1');
 	await expect(page.getByLabel('Återköpspotential')).toHaveValue('');
@@ -679,7 +679,7 @@ test('each review uses its own price and volume for LPK and caffeine', async ({ 
 	await page.goto('testsoda-robin/');
 	await expectDrinkFact(page, 'LPK (läsk per krona)', '5 cl/kr');
 	await expectDrinkFact(page, 'Koffein', '32 mg/100 ml (480 mg totalt)');
-	await page.goto('hallonsoda/');
+	await page.goto('testlask-hallonsoda/');
 	await expect(page.getByText(/Koffein:/)).toHaveCount(0);
 });
 
@@ -812,7 +812,7 @@ test('generator links a matching soda automatically and preserves the link when 
 	});
 });
 
-test('V2 preview, export and import preserve the four quality scores and separate assessments', async ({
+test('V3 preview, export and import include value and preserve older scoring models', async ({
 	page
 }) => {
 	await fillReview(page);
@@ -823,10 +823,12 @@ test('V2 preview, export and import preserve the four quality scores and separat
 	await page.locator('#tasting-balance').fill('5');
 	await page.locator('#tasting-aftertaste').fill('4');
 	await page.locator('#tasting-mouthfeel').fill('4');
-	await expect(preview).toContainText('Viktad poäng: 4,25/5');
+	await expect(preview).toContainText('Viktad poäng: 4,125/5');
 	await page.locator('#profile-acidity').fill('5');
 	await page.locator('#profile-carbonation').fill('1');
 	await page.locator('#extra-name').fill('1');
+	await page.locator('#extra-value').fill('');
+	await expect(preview).toContainText('Fyll i alla delbetyg');
 	await page.locator('#extra-value').fill('5');
 	await expect(page.getByLabel('Smakord (valfritt)')).toHaveCount(0);
 	await page.getByLabel('Betygsätt stället också').check();
@@ -836,10 +838,11 @@ test('V2 preview, export and import preserve the four quality scores and separat
 	await expect(page.locator('#venue-barhopPotential')).toHaveAttribute('required', '');
 	for (const metric of VENUE_RATING_METRICS) await page.locator(`#venue-${metric.key}`).fill('1');
 	await expect(preview.getByText('2/3', { exact: true })).toBeVisible();
-	await expect(preview).toContainText('Viktad poäng: 4,25/5');
+	await expect(preview).toContainText('Viktad poäng: 4,325/5');
 	const { json, filename } = await exportJson(page);
 	expect(validateReview(json, filename).rating).toBe(2);
 	expect(json.sodaTasting).toMatchObject({
+		version: 3,
 		profile: { acidity: 5, carbonation: 1 },
 		ratings: { taste: 4, balance: 5, aftertaste: 4, mouthfeel: 4 },
 		extras: { name: 1, packaging: 3, value: 5 }
@@ -879,16 +882,26 @@ test('V2 preview, export and import preserve the four quality scores and separat
 	await expect(page.locator('#extra-name')).toHaveValue('1');
 	await expect(page.locator('#profile-carbonation')).toHaveValue('1');
 	await expect(page.locator('#extra-packaging')).toHaveValue('3');
-	await expect(preview).toContainText('Viktad poäng: 4,25/5');
+	await expect(preview).toContainText('Viktad poäng: 4,325/5');
 	const reexported = (await exportJson(page)).json;
 	expect(reexported.sodaTasting).toEqual(json.sodaTasting);
 	expect(reexported.venueRatings).toEqual(json.venueRatings);
 	expect(json.sodaTasting).not.toHaveProperty('notes');
-	await page.getByLabel('Redigera en befintlig recension').selectOption('hallonsoda');
+	const { version: _version, ...v2Tasting } = json.sodaTasting;
+	await fileInput.setInputFiles({
+		name: filename,
+		mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify({ ...json, sodaTasting: v2Tasting }))
+	});
+	await expect(preview).toContainText('Viktad poäng: 4,25/5');
+	expect((await exportJson(page)).json.sodaTasting).toEqual(v2Tasting);
+	await page.getByLabel('Redigera en befintlig recension').selectOption('testlask-hallonsoda');
 	await expect(page.locator('#soda-mouthfeelMatch')).toHaveCount(0);
 	await page.locator('#repurchase-potential').selectOption('3');
 	await page.locator('#review-1-volume').selectOption('330');
 	const legacy = await exportJson(page);
+	expect(legacy.filename).toBe('testlask-hallonsoda.json');
+	expect(legacy.json.slug).toBe('testlask-hallonsoda');
 	expect(validateReview(legacy.json, legacy.filename).rating).toBe(2);
 	expect(legacy.json.sodaRatings).not.toHaveProperty('mouthfeelMatch');
 	expect(legacy.json).not.toHaveProperty('sodaTasting');
@@ -897,7 +910,66 @@ test('V2 preview, export and import preserve the four quality scores and separat
 	await expect(preview).toContainText('Fyll i alla delbetyg');
 });
 
-test('generator derives the same soda ID whether or not the title includes the brand', async ({
+test('a reference shows comparable scores and copies only selected product facts', async ({
+	page
+}) => {
+	await fillReview(page);
+	await page.locator('#review-1-volume').selectOption('custom');
+	await page.locator('#review-1-volume-custom').fill('290');
+	await page.getByLabel('Pris i kronor', { exact: true }).fill('42');
+	await page.getByText('Jämför med en tidigare recension', { exact: true }).click();
+	const reference = page.getByLabel('Recension att jämföra med');
+	await reference.selectOption('testsoda');
+	await expect(page.locator('#tasting-taste-reference')).toHaveText(/Jämförelse:\s*5\/5/);
+	const referenceScore = page.locator('#tasting-taste-reference');
+	for (const width of [375, 1280]) {
+		await page.setViewportSize({ width, height: 812 });
+		await expect(referenceScore.locator('..')).toContainText('3/5');
+		expect(
+			await referenceScore.evaluate((badge) => {
+				const ref = badge.getBoundingClientRect();
+				const score = badge.previousElementSibling!.getBoundingClientRect();
+				return ref.left >= score.right && ref.top < score.bottom && ref.bottom > score.top;
+			})
+		).toBe(true);
+	}
+	await expect(page.locator('#profile-carbonation-reference')).toHaveText(/Jämförelse:\s*5\/5/);
+	await expect(page.locator('#tasting-mouthfeel-reference')).toHaveCount(0);
+	await expect(page.locator('#extra-value-reference')).toHaveText(/Jämförelse:\s*5\/5/);
+	await expect(page.locator('#tasting-taste')).toHaveValue('3');
+	await expect(page.locator('#review-1-volume-custom')).toHaveValue('290');
+	const protein = page.getByRole('checkbox', { name: 'Protein per 100 ml' });
+	await expect(protein).not.toBeChecked();
+	await protein.check();
+	await page.getByRole('checkbox', { name: 'Förpackning', exact: true }).uncheck();
+	await page.getByRole('button', { name: 'Kopiera produktuppgifter' }).click();
+	await expect(page.locator('#review-1-volume')).toHaveValue('330');
+	await expect(page.locator('#protein')).toHaveValue(String(2000 / 330));
+	await expect(page.locator('#caffeine')).toHaveValue('');
+	await expect(page.getByLabel('Läskens namn / rubrik')).toHaveValue('Ny hallonsoda');
+	await expect(page.getByLabel('Pris i kronor', { exact: true })).toHaveValue('42');
+	await expect(page.locator('#extra-value')).toHaveValue('3');
+	await reference.selectOption('egen-forpackning');
+	await page.getByRole('button', { name: 'Kopiera produktuppgifter' }).click();
+	await expect(page.locator('#review-1-volume-custom')).toHaveValue('275');
+	await expect(page.getByRole('textbox', { name: 'Egen förpackning', exact: true })).toHaveValue(
+		'Pappmugg'
+	);
+	await reference.selectOption('');
+	await expect(page.locator('#tasting-taste-reference')).toHaveCount(0);
+	const { json } = await exportJson(page);
+	expect(json).toMatchObject({
+		title: 'Ny hallonsoda',
+		beerPriceKr: 42,
+		volumeMl: 275,
+		container: 'Annan',
+		customContainer: 'Pappmugg',
+		proteinGPer100Ml: 2000 / 330,
+		sodaTasting: { ratings: { taste: 3 }, extras: { value: 3 } }
+	});
+});
+
+test('generator derives the same brand-based slug and soda ID from both title styles', async ({
 	page
 }) => {
 	await fillReview(page);
@@ -905,17 +977,21 @@ test('generator derives the same soda ID whether or not the title includes the b
 	await page.locator('#brand').fill('Rockstar');
 	await page.getByLabel('Författare', { exact: true }).fill('Anton');
 	const exported = await exportJson(page);
-	expect(exported.filename).toBe('guava-zero-anton.json');
+	expect(exported.filename).toBe('rockstar-guava-zero-anton.json');
 	expect(exported.json).toMatchObject({
 		title: 'Guava Zero',
 		beerBrand: 'Rockstar',
 		sodaId: 'rockstar-guava-zero'
 	});
 	await page.getByLabel('Läskens namn / rubrik').fill('Rockstar Guava Zero');
-	expect((await exportJson(page)).json.sodaId).toBe('rockstar-guava-zero');
+	const combined = await exportJson(page);
+	expect(combined.filename).toBe(exported.filename);
+	expect(combined.json.sodaId).toBe('rockstar-guava-zero');
 	await page.getByLabel('Läskens namn / rubrik').fill('Guava Zero');
 	await page.locator('#brand').fill('Annat märke');
-	expect((await exportJson(page)).json.sodaId).toBe('annat-marke-guava-zero');
+	const otherBrand = await exportJson(page);
+	expect(otherBrand.filename).toBe('annat-marke-guava-zero-anton.json');
+	expect(otherBrand.json.sodaId).toBe('annat-marke-guava-zero');
 });
 
 test('generator accepts one decimal in prices with a comma or period', async ({ page }) => {
@@ -991,7 +1067,7 @@ test('nutrient bases convert, export, reload and reset independently', async ({ 
 
 test('home cards show and search the combined soda name', async ({ page }) => {
 	await page.goto('./');
-	const card = page.locator('a[href$="/hallonsoda/"]');
+	const card = page.locator('a[href$="/testlask-hallonsoda/"]');
 	await expect(
 		card.getByRole('heading', { name: 'Testläsk Hallonsoda', exact: true })
 	).toBeVisible();
@@ -1000,7 +1076,20 @@ test('home cards show and search the combined soda name', async ({ page }) => {
 	await expect(card).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Testläsk', exact: true })).toHaveCount(0);
 	await card.click();
-	await expect(page.getByRole('heading', { name: 'Hallonsoda', exact: true })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'Testläsk Hallonsoda', exact: true })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Visa historik på GitHub' })).toHaveAttribute(
+		'href',
+		/\/testlask-hallonsoda\.json$/
+	);
+	await page.goto('table/');
+	await page
+		.getByRole('searchbox', { name: 'Sök recension eller recensent' })
+		.fill('Testläsk Hallonsoda');
+	await expect(
+		page.getByRole('link', { name: 'Testläsk Hallonsoda', exact: true })
+	).toHaveAttribute('href', `${basePath}/testlask-hallonsoda/`);
 });
 
 test('home drink filters combine, survive reload and clear, with compact cards', async ({

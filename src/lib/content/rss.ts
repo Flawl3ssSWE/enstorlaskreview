@@ -3,6 +3,7 @@ import { formatAuthors } from '../utils/authors';
 import { renderReviewMarkdown } from '../utils/review-markdown';
 
 import { SITE_ORIGIN } from './seo';
+import { reviewDisplayName } from './soda';
 
 function escapeXml(value: string): string {
 	return value.replace(/[&<>"']/g, (character) => {
@@ -27,7 +28,7 @@ export function serializeReviewsRss(reviews: readonly PublicReview[], base: stri
 		const credits = `<p>Författare: ${escapeXml(formatAuthors(review.author, review.coAuthors))}</p>`;
 		const html = renderReviewMarkdown(review.description) + credits;
 		return `    <item>
-      <title>${escapeXml(review.title)}</title>
+      <title>${escapeXml(reviewDisplayName(review))}</title>
       <link>${escapeXml(url)}</link>
       <guid isPermaLink="true">${escapeXml(url)}</guid>
       <pubDate>${new Date(review.createdAt).toUTCString()}</pubDate>

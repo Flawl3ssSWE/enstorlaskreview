@@ -171,12 +171,6 @@ async function fillReview(page: Page, wizard: boolean) {
 		.setInputFiles('tests/fixtures/images/test-bar.png');
 	await expect(page.getByText('Komprimerad bild:')).toBeVisible();
 	if (wizard) await page.getByRole('button', { name: 'Nästa', exact: true }).click();
-	await page.getByLabel('Fri text').fill('Frisk läsk med **tydlig smak**.');
-	await fillTasting(page);
-	await fillRating(page, 'extra-name', 3);
-	await fillRating(page, 'extra-packaging', 3);
-	await page.locator('#repurchase-potential').selectOption('3');
-	if (wizard) await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 	await page.getByLabel('Läskens namn / rubrik').fill('Publicerad testläsk');
 	await page.getByLabel('Märke', { exact: true }).fill('Testläsk');
 	await page.getByLabel('Författare', { exact: true }).fill('Test');
@@ -184,6 +178,12 @@ async function fillReview(page: Page, wizard: boolean) {
 	await page.getByLabel('Serveringstemperatur', { exact: true }).selectOption('Kylskåpskall');
 	await page.getByLabel('Is', { exact: true }).selectOption('false');
 	await page.locator('#review-1-price').fill('20');
+	if (wizard) await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+	await page.getByLabel('Fri text').fill('Frisk läsk med **tydlig smak**.');
+	await fillTasting(page);
+	await fillRating(page, 'extra-name', 3);
+	await fillRating(page, 'extra-packaging', 3);
+	await page.locator('#repurchase-potential').selectOption('3');
 	await fillRating(page, 'extra-value', 3);
 	if (wizard) await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 }
@@ -214,7 +214,12 @@ for (const wizard of [false, true]) {
 		const exported = JSON.parse(
 			writes.find((item) => item.body.encoding === 'utf-8')!.body.content as string
 		);
-		expect(exported).toMatchObject({ title: 'Publicerad testläsk', author: 'Test' });
+		expect(exported).toMatchObject({
+			title: 'Publicerad testläsk',
+			author: 'Test',
+			slug: 'testlask-publicerad-testlask-test',
+			image: 'testlask-publicerad-testlask-test.webp'
+		});
 		expect(JSON.stringify(exported)).not.toContain(token);
 		await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
 		expect(writes.filter((item) => item.path.endsWith('/pulls'))).toHaveLength(1);
@@ -304,7 +309,7 @@ for (const wizard of [false, true]) {
 		await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
 		const link = page.getByRole('link', { name: 'Öppna PR', exact: true });
 		await expect(link).toBeVisible();
-		if (wizard) await page.getByRole('button', { name: '3. Data', exact: true }).click();
+		if (wizard) await page.getByRole('button', { name: '2. Data', exact: true }).click();
 		await page.getByLabel('Läskens namn / rubrik').fill('Annan läsk');
 		if (wizard)
 			await page.getByRole('button', { name: '4. Skicka recension', exact: true }).click();
@@ -359,7 +364,7 @@ for (const wizard of [false, true]) {
 	}) => {
 		const writes = await mockGitHub(page);
 		await fillReview(page, wizard);
-		if (wizard) await page.getByRole('button', { name: '2. Smak', exact: true }).click();
+		if (wizard) await page.getByRole('button', { name: '3. Smak', exact: true }).click();
 		await page.locator('#repurchase-potential').selectOption('');
 		if (wizard)
 			await page.getByRole('button', { name: '4. Skicka recension', exact: true }).click();

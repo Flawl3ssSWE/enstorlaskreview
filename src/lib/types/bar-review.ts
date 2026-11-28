@@ -34,6 +34,8 @@ export type SodaRatingKey =
 export type SodaRatingValues = Record<SodaRatingKey, number> & { mouthfeelMatch?: number };
 
 export interface SodaTasting {
+	/** Omitted for V2. V3 includes value in the overall score. */
+	version?: 3;
 	profile: Record<(typeof TASTING_PROFILE_METRICS)[number]['key'], number>;
 	ratings: Record<(typeof TASTING_RATING_METRICS)[number]['key'], number>;
 	extras: Record<(typeof TASTING_EXTRA_METRICS)[number]['key'], number>;

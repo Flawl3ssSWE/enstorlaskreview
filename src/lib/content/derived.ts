@@ -14,7 +14,7 @@ import {
 	TASTING_PROFILE_METRICS,
 	TASTING_RATING_METRICS
 } from '../review-metadata';
-import { isSodaReview, reviewScore, reviewerKey } from './soda';
+import { isSodaReview, reviewDisplayName, reviewScore, reviewerKey } from './soda';
 
 export function buildReviewMap(reviews: PublicReview[]): PublicReviewMapData {
 	return {
@@ -22,7 +22,7 @@ export function buildReviewMap(reviews: PublicReview[]): PublicReviewMapData {
 		markers: reviews
 			.filter((review) => review.latitude !== undefined && review.longitude !== undefined)
 			.map((review) => ({
-				title: review.title,
+				title: reviewDisplayName(review),
 				slug: review.slug,
 				location: review.location,
 				rating: review.rating,
@@ -53,7 +53,7 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 	const favorites = reviews.filter((review) => review.favorite !== undefined);
 	const favoriteCount = favorites.filter((review) => review.favorite).length;
 	const scored = sodaReviews.map((review) => ({
-		title: review.title,
+		title: reviewDisplayName(review),
 		slug: review.slug,
 		value: reviewScore(review)
 	}));
@@ -63,7 +63,7 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 			? []
 			: [
 					{
-						title: review.title,
+						title: reviewDisplayName(review),
 						slug: review.slug,
 						value: (review.beerPriceKr! * 1000) / volume
 					}
@@ -133,7 +133,7 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 		for (const review of reviews) {
 			const amounts = nutrientAmounts(review[per100Ml], review[perContainer], review.volumeMl);
 			const product = {
-				title: review.title,
+				title: reviewDisplayName(review),
 				slug: review.slug,
 				author: review.author,
 				volumeMl: drinkVolumeMl(review)

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import sodaFixture from '../../../tests/fixtures/content/testsoda.json';
-import legacyFixture from '../../../tests/fixtures/content/hallonsoda.json';
+import legacyFixture from '../../../tests/fixtures/content/testlask-hallonsoda.json';
 import venueFixture from '../../../tests/fixtures/content/testbaren.json';
 import tastingFixture from '../../../docs/soda-review-example.json';
 import { validateReview } from './validation';
@@ -64,7 +64,10 @@ it('preserves legacy soda and venue models', () => {
 });
 
 it('uses the four V2 quality ratings and shared mug thresholds for calibration', () => {
-	const row = reviewOverview(validateReview(tastingFixture, 'exempellask.json'));
+	const { version: _version, ...sodaTasting } = tastingFixture.sodaTasting;
+	const row = reviewOverview(
+		validateReview({ ...tastingFixture, sodaTasting }, 'exempellask.json')
+	);
 	const defaults = defaultCalibrationWeights('v2');
 	expect(defaults).toEqual({
 		'v2-rating-taste': 40,

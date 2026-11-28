@@ -65,13 +65,16 @@ test('permanent demo shares the full review layout without entering published co
 		await expect(profile.getByRole('listitem')).toHaveCount(5);
 		await expect(profile.getByRole('listitem').filter({ hasText: 'Surhet' })).toContainText('4/5');
 		const ratings = page.getByRole('region', { name: 'Delbetyg', exact: true });
-		await expect(ratings.getByRole('listitem')).toHaveCount(4);
+		await expect(ratings.getByRole('listitem')).toHaveCount(5);
+		await expect(ratings.getByRole('listitem').filter({ hasText: 'Prisvärdhet' })).toContainText(
+			'4/5'
+		);
 		await expect(ratings.getByRole('listitem').filter({ hasText: 'Balans' })).toContainText('5/5');
 		await expect(
 			page.getByText(/Skalan visar|Viktad poäng|Visas separat från helhetsbetyget/)
 		).toHaveCount(0);
 		const extras = page.getByRole('region', { name: 'Övriga betyg', exact: true });
-		await expect(extras.getByRole('listitem')).toHaveCount(3);
+		await expect(extras.getByRole('listitem')).toHaveCount(2);
 		await expect(extras.getByRole('listitem').filter({ hasText: 'Förpackningen' })).toBeVisible();
 		await expect(extras.getByRole('listitem').filter({ hasText: 'Förpackningen' })).toContainText(
 			'5/5'

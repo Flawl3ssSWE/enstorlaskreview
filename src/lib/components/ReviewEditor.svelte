@@ -26,6 +26,8 @@
 		TASTING_PROFILE_METRICS,
 		TASTING_RATING_METRICS,
 		TASTING_EXTRA_METRICS,
+		TASTING_V3_METRICS,
+		TASTING_VALUE_METRIC,
 		TASTING_MIN_RATING,
 		TASTING_REPURCHASE_POTENTIAL_LABELS,
 		ADDITIONAL_VENUE_RATING_KEYS,
@@ -48,13 +50,14 @@
 		suggestBrand,
 		suggestContainer,
 		suggestIce,
+		suggestReviewSlug,
 		suggestSodaId,
 		suggestionValue
 	} from '$lib/utils/review-suggestions';
-	import { suggestDrinkTypes } from '$lib/utils/drink-facts';
-	import { isSodaReview, sodaScore, tastingScore } from '$lib/content/soda';
+	import { nutrientAmounts, suggestDrinkTypes } from '$lib/utils/drink-facts';
+	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '$lib/content/soda';
+	import { fullSodaName } from '$lib/utils/review-name';
 	import { ratingFromAverage } from '$lib/utils/ratings';
-	import { generateSlug } from '$lib/utils/slug';
 	import { decodeReviewImage } from '$lib/utils/image-upload';
 	import { encodeReviewWebp } from '$lib/utils/image-encode';
 	import type {
@@ -69,8 +72,8 @@
 		$props();
 	let wizard = $state(untrack(() => initialWizard));
 	let toolsOpen = $state(false);
-	const steps = ['Bild', 'Smak', 'Data', 'Skicka recension'];
-	const stepIcons = [ImageIcon, Star, ClipboardList, Send];
+	const steps = ['Bild', 'Data', 'Smak', 'Skicka recension'];
+	const stepIcons = [ImageIcon, ClipboardList, Star, Send];
 	let step = $state(0);
 	let editorForm: HTMLFormElement;
 	async function goToStep(next: number) {
@@ -118,6 +121,16 @@
 	const existingReview = $derived(
 		importedReview ?? data.reviews.find((product) => product.slug === selectedReview)
 	);
+	const usesValueInTasting = $derived(!existingReview || existingReview.sodaTasting?.version === 3);
+	let referenceSlug = $state('');
+	const referenceReviews = $derived(
+		data.reviews.filter(({ slug }) => slug !== existingReview?.slug)
+	);
+	const referenceReview = $derived(referenceReviews.find(({ slug }) => slug === referenceSlug));
+	const referenceTasting = $derived(referenceReview?.sodaTasting);
+	const referenceLegacy = $derived(referenceReview?.sodaRatings);
+	let copyFields = $state<string[]>([]);
+	let copyNotice = $state('');
 	let sodaRatings = $state<SodaRatingValues>();
 	const minimumRating = $derived(sodaRatings ? 0 : TASTING_MIN_RATING);
 	const repurchaseLabels = $derived(
@@ -186,9 +199,11 @@
 	);
 	const sodaId = $derived(existingReview?.sodaId ?? suggestSodaId(title, brand, data.reviews));
 	let author = $state('Anton');
-	const suggestedSlug = $derived(generateSlug(`${title}${author.trim() ? `-${author}` : ''}`));
+	const suggestedSlug = $derived(suggestReviewSlug(title, brand, author));
 	const slug = $derived(customSlug || suggestedSlug);
+	const filename = $derived(`${slug}.json`);
 	let volumeMl = $state<number>();
+	let volumeRevision = $state(0);
 	let containerOverride = $state<DrinkContainer | null>();
 	const container = $derived(
 		suggestionValue(
@@ -246,6 +261,94 @@
 		sugarOverride = undefined;
 	}
 	let nutritionVersion = $state(0);
+	const copyOptions = $derived.by(() => {
+		const source = referenceReview;
+		if (!source) return [];
+		const caffeine = nutrientAmounts(
+			source.caffeineMgPer100Ml,
+			source.caffeineMgPerContainer,
+			source.volumeMl
+		).per100Ml;
+		const carbohydrates = nutrientAmounts(
+			source.carbohydrateGPer100Ml,
+			source.carbohydrateGPerContainer,
+			source.volumeMl
+		).per100Ml;
+		const protein = nutrientAmounts(
+			source.proteinGPer100Ml,
+			source.proteinGPerContainer,
+			source.volumeMl
+		).per100Ml;
+		return [
+			{
+				label: 'Märke',
+				available: !!source.beerBrand,
+				defaultChecked: true,
+				apply: () => {
+					brandOverride = source.beerBrand;
+					loadedSources.brand = undefined;
+				}
+			},
+			{
+				label: 'Volym',
+				available: source.volumeMl !== undefined,
+				defaultChecked: true,
+				apply: () => {
+					volumeMl = source.volumeMl;
+					volumeRevision++;
+				}
+			},
+			{
+				label: 'Förpackning',
+				available: source.container !== undefined,
+				defaultChecked: true,
+				apply: () => {
+					containerOverride = source.container;
+					customContainer = source.customContainer;
+					loadedSources.container = undefined;
+				}
+			},
+			{
+				label: 'Koffein per 100 ml',
+				available: caffeine !== undefined,
+				defaultChecked: false,
+				apply: () => {
+					caffeineMgPer100Ml = caffeine;
+					caffeineMgPerContainer = undefined;
+				}
+			},
+			{
+				label: 'Kolhydrater per 100 ml',
+				available: carbohydrates !== undefined,
+				defaultChecked: false,
+				apply: () => {
+					carbohydrateGPer100Ml = carbohydrates;
+					carbohydrateGPerContainer = undefined;
+				}
+			},
+			{
+				label: 'Protein per 100 ml',
+				available: protein !== undefined,
+				defaultChecked: false,
+				apply: () => {
+					proteinGPer100Ml = protein;
+					proteinGPerContainer = undefined;
+				}
+			}
+		].filter(({ available }) => available);
+	});
+	function selectReference(slug: string) {
+		referenceSlug = slug;
+		copyFields = copyOptions
+			.filter(({ defaultChecked }) => defaultChecked)
+			.map(({ label }) => label);
+		copyNotice = '';
+	}
+	function copyProductFacts() {
+		const selected = copyOptions.filter(({ label }) => copyFields.includes(label));
+		for (const { apply } of selected) apply();
+		copyNotice = selected.length ? 'Valda produktuppgifter har kopierats.' : '';
+	}
 	let latitude = $state<number>();
 	let longitude = $state<number>();
 	let rateVenue = $state(false);
@@ -265,8 +368,12 @@
 				? sodaScore(sodaRatings)
 				: undefined;
 		}
-		return TASTING_RATING_METRICS.every(({ key }) => validRating(tastingRatings[key]))
-			? tastingScore(tastingRatings as SodaTasting['ratings'])
+		return TASTING_RATING_METRICS.every(({ key }) => validRating(tastingRatings[key])) &&
+			(!usesValueInTasting || validRating(tastingExtras.value))
+			? tastingScore(
+					tastingRatings as SodaTasting['ratings'],
+					usesValueInTasting ? tastingExtras.value : undefined
+				)
 			: undefined;
 	});
 	const previewRating = $derived(
@@ -440,7 +547,7 @@
 			selectedReview = '';
 			importedReview = review;
 			loadReview();
-			notice = `Recensionen ${review.title} är inläst. Redigera och ladda ner den uppdaterade JSON-filen.`;
+			notice = `Recensionen ${reviewDisplayName(review)} är inläst. Redigera och ladda ner den uppdaterade JSON-filen.`;
 		} catch (cause) {
 			if (current !== importSelection) return;
 			importError =
@@ -489,6 +596,7 @@
 		}
 	}
 	function loadReview(baseline?: ReviewContent) {
+		selectReference('');
 		githubBaseline = baseline;
 		publication = undefined;
 		publicationUrl = '';
@@ -665,6 +773,7 @@
 				? { sodaRatings: { ...sodaRatings } }
 				: {
 						sodaTasting: {
+							...(usesValueInTasting ? { version: 3 as const } : {}),
 							profile: { ...tastingProfile } as SodaTasting['profile'],
 							ratings: { ...tastingRatings } as SodaTasting['ratings'],
 							extras: { ...tastingExtras } as SodaTasting['extras']
@@ -839,7 +948,7 @@
 							>
 								<option value="">Ny recension</option>
 								{#each data.reviews as product}<option value={product.slug}
-										>{product.title} – {product.author}</option
+										>{reviewDisplayName(product)} – {product.author}</option
 									>{/each}
 							</select>
 						</label>
@@ -950,6 +1059,61 @@
 	{/if}
 	<form bind:this={editorForm} onsubmit={exportReview} novalidate>
 		<fieldset disabled={publishing || connecting} class="min-w-0">
+			{#if referenceReviews.length && (!wizard || step === 1 || step === 2)}
+				<details class="glass-panel mb-4 px-4 sm:px-5">
+					<summary class="min-h-11 cursor-pointer py-3 font-semibold">
+						Jämför med en tidigare recension{referenceReview
+							? ` · ${reviewDisplayName(referenceReview)}`
+							: ''}
+					</summary>
+					<div class="space-y-3 pb-4">
+						<label class="block" for="reference-review">Recension att jämföra med</label>
+						<select
+							id="reference-review"
+							class="field"
+							value={referenceSlug}
+							onchange={(event) => selectReference(event.currentTarget.value)}
+						>
+							<option value="">Ingen jämförelse</option>
+							{#each referenceReviews as review (review.slug)}
+								<option value={review.slug}>{reviewDisplayName(review)} – {review.author}</option>
+							{/each}
+						</select>
+						{#if referenceReview}
+							<p class="text-sm text-secondary">
+								Tidigare poäng visas bredvid de betyg som går att jämföra.
+								{#if referenceLegacy}Den valda recensionen använder skalan 0–5.{/if}
+								{#if copyOptions.length}Kopiering ersätter de uppgifter du väljer nedan.{/if}
+							</p>
+							{#if copyOptions.length}
+								<fieldset class="flex flex-wrap gap-x-5 gap-y-1">
+									<legend class="font-semibold">Produktuppgifter att kopiera</legend>
+									{#each copyOptions as { label } (label)}
+										<label class="flex min-h-11 items-center gap-2 text-sm">
+											<input
+												type="checkbox"
+												class="size-5 accent-ember"
+												value={label}
+												bind:group={copyFields}
+											/>
+											{label}
+										</label>
+									{/each}
+								</fieldset>
+								<button
+									type="button"
+									class="btn btn-secondary"
+									disabled={!copyFields.length}
+									onclick={copyProductFacts}
+								>
+									Kopiera produktuppgifter
+								</button>
+								<p role="status" class="text-sm text-secondary">{copyNotice}</p>
+							{/if}
+						{/if}
+					</div>
+				</details>
+			{/if}
 			<div class={wizard ? 'glass-panel' : 'space-y-6'}>
 				<section class={sectionClass} data-step="0" hidden={wizard && step !== 0}>
 					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Bild</h2>
@@ -1014,116 +1178,6 @@
 					{/if}
 				</section>
 				<section class={sectionClass} data-step="1" hidden={wizard && step !== 1}>
-					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Smak</h2>
-					<div
-						role="status"
-						aria-label="Förhandsvisning av totalbetyg"
-						aria-live="polite"
-						aria-atomic="true"
-						class="rounded-2xl border border-accent/30 bg-surface-raised p-3 sm:p-5"
-					>
-						<p class="text-sm font-semibold text-secondary">Recensionens totalbetyg</p>
-						{#if previewScore !== undefined && previewRating !== undefined}
-							<div class="mt-2 text-2xl text-accent">
-								<RatingMug rating={previewRating} large />
-							</div>
-							<p class="mt-2 text-sm text-secondary">
-								Viktad poäng: {previewScore.toLocaleString('sv-SE', { maximumFractionDigits: 2 })}/5
-							</p>
-						{:else}
-							<p class="mt-2 text-sm text-secondary">
-								Fyll i alla {sodaRatings ? 'läskbetyg' : 'delbetyg'} med heltal mellan {minimumRating}
-								och 5 för att se totalbetyget.
-							</p>
-						{/if}
-					</div>
-					{#if sodaRatings}
-						<p class="text-sm text-secondary">
-							Den här recensionen använder sin ursprungliga betygsmodell.
-						</p>
-						<RatingInputs
-							metrics={legacyMetrics.filter(({ key }) => key !== 'value')}
-							bind:values={sodaRatings}
-							prefix="soda"
-							minimum={0}
-						/>
-					{:else}
-						<fieldset class="space-y-3">
-							<legend class="font-semibold">Smakprofil</legend>
-							<p class="text-sm text-secondary">
-								Ange hur tydligt varje egenskap märks. En femma betyder hög intensitet.
-							</p>
-							<RatingInputs
-								metrics={TASTING_PROFILE_METRICS}
-								bind:values={tastingProfile}
-								prefix="profile"
-							/>
-						</fieldset>
-						<fieldset class="space-y-3">
-							<legend class="font-semibold">Delbetyg</legend>
-							<p class="text-sm text-secondary">
-								Bedöm själva drycken. 1 är svagt, 3 är bra och 5 är utmärkt.
-							</p>
-							<RatingInputs
-								metrics={TASTING_RATING_METRICS.map((metric) => ({
-									...metric,
-									description: `${metric.description} ${metric.weight} % av helhetsbetyget.`
-								}))}
-								bind:values={tastingRatings}
-								prefix="tasting"
-							/>
-						</fieldset>
-						<fieldset class="space-y-3">
-							<legend class="font-semibold">Övriga betyg</legend>
-							<p class="text-sm text-secondary">Visas separat från helhetsbetyget.</p>
-							<RatingInputs
-								metrics={TASTING_EXTRA_METRICS.filter(({ key }) => key !== 'value')}
-								bind:values={tastingExtras}
-								prefix="extra"
-							/>
-						</fieldset>
-					{/if}
-					<label class="flex items-center gap-3"
-						><input type="checkbox" bind:checked={favorite} class="size-5 accent-ember" />Jag väljer
-						den här läsken som en läskfavorit</label
-					>
-					<p class="text-sm text-muted">
-						En läskfavorit är en läsk du aktivt väljer framför andra, inte bara tycker är värd att
-						prova.
-					</p>
-					<label class="block" for="repurchase-potential">
-						Återköpspotential
-						<select
-							id="repurchase-potential"
-							bind:this={repurchaseElement}
-							required
-							bind:value={repurchasePotential}
-							class={inputClass}
-							aria-describedby="repurchase-potential-help"
-						>
-							<option value="">Välj återköpspotential</option>
-							{#each repurchaseLabels as label, index}
-								{@const score = index + minimumRating}
-								<option value={score}>{score}/5 – {label}</option>
-							{/each}
-						</select>
-					</label>
-					<p id="repurchase-potential-help" class="text-sm text-muted">
-						Hur gärna köper du läsken igen? Påverkar inte helhetsbetyget.
-					</p>
-					<label class="block" for="description"
-						>Fri text<textarea
-							id="description"
-							rows="8"
-							required
-							maxlength="50000"
-							bind:value={description}
-							class={inputClass}
-							placeholder="Beskriv smaken och din upplevelse…"
-						></textarea></label
-					>
-				</section>
-				<section class={sectionClass} data-step="2" hidden={wizard && step !== 2}>
 					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Data</h2>
 					<p id="automatic-field-help" class="sr-only">Automatiskt förslag. Du kan ändra värdet.</p>
 					<div
@@ -1165,7 +1219,7 @@
 								<HelpTip
 									label="Läskens namn"
 									id="soda-name-help"
-									text="På kortet visas märke och namn tillsammans. De används även för att länka recensioner av samma läsk."
+									text="Märke och namn visas tillsammans och används för filnamnet och för att länka recensioner av samma läsk."
 								/>
 							</div>
 							<input
@@ -1192,6 +1246,7 @@
 					{#key existingReview?.slug ?? ''}
 						<DrinkAmountFields
 							bind:volumeMl
+							{volumeRevision}
 							bind:beerPriceKr={price}
 							bind:isOnSale
 							prefix="review-1"
@@ -1212,20 +1267,6 @@
 							/></DrinkAmountFields
 						>
 					{/key}
-					{#if sodaRatings}
-						<RatingInputs
-							metrics={legacyMetrics.filter(({ key }) => key === 'value')}
-							bind:values={sodaRatings}
-							prefix="soda"
-							minimum={0}
-						/>
-					{:else}
-						<RatingInputs
-							metrics={TASTING_EXTRA_METRICS.filter(({ key }) => key === 'value')}
-							bind:values={tastingExtras}
-							prefix="extra"
-						/>
-					{/if}
 					<fieldset class="space-y-3">
 						<legend class="font-semibold">Serveringsmetod (valfritt, välj flera)</legend>
 						<div class="flex flex-wrap gap-x-5 gap-y-2">
@@ -1469,7 +1510,7 @@
 					<details class="space-y-5">
 						<summary>Avancerade inställningar</summary>
 						<label class="block" for="slug"
-							>Slug / filnamn<input
+							>Slug<input
 								id="slug"
 								readonly={!!existingReview}
 								maxlength="160"
@@ -1480,7 +1521,9 @@
 							/></label
 						>
 						<p id="slug-help" class="text-sm text-muted">
-							Lämna tomt för automatiskt filnamn: {slug || 'hallonsoda-anton'}.json.
+							{#if existingReview}Filnamn: {filename}.{:else}Lämna tomt för automatiskt filnamn: {slug
+									? filename
+									: 'marke-hallonsoda-anton.json'}.{/if}
 						</p>
 					</details>
 					<datalist id="review-brands"
@@ -1502,6 +1545,155 @@
 						}}>Återställ automatiska förslag</button
 					>
 				</section>
+				<section class={sectionClass} data-step="2" hidden={wizard && step !== 2}>
+					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Smak</h2>
+					<div
+						role="status"
+						aria-label="Förhandsvisning av totalbetyg"
+						aria-live="polite"
+						aria-atomic="true"
+						class="rounded-2xl border border-accent/30 bg-surface-raised p-3 sm:p-5"
+					>
+						<p class="text-sm font-semibold text-secondary">Recensionens totalbetyg</p>
+						{#if previewScore !== undefined && previewRating !== undefined}
+							<div class="mt-2 text-2xl text-accent">
+								<RatingMug rating={previewRating} large />
+							</div>
+							<p class="mt-2 text-sm text-secondary">
+								Viktad poäng: {previewScore.toLocaleString('sv-SE', {
+									maximumFractionDigits: usesValueInTasting ? 3 : 2
+								})}/5
+							</p>
+						{:else}
+							<p class="mt-2 text-sm text-secondary">
+								Fyll i alla {sodaRatings ? 'läskbetyg' : 'delbetyg'} med heltal mellan {minimumRating}
+								och 5 för att se totalbetyget.
+							</p>
+						{/if}
+					</div>
+					{#if sodaRatings}
+						<p class="text-sm text-secondary">
+							Den här recensionen använder sin ursprungliga betygsmodell.
+						</p>
+						<RatingInputs
+							metrics={legacyMetrics}
+							bind:values={sodaRatings}
+							referenceValues={referenceLegacy ?? {
+								taste: referenceTasting?.ratings.taste,
+								carbonation: referenceTasting?.profile.carbonation,
+								value: referenceTasting?.extras.value
+							}}
+							prefix="soda"
+							minimum={0}
+						/>
+					{:else}
+						<fieldset class="space-y-3">
+							<legend class="font-semibold">Smakprofil</legend>
+							<p class="text-sm text-secondary">
+								Ange hur tydligt varje egenskap märks. En femma betyder hög intensitet.
+							</p>
+							<RatingInputs
+								metrics={TASTING_PROFILE_METRICS}
+								bind:values={tastingProfile}
+								referenceValues={referenceTasting?.profile ?? {
+									carbonation: referenceLegacy?.carbonation
+								}}
+								prefix="profile"
+							/>
+						</fieldset>
+						<fieldset class="space-y-3">
+							<legend class="font-semibold">Delbetyg</legend>
+							<p class="text-sm text-secondary">
+								Bedöm själva drycken. 1 är svagt, 3 är bra och 5 är utmärkt.
+							</p>
+							<RatingInputs
+								metrics={(usesValueInTasting ? TASTING_V3_METRICS : TASTING_RATING_METRICS)
+									.filter(({ key }) => key !== 'value')
+									.map((metric) => ({
+										...metric,
+										description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
+									}))}
+								bind:values={tastingRatings}
+								referenceValues={referenceTasting?.ratings ?? { taste: referenceLegacy?.taste }}
+								prefix="tasting"
+							/>
+						</fieldset>
+						<fieldset class="space-y-3">
+							<legend class="font-semibold">Övriga betyg</legend>
+							<p class="text-sm text-secondary">Visas separat från helhetsbetyget.</p>
+							<RatingInputs
+								metrics={TASTING_EXTRA_METRICS.filter(({ key }) => key !== 'value')}
+								bind:values={tastingExtras}
+								referenceValues={referenceTasting?.extras}
+								prefix="extra"
+							/>
+						</fieldset>
+					{/if}
+					{#if !sodaRatings}
+						<RatingInputs
+							metrics={[
+								{
+									...TASTING_VALUE_METRIC,
+									description: `${TASTING_VALUE_METRIC.description}${usesValueInTasting ? ` ${TASTING_VALUE_METRIC.weight} % av helhetsbetyget.` : ''}`
+								}
+							]}
+							bind:values={tastingExtras}
+							referenceValues={referenceTasting?.extras ?? referenceLegacy}
+							prefix="extra"
+						/>
+					{/if}
+					<label class="flex items-center gap-3"
+						><input type="checkbox" bind:checked={favorite} class="size-5 accent-ember" />Jag väljer
+						den här läsken som en läskfavorit</label
+					>
+					<p class="text-sm text-muted">
+						En läskfavorit är en läsk du aktivt väljer framför andra, inte bara tycker är värd att
+						prova.
+					</p>
+					<div>
+						<label class="block" for="repurchase-potential">Återköpspotential</label>
+						<span class="flex items-baseline gap-2">
+							<select
+								id="repurchase-potential"
+								bind:this={repurchaseElement}
+								required
+								bind:value={repurchasePotential}
+								class={`${inputClass} min-w-0`}
+								aria-describedby={referenceReview?.repurchasePotential === undefined
+									? 'repurchase-potential-help'
+									: 'repurchase-potential-help repurchase-potential-reference'}
+							>
+								<option value="">Välj återköpspotential</option>
+								{#each repurchaseLabels as label, index}
+									{@const score = index + minimumRating}
+									<option value={score}>{score}/5 – {label}</option>
+								{/each}
+							</select>
+							{#if referenceReview?.repurchasePotential !== undefined}
+								<span
+									id="repurchase-potential-reference"
+									class="shrink-0 rounded-md bg-accent-soft px-1.5 text-xs leading-5 tabular-nums text-ink"
+								>
+									<span class="sr-only">Jämförelse: </span>{referenceReview.repurchasePotential}/5
+								</span>
+							{/if}
+						</span>
+					</div>
+					<p id="repurchase-potential-help" class="text-sm text-muted">
+						Hur gärna köper du läsken igen? Påverkar inte helhetsbetyget.
+					</p>
+					<label class="block" for="description"
+						>Fri text<textarea
+							id="description"
+							rows="8"
+							required
+							maxlength="50000"
+							bind:value={description}
+							class={inputClass}
+							placeholder="Beskriv smaken och din upplevelse…"
+						></textarea></label
+					>
+				</section>
 				<section class={sectionClass} data-step="3" hidden={wizard && step !== 3}>
 					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Skicka recension</h2>
 					<div class="grid gap-3 sm:grid-cols-3">
@@ -1509,11 +1701,11 @@
 							>Ändra bild</button
 						>
 						<button type="button" class="btn btn-secondary" onclick={() => goToStep(1)}
-							>Ändra smak · Återköpspotential {repurchasePotential ?? '–'}/5</button
+							>Ändra data · {fullSodaName(title, brand) || 'Namn saknas'} · {author} · {volumeMl ??
+								'–'} ml · {container ?? 'Förpackning saknas'} · {price ?? '–'} kr</button
 						>
 						<button type="button" class="btn btn-secondary" onclick={() => goToStep(2)}
-							>Ändra data · {title || 'Namn saknas'} · {author} · {volumeMl ?? '–'} ml · {container ??
-								'Förpackning saknas'} · {price ?? '–'} kr</button
+							>Ändra smak · Återköpspotential {repurchasePotential ?? '–'}/5</button
 						>
 					</div>
 					{#if githubAccount}

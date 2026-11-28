@@ -16,7 +16,7 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 			page
 		}) => {
 			await page.goto(route);
-			await page.getByRole('button', { name: '3. Data', exact: true }).click();
+			await page.getByRole('button', { name: '2. Data', exact: true }).click();
 			await openEditorTools(page);
 			if (source === 'published') {
 				await page.getByLabel('Redigera en befintlig recension').selectOption('testsoda');
@@ -65,7 +65,7 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 		});
 	}
 
-	test(`${route} guides image, taste and data without losing values`, async ({ page }) => {
+	test(`${route} guides image, data and taste without losing values`, async ({ page }) => {
 		const errors: string[] = [];
 		page.on('pageerror', (error) => errors.push(error.message));
 		await page.setViewportSize({ width: 375, height: 812 });
@@ -79,49 +79,17 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 		await expect(page.getByRole('alert')).toContainText('Välj en bild');
 		await image(page);
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
-		await expect(page.getByRole('heading', { name: 'Smak', exact: true })).toBeFocused();
-		await page.getByLabel('Fri text').fill('Frisk och god.');
-		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
-		await expect(page.locator('#profile-sweetness-1')).toBeFocused();
-		await expect(page.getByRole('radiogroup', { name: 'Sötma' }).getByRole('radio')).toHaveCount(5);
-		await expect(page.locator('#profile-sweetness-0')).toHaveCount(0);
-		await expect(page.getByRole('radiogroup', { name: 'Sötma' })).toContainText(
-			'Välj ett värde från 1 till 5.'
-		);
-		await fillTasting(page, true);
-		await fillRating(page, 'extra-name', 1, true);
-		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
-		await expect(page.locator('#extra-packaging-1')).toBeFocused();
-		await fillRating(page, 'extra-packaging', 4, true);
-		await expect(page.locator('#extra-packaging-4')).toBeChecked();
-		await page.locator('#extra-packaging-4').press('ArrowRight');
-		await expect(page.locator('#extra-packaging-5')).toBeChecked();
-		await page.setViewportSize({ width: 320, height: 812 });
-		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-			true
-		);
-		await page.setViewportSize({ width: 850, height: 812 });
-		await expect(page.locator('#extra-packaging')).toHaveValue('5');
-		await page.setViewportSize({ width: 375, height: 812 });
-		await expect(page.locator('#extra-packaging-5')).toBeChecked();
-		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
-		await expect(page.getByLabel('Återköpspotential')).toBeFocused();
-		await page.getByLabel('Återköpspotential').selectOption('1');
-		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Data', exact: true })).toBeFocused();
 		await expect(page.getByLabel('Författare', { exact: true })).toHaveValue('Anton');
 		await expect(page.locator('#sugar-type')).toHaveValue('sugar-free');
 		await page.getByLabel('Märke', { exact: true }).press('Tab');
 		const nameHelp = page.getByRole('button', { name: 'Om läskens namn', exact: true });
 		await expect(nameHelp).toBeFocused();
-		await expect(page.getByRole('tooltip')).toContainText(
-			'På kortet visas märke och namn tillsammans.'
-		);
+		await expect(page.getByRole('tooltip')).toContainText('Märke och namn visas tillsammans');
 		await nameHelp.press('Tab');
 		const sodaName = page.getByLabel('Läskens namn / rubrik');
 		await expect(sodaName).toBeFocused();
-		await expect(sodaName).toHaveAccessibleDescription(
-			/På kortet visas märke och namn tillsammans/
-		);
+		await expect(sodaName).toHaveAccessibleDescription(/Märke och namn visas tillsammans/);
 		await sodaName.fill('Testläsk Zero');
 		await expect(page.locator('#brand')).toHaveValue('Testläsk');
 		const brandHint = page.getByRole('button', { name: 'Automatiskt ifyllt: Märke', exact: true });
@@ -171,8 +139,37 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 		await expect(page.locator('#review-1-price')).toBeFocused();
 		await page.locator('#review-1-price').fill('12,5');
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Smak', exact: true })).toBeFocused();
+		await page.getByLabel('Fri text').fill('Frisk och god.');
+		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		await expect(page.locator('#profile-sweetness-1')).toBeFocused();
+		await expect(page.getByRole('radiogroup', { name: 'Sötma' }).getByRole('radio')).toHaveCount(5);
+		await expect(page.locator('#profile-sweetness-0')).toHaveCount(0);
+		await expect(page.getByRole('radiogroup', { name: 'Sötma' })).toContainText(
+			'Välj ett värde från 1 till 5.'
+		);
+		await fillTasting(page, true);
+		await fillRating(page, 'extra-name', 1, true);
+		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		await expect(page.locator('#extra-packaging-1')).toBeFocused();
+		await fillRating(page, 'extra-packaging', 4, true);
+		await expect(page.locator('#extra-packaging-4')).toBeChecked();
+		await page.locator('#extra-packaging-4').press('ArrowRight');
+		await expect(page.locator('#extra-packaging-5')).toBeChecked();
+		await page.setViewportSize({ width: 320, height: 812 });
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+			true
+		);
+		await page.setViewportSize({ width: 850, height: 812 });
+		await expect(page.locator('#extra-packaging')).toHaveValue('5');
+		await page.setViewportSize({ width: 375, height: 812 });
+		await expect(page.locator('#extra-packaging-5')).toBeChecked();
+		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 		await expect(page.locator('#extra-value-1')).toBeFocused();
 		await fillRating(page, 'extra-value', 2, true);
+		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		await expect(page.getByLabel('Återköpspotential')).toBeFocused();
+		await page.getByLabel('Återköpspotential').selectOption('1');
 		await expect(page.getByRole('slider', { name: 'Prislinjal' })).toHaveCount(0);
 		await openEditorTools(page);
 		await page.getByRole('button', { name: 'Visa hela formuläret', exact: true }).click();
@@ -210,7 +207,7 @@ test('final validation and older imports require repurchase potential without ch
 	await page.goto('skapa/');
 	await openEditorTools(page);
 	await page.getByLabel('Redigera en befintlig recension').selectOption('testsoda');
-	await page.getByRole('button', { name: '2. Smak', exact: true }).click();
+	await page.getByRole('button', { name: '3. Smak', exact: true }).click();
 	await expect(page.locator('#repurchase-potential')).toHaveValue('5');
 	const fixture = JSON.parse(await readFile('tests/fixtures/content/testsoda.json', 'utf8'));
 	delete fixture.repurchasePotential;
@@ -222,7 +219,7 @@ test('final validation and older imports require repurchase potential without ch
 		mimeType: 'application/json',
 		buffer: Buffer.from(JSON.stringify(fixture))
 	});
-	await page.getByRole('button', { name: '3. Data', exact: true }).click();
+	await page.getByRole('button', { name: '2. Data', exact: true }).click();
 	await expect(page.locator('#sugar-type')).toHaveValue('');
 	await expect(page.locator('#container')).toHaveValue('');
 	await page.locator('#review-1-volume').selectOption('500');
@@ -233,7 +230,6 @@ test('final validation and older imports require repurchase potential without ch
 	await page.getByRole('button', { name: 'Ladda ner JSON', exact: true }).click();
 	await expect(page.locator('#repurchase-potential')).toBeFocused();
 	await page.locator('#repurchase-potential').selectOption('5');
-	await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 	await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 	const download = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Ladda ner JSON', exact: true }).click();

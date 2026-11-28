@@ -12,27 +12,28 @@ test('a test soda follows V2 calibration and stays outside the published reviews
 	const thresholds = page.getByRole('region', { name: 'Gränser för helhetsbetyg' });
 	const originalThresholds = await thresholds.innerText();
 	await page.getByText('Testa en egen läsk', { exact: true }).click();
+	await page.getByText('Kalibrera poängen', { exact: true }).click();
+	await page.getByLabel('Betygsmodell att kalibrera').selectOption('v2');
 	const result = page.getByRole('status', { name: 'Testläskens resultat' });
 	const balance = page.getByRole('combobox', { name: 'Balans', exact: true });
 	const mouthfeel = page.getByRole('combobox', { name: 'Munkänsla', exact: true });
 	await balance.selectOption('1');
 	await expect(result).toContainText('2,5/5 poäng');
 	await expect(
-		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter 1 av 3' })
+		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter v2 1 av 3' })
 	).toBeVisible();
 	await mouthfeel.selectOption('2');
 	await expect(result).toContainText('2,35/5 poäng');
 	await expect(
-		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter 0 av 3' })
+		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter v2 0 av 3' })
 	).toBeVisible();
-	await page.getByText('Kalibrera poängen', { exact: true }).click();
 	await page.getByRole('slider', { name: /^Smak/ }).fill('100');
 	await expect(result).toContainText('2,594/5 poäng');
 	await expect(
 		result.getByRole('img', { name: 'Helhetsbetyg med dina v2-vikter 1 av 3' })
 	).toBeVisible();
 	await expect(
-		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter 0 av 3' })
+		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter v2 0 av 3' })
 	).toBeVisible();
 	for (const slider of await page.getByRole('slider').all()) await slider.fill('0');
 	await expect(result.getByText('2,35/5 poäng', { exact: true })).toHaveCount(2);
@@ -52,7 +53,7 @@ test('calibration sliders update scores, ratings, counts and sorting and can be 
 	await page.getByText('Kalibrera poängen', { exact: true }).click();
 	await page.getByLabel('Betygsmodell att kalibrera').selectOption('weighted');
 	const soda = page.locator('tr[data-review="testsoda"]');
-	const legacy = page.locator('tr[data-review="hallonsoda"]');
+	const legacy = page.locator('tr[data-review="testlask-hallonsoda"]');
 	const originalLegacy = await legacy.innerText();
 	const thresholds = page.getByRole('region', { name: 'Gränser för helhetsbetyg' });
 	const panel = page
@@ -84,7 +85,7 @@ test('calibration sliders update scores, ratings, counts and sorting and can be 
 	await expect(sweetness).toHaveValue('15');
 });
 
-test('V2 is the default calibration and the example stays outside published results', async ({
+test('V3 is the default calibration and the V2 example stays outside published results', async ({
 	page
 }) => {
 	await page.goto('table/');
@@ -99,7 +100,14 @@ test('V2 is the default calibration and the example stays outside published resu
 	).toBeVisible();
 	await page.getByText('Kalibrera poängen', { exact: true }).click();
 	const model = page.getByLabel('Betygsmodell att kalibrera');
-	await expect(model).toHaveValue('v2');
+	await expect(model).toHaveValue('v3');
+	await expect(page.getByRole('slider', { name: /^Prisvärdhet/ })).toHaveValue('10');
+	await page.getByText('Testa en egen läsk', { exact: true }).click();
+	await page.getByRole('combobox', { name: 'Prisvärdhet', exact: true }).selectOption('1');
+	const testResult = page.getByRole('status', { name: 'Testläskens resultat' });
+	await expect(testResult.getByText('2,8/5 poäng', { exact: true })).toHaveCount(2);
+	await expect(testResult.getByText('3/5 poäng', { exact: true })).toHaveCount(1);
+	await model.selectOption('v2');
 	const example = page.getByRole('region', { name: 'Räkneexempel' });
 	await expect(example.getByText('4,25/5 · 2/3 muggar', { exact: true })).toHaveCount(2);
 	const table = page.getByRole('table');
@@ -176,7 +184,7 @@ test('column headings toggle sorting and search retains the chosen order', async
 	await table.getByRole('button', { name: 'Recension', exact: true }).click();
 	await expect(names.first()).toHaveText('Andra testbaren');
 	await table.getByRole('button', { name: 'Recension', exact: true }).click();
-	await expect(names.first()).toHaveText('Testläsk');
+	await expect(names.first()).toHaveText('Testläsk Hallonsoda');
 	await table.getByRole('button', { name: 'Recensent', exact: true }).click();
 	await expect(rows.first()).toContainText('Alex');
 	await table.getByRole('button', { name: 'Betyg', exact: true }).click();
@@ -253,7 +261,7 @@ test('individual-score selector swaps raw and transformed scores and sorts missi
 	const selector = table.getByRole('combobox', { name: 'Välj delbetyg' });
 	const rows = table.locator('tr[data-review]');
 	const soda = table.locator('tr[data-review="testsoda"]');
-	const legacy = table.locator('tr[data-review="hallonsoda"]');
+	const legacy = table.locator('tr[data-review="testlask-hallonsoda"]');
 	await selector.selectOption('sweetness');
 	await expect(soda.locator('[data-metric]')).toHaveText('3 / 5');
 	await expect(legacy.locator('[data-metric]')).toHaveText('4 / 5');
@@ -273,7 +281,7 @@ test('individual-score selector swaps raw and transformed scores and sorts missi
 	await selector.selectOption('atmosphere');
 	await expect(soda.locator('[data-metric]')).toHaveText('–');
 	await expect(legacy.locator('[data-metric]')).toHaveText('1 / 5');
-	await expect(rows.first().getByRole('link')).toHaveText('Hallonsoda');
+	await expect(rows.first().getByRole('link')).toHaveText('Testläsk Hallonsoda');
 });
 
 test('rating cards count only soda reviews in the current search', async ({ page }) => {
