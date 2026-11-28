@@ -1,0 +1,29 @@
+{
+	"title": "Julmust Sockerfri",
+	"sodaId": "nygarda-julmust-sockerfri",
+	"slug": "nygarda-julmust-sockerfri-anton",
+	"image": "nygarda-julmust-sockerfri-anton.webp",
+	"location": "",
+	"createdAt": "2026-11-28T21:31:01.202Z",
+	"updatedAt": "2026-11-28T21:31:01.202Z",
+	"author": "Anton",
+	"description": "Alltså den smakar ju som en god julmust men den smakar inte JULMUST, alltså smaken är lite väl svag, den liksom finns där men det är inte så mycket mer. När man tar klunken å känner man först julmust smaken, men sen försvinner den till 80% innan kolsyran har lugnat ner sig, lite svårt att beskriva men tycker den försvinner liksom lite väl fort. \n\nMen i förhållande till priset så är den ändå väldigt bra.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 2, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 4, "aftertaste": 2, "mouthfeel": 4 },
+		"extras": { "name": 4, "packaging": 4, "value": 5 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Nygårda",
+	"beerPriceKr": 6.5,
+	"imageFocusX": 50,
+	"imageFocusY": 83.23615160349854,
+	"imageZoom": 1
+}
