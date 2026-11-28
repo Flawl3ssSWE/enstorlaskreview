@@ -56,7 +56,7 @@
 	} from '$lib/utils/review-suggestions';
 	import { nutrientAmounts, suggestDrinkTypes } from '$lib/utils/drink-facts';
 	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '$lib/content/soda';
-	import { fullSodaName } from '$lib/utils/review-name';
+	import { fullSodaName, normalizeSodaName } from '$lib/utils/review-name';
 	import { ratingFromAverage } from '$lib/utils/ratings';
 	import { decodeReviewImage } from '$lib/utils/image-upload';
 	import { encodeReviewWebp } from '$lib/utils/image-encode';
@@ -123,10 +123,22 @@
 	);
 	const usesValueInTasting = $derived(!existingReview || existingReview.sodaTasting?.version === 3);
 	let referenceSlug = $state('');
+	let referenceSearch = $state('');
 	const referenceReviews = $derived(
 		data.reviews.filter(({ slug }) => slug !== existingReview?.slug)
 	);
 	const referenceReview = $derived(referenceReviews.find(({ slug }) => slug === referenceSlug));
+	const referenceQuery = $derived(normalizeSodaName(referenceSearch));
+	const referenceMatches = $derived.by(() => {
+		if (!referenceQuery) return referenceReviews;
+		const terms = referenceQuery.split(' ');
+		return referenceReviews.filter((review) => {
+			const name = normalizeSodaName(
+				[reviewDisplayName(review), review.author, ...(review.coAuthors ?? [])].join(' ')
+			);
+			return terms.every((term) => name.includes(term));
+		});
+	});
 	const referenceTasting = $derived(referenceReview?.sodaTasting);
 	const referenceLegacy = $derived(referenceReview?.sodaRatings);
 	let copyFields = $state<string[]>([]);
@@ -597,6 +609,7 @@
 		}
 	}
 	function loadReview(baseline?: ReviewContent) {
+		referenceSearch = '';
 		selectReference('');
 		githubBaseline = baseline;
 		publication = undefined;
@@ -1071,6 +1084,27 @@
 							: ''}
 					</summary>
 					<div class="space-y-3 pb-4">
+						<label class="block space-y-2" for="reference-search">
+							<span>Sök recensioner</span>
+							<input
+								id="reference-search"
+								type="search"
+								class="field"
+								placeholder="Namn, märke eller recensent"
+								aria-controls="reference-review"
+								bind:value={referenceSearch}
+								onkeydown={(event) => {
+									if (event.key === 'Enter') event.preventDefault();
+								}}
+							/>
+						</label>
+						<p role="status" class="text-sm text-secondary">
+							{#if referenceQuery && referenceMatches.length === 0}
+								Inga recensioner matchar sökningen.
+							{:else if referenceQuery}
+								{referenceMatches.length} {referenceMatches.length === 1 ? 'träff' : 'träffar'}
+							{/if}
+						</p>
 						<label class="block" for="reference-review">Recension att jämföra med</label>
 						<select
 							id="reference-review"
@@ -1079,7 +1113,14 @@
 							onchange={(event) => selectReference(event.currentTarget.value)}
 						>
 							<option value="">Ingen jämförelse</option>
-							{#each referenceReviews as review (review.slug)}
+							{#if referenceReview && !referenceMatches.includes(referenceReview)}
+								<optgroup label="Aktuell jämförelse">
+									<option value={referenceReview.slug}
+										>{reviewDisplayName(referenceReview)} – {referenceReview.author}</option
+									>
+								</optgroup>
+							{/if}
+							{#each referenceMatches as review (review.slug)}
 								<option value={review.slug}>{reviewDisplayName(review)} – {review.author}</option>
 							{/each}
 						</select>

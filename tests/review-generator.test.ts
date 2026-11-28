@@ -927,6 +927,32 @@ test('V3 preview, export and import include value and preserve older scoring mod
 	await expect(preview).toContainText('Fyll i alla delbetyg');
 });
 
+test('search finds a comparison by name and reviewer and keeps the current selection', async ({
+	page
+}) => {
+	await page.goto('skapa/');
+	const dataStep = page.getByRole('button', { name: '2. Data', exact: true });
+	await dataStep.click();
+	await page.getByText('Jämför med en tidigare recension', { exact: true }).click();
+	const search = page.getByRole('searchbox', { name: 'Sök recensioner' });
+	const reference = page.getByRole('combobox', { name: 'Recension att jämföra med' });
+	await search.fill('ROBIN testlask');
+	await expect(reference.locator('option')).toHaveText(['Ingen jämförelse', 'Testläsk – Robin']);
+	await search.press('Enter');
+	await expect(dataStep).toHaveAttribute('aria-current', 'step');
+	await reference.selectOption('testsoda-robin');
+	await search.fill('finns inte');
+	await expect(page.getByText('Inga recensioner matchar sökningen.')).toBeVisible();
+	await expect(reference).toHaveValue('testsoda-robin');
+	await page.getByRole('button', { name: '3. Smak', exact: true }).click();
+	await expect(page.locator('#tasting-taste-reference')).toHaveText(/Jämförelse:\s*0\/5/);
+	await search.clear();
+	await expect(
+		reference.getByRole('option', { name: 'Testläsk Hallonsoda – test', exact: true })
+	).toHaveCount(1);
+	await expect(reference).toHaveValue('testsoda-robin');
+});
+
 test('a reference shows comparable scores and copies only selected product facts', async ({
 	page
 }) => {
