@@ -10,12 +10,8 @@ export const load: PageServerLoad = async () => {
 	return {
 		reviews,
 		calibrationExamples: {
-			v2: reviews.some(({ scoreModel }) => scoreModel === 'v2')
-				? null
-				: reviewOverview(validateReview({ ...demo, sodaTasting: v2Tasting }, 'demo-lask.json')),
-			v3: reviews.some(({ scoreModel }) => scoreModel === 'v3')
-				? null
-				: reviewOverview(validateReview(demo, 'demo-lask.json'))
+			v2: reviewOverview(validateReview({ ...demo, sodaTasting: v2Tasting }, 'demo-lask.json')),
+			v3: reviewOverview(validateReview(demo, 'demo-lask.json'))
 		}
 	};
 };

@@ -2,6 +2,7 @@
 	import { base } from '$app/paths';
 	import Navbar from '../lib/components/Navbar.svelte';
 	import Seo from '$lib/components/Seo.svelte';
+	import { setPublicationDay, watchPublicationDay } from '$lib/client/publication-day';
 	import '@fontsource/archivo/latin-500.css';
 	import '@fontsource/archivo/latin-600.css';
 	import '@fontsource/archivo/latin-700.css';
@@ -13,7 +14,10 @@
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
+	let browserDay = $state('');
+	setPublicationDay(() => (browserDay > data.buildDay ? browserDay : data.buildDay));
+	watchPublicationDay((day) => (browserDay = day));
 </script>
 
 <svelte:head>

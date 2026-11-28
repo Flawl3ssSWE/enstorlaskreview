@@ -23,7 +23,7 @@ describe('build-time public content loading', () => {
 	it('loads real files and supports an empty collection', async () => {
 		expect(
 			await loadReviews(resolve('tests/fixtures/content'), resolve('tests/fixtures/images'))
-		).toHaveLength(6);
+		).toHaveLength(7);
 		const { content, images } = await setup();
 		await rm(join(content, 'testbaren.json'));
 		await rm(join(images, 'test-bar.png'));

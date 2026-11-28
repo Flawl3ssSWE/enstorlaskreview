@@ -87,6 +87,7 @@ export interface ReviewContent extends Partial<ReviewRatingValues>, DrinkFacts {
 	author: string;
 	coAuthors?: string[];
 	createdAt: string;
+	publishOn?: string;
 	updatedAt: string;
 	latitude?: number;
 	longitude?: number;

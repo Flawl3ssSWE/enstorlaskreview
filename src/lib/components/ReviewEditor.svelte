@@ -145,6 +145,7 @@
 		);
 	});
 	let title = $state('');
+	let publishOn = $state('');
 	let customSlug = $state('');
 	const brands = $derived([
 		...new Set(data.reviews.flatMap(({ beerBrand }) => (beerBrand ? [beerBrand] : [])))
@@ -611,6 +612,7 @@
 			imageFocusY = 50;
 			imageZoom = 1;
 			title = '';
+			publishOn = '';
 			customSlug = '';
 			brandOverride = undefined;
 			location = '';
@@ -660,6 +662,7 @@
 		imageFocusY = product.imageFocusY ?? 50;
 		imageZoom = product.imageZoom ?? 1;
 		title = product.title;
+		publishOn = product.publishOn ?? '';
 		customSlug = product.slug;
 		brandOverride = product.beerBrand ?? '';
 		location = product.location;
@@ -761,6 +764,7 @@
 			image: imageName,
 			location: location.trim(),
 			createdAt: existingReview?.createdAt ?? now,
+			...(publishOn ? { publishOn } : {}),
 			updatedAt: now,
 			author: author.trim(),
 			description: description.trim(),
@@ -1696,6 +1700,20 @@
 				</section>
 				<section class={sectionClass} data-step="3" hidden={wizard && step !== 3}>
 					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Skicka recension</h2>
+					<div class="space-y-2">
+						<label for="publish-on" class="block">Publicera senare (valfritt)</label>
+						<input
+							id="publish-on"
+							type="date"
+							bind:value={publishOn}
+							aria-describedby="publish-on-help"
+							class="field max-w-xs"
+						/>
+						<p id="publish-on-help" class="text-sm text-secondary">
+							Välj dag i svensk tid. Lämna tomt för att visa recensionen direkt efter nästa
+							driftsättning. Filerna blir tillgängliga på GitHub när du skickar dem.
+						</p>
+					</div>
 					<div class="grid gap-3 sm:grid-cols-3">
 						<button type="button" class="btn btn-secondary" onclick={() => goToStep(0)}
 							>Ändra bild</button
@@ -1793,7 +1811,7 @@
 						<summary class="cursor-pointer">Hjälp med publicering</summary>
 						<p class="text-secondary">
 							Skicka recensionen och bilden till GitHub som en pull request. Efter granskning och
-							merge publiceras recensionen automatiskt.
+							merge byggs sajten automatiskt.
 						</p>
 						<p class="text-secondary text-sm">
 							Token används bara under detta besök och sparas inte. Använd en repositorybegränsad

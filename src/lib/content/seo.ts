@@ -1,6 +1,7 @@
 import { isSodaReview, reviewDisplayName } from './soda';
 import type { PublicReview } from '../types/bar-review';
 import { capitalizeAuthorName } from '../utils/authors';
+import { isPublished, publicationDay, publishedAt } from './publication';
 
 export const SITE_ORIGIN = 'https://enstorlaskreview.se';
 export const SITE_NAME = 'En Stor Läsk Review';
@@ -123,7 +124,7 @@ export function homeStructuredData(reviews: readonly PublicReview[], base: strin
 				itemListElement: [...reviews]
 					.sort(
 						(a, b) =>
-							Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+							Date.parse(publishedAt(b)) - Date.parse(publishedAt(a)) ||
 							a.slug.localeCompare(b.slug, 'sv')
 					)
 					.map((review, index) => ({
@@ -145,7 +146,7 @@ export function reviewStructuredData(review: PublicReview, base: string) {
 		inLanguage: 'sv',
 		name: reviewDisplayName(review),
 		reviewBody: plainDescription(review.description),
-		datePublished: review.createdAt,
+		datePublished: publishedAt(review),
 		dateModified: review.updatedAt,
 		author: [review.author, ...(review.coAuthors ?? [])].map((name) => ({
 			'@type': 'Person',
@@ -185,12 +186,17 @@ function escapeXml(value: string): string {
 	});
 }
 
-export function serializeSitemap(reviews: readonly PublicReview[], base: string): string {
+export function serializeSitemap(
+	reviews: readonly PublicReview[],
+	base: string,
+	day = publicationDay()
+): string {
 	const entries = [
 		...PUBLIC_PAGES.map(
 			(path) => `<url><loc>${escapeXml(publicUrl(path ? `${path}/` : '', base))}</loc></url>`
 		),
-		...[...reviews]
+		...reviews
+			.filter((review) => isPublished(review, day))
 			.sort((a, b) => a.slug.localeCompare(b.slug, 'sv'))
 			.map(
 				(review) =>

@@ -17,7 +17,8 @@ export const load: PageServerLoad = async ({ params }) => {
 			title: reviewDisplayName(review),
 			author: review.author,
 			rating: review.rating,
-			createdAt: review.createdAt
+			createdAt: review.createdAt,
+			publishOn: review.publishOn
 		})),
 		historyUrl: reviewHistoryUrl(bar.slug)
 	};

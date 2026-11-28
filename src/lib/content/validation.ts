@@ -13,6 +13,7 @@ import {
 	VENUE_RATING_METRICS
 } from '../review-metadata.ts';
 import { sodaReviewScore } from './soda.ts';
+import { isPublicationDate } from './publication.ts';
 import { calculateOverallRating, ratingFromAverage } from '../utils/ratings.ts';
 import { isValidBeerPriceKr } from '../utils/price.ts';
 import type { PublicReview, ReviewContent } from '../types/bar-review.ts';
@@ -72,6 +73,7 @@ const fields = new Set([
 	'author',
 	'coAuthors',
 	'createdAt',
+	'publishOn',
 	'updatedAt',
 	'latitude',
 	'longitude',
@@ -328,6 +330,8 @@ export function validateReview(value: unknown, filename: string): PublicReview {
 	}
 	if (Date.parse(data.updatedAt as string) < Date.parse(data.createdAt as string))
 		fail('updatedAt får inte vara före createdAt.');
+	if (data.publishOn !== undefined && !isPublicationDate(data.publishOn))
+		fail('Publiceringsdatum måste vara ett giltigt datum i formatet ÅÅÅÅ-MM-DD.');
 	if ((data.latitude === undefined) !== (data.longitude === undefined))
 		fail('Ange både latitud och longitud.');
 	for (const [key, limit] of [

@@ -86,6 +86,23 @@ test('sale purchases export the paid price and can be unchecked', async ({ page 
 	expect((await exportJson(page)).json.isOnSale).not.toBe(true);
 });
 
+test('the release date survives JSON export and import and can be cleared', async ({ page }) => {
+	await fillReview(page);
+	const release = page.getByLabel('Publicera senare (valfritt)');
+	await release.fill('2099-06-15');
+	const { json, filename } = await exportJson(page);
+	expect(json.publishOn).toBe('2099-06-15');
+	await release.clear();
+	await page.getByLabel('Recensionens JSON-fil').setInputFiles({
+		name: filename,
+		mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify(json))
+	});
+	await expect(release).toHaveValue('2099-06-15');
+	await release.clear();
+	expect((await exportJson(page)).json).not.toHaveProperty('publishOn');
+});
+
 test('generator downloads one flat review with one price and a separate compressed WebP', async ({
 	page
 }) => {
@@ -925,13 +942,15 @@ test('a reference shows comparable scores and copies only selected product facts
 	for (const width of [375, 1280]) {
 		await page.setViewportSize({ width, height: 812 });
 		await expect(referenceScore.locator('..')).toContainText('3/5');
-		expect(
-			await referenceScore.evaluate((badge) => {
-				const ref = badge.getBoundingClientRect();
-				const score = badge.previousElementSibling!.getBoundingClientRect();
-				return ref.left >= score.right && ref.top < score.bottom && ref.bottom > score.top;
-			})
-		).toBe(true);
+		await expect
+			.poll(() =>
+				referenceScore.evaluate((badge) => {
+					const ref = badge.getBoundingClientRect();
+					const score = badge.previousElementSibling!.getBoundingClientRect();
+					return ref.left >= score.right && ref.top < score.bottom && ref.bottom > score.top;
+				})
+			)
+			.toBe(true);
 	}
 	await expect(page.locator('#profile-carbonation-reference')).toHaveText(/Jämförelse:\s*5\/5/);
 	await expect(page.locator('#tasting-mouthfeel-reference')).toHaveCount(0);

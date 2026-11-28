@@ -1,9 +1,20 @@
 <script lang="ts">
 	import ReviewMap from '$lib/components/ReviewMap.svelte';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { isPublished } from '$lib/content/publication';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const mapData = $derived(data.map);
+	const day = usePublicationDay();
+	const mapData = $derived.by(() => {
+		const pending = new Set(
+			data.scheduled.filter((review) => !isPublished(review, day())).map(({ slug }) => slug)
+		);
+		return {
+			markers: data.map.markers.filter(({ slug }) => !pending.has(slug)),
+			totalReviews: data.map.totalReviews - pending.size
+		};
+	});
 </script>
 
 <section class="page-shell">

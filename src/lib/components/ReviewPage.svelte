@@ -1,5 +1,7 @@
 <script lang="ts">
 	import FavoriteBadge from '$lib/components/FavoriteBadge.svelte';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { isPublished, publishedAt } from '$lib/content/publication';
 	import RatingCells from '$lib/components/RatingCells.svelte';
 	import ReviewImage from '$lib/components/ReviewImage.svelte';
 	import RepurchasePotential from '$lib/components/RepurchasePotential.svelte';
@@ -48,13 +50,20 @@
 	}: {
 		data: {
 			bar: PublicReview;
-			relatedReviews: Pick<PublicReview, 'slug' | 'title' | 'author' | 'rating' | 'createdAt'>[];
+			relatedReviews: Pick<
+				PublicReview,
+				'slug' | 'title' | 'author' | 'rating' | 'createdAt' | 'publishOn'
+			>[];
 			historyUrl: string | null;
 		};
 		imageSrc?: string;
 		demo?: boolean;
 	} = $props();
 	const bar = $derived(data.bar);
+	const day = usePublicationDay();
+	const relatedReviews = $derived(
+		data.relatedReviews.filter((review) => isPublished(review, day()))
+	);
 	const ratingFormat = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 1 });
 	const favorite = $derived(favoriteLabel(bar));
 	const types = $derived(drinkTypeLabels(bar));
@@ -230,7 +239,7 @@
 					class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-5 text-sm text-secondary"
 				>
 					<p>Av <span class="text-ink">{formatAuthors(bar.author, bar.coAuthors)}</span></p>
-					<p>Skapad {formatDate(bar.createdAt)}</p>
+					<p>{bar.publishOn ? 'Publicerad' : 'Skapad'} {formatDate(publishedAt(bar))}</p>
 				</div>
 				<p class="mt-1 text-xs text-muted">Uppdaterad {formatDate(bar.updatedAt)}</p>
 			</header>
@@ -367,7 +376,7 @@
 				</section>
 			{/if}
 
-			{#if data.relatedReviews.length}
+			{#if relatedReviews.length}
 				<section
 					class="space-y-4 border-t border-line pt-6"
 					aria-labelledby="related-reviews-heading"
@@ -376,7 +385,7 @@
 						Fler recensioner av samma läsk
 					</h2>
 					<ul class="grid gap-3 sm:grid-cols-2">
-						{#each data.relatedReviews as review (review.slug)}
+						{#each relatedReviews as review (review.slug)}
 							<li>
 								<a
 									href={resolve('/[slug]', { slug: review.slug }) + '/'}
@@ -385,7 +394,7 @@
 									<div class="min-w-0">
 										<p class="font-semibold text-ink">{formatAuthors(review.author)}</p>
 										<p class="mt-1 text-sm text-secondary">{review.title}</p>
-										<p class="mt-1 text-xs text-muted">{formatDate(review.createdAt)}</p>
+										<p class="mt-1 text-xs text-muted">{formatDate(publishedAt(review))}</p>
 									</div>
 									<RatingMug rating={review.rating} />
 								</a>

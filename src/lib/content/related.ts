@@ -1,4 +1,5 @@
 import { isSodaReview } from './soda';
+import { publishedAt } from './publication';
 import type { PublicReview } from '../types/bar-review.ts';
 
 /** Only explicitly linked soda reviews belong together; titles are not identifiers. */
@@ -14,7 +15,7 @@ export function relatedSodaReviews(review: PublicReview, reviews: PublicReview[]
 		.sort(
 			(a, b) =>
 				a.author.localeCompare(b.author, 'sv') ||
-				b.createdAt.localeCompare(a.createdAt) ||
+				Date.parse(publishedAt(b)) - Date.parse(publishedAt(a)) ||
 				a.slug.localeCompare(b.slug)
 		);
 }

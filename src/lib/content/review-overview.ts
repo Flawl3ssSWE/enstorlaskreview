@@ -59,6 +59,7 @@ export function reviewOverview(review: PublicReview) {
 	return {
 		slug: review.slug,
 		title: reviewDisplayName(review),
+		publishOn: review.publishOn,
 		author: review.author,
 		coAuthors: review.coAuthors,
 		score,

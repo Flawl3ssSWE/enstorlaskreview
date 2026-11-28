@@ -1,7 +1,21 @@
 <script lang="ts">
 	import ReviewPage from '$lib/components/ReviewPage.svelte';
+	import { resolve } from '$app/paths';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { isPublished } from '$lib/content/publication';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
+	const day = usePublicationDay();
 </script>
 
-<ReviewPage {data} />
+{#if isPublished(data.bar, day())}
+	<ReviewPage {data} />
+{:else}
+	<section class="page-shell space-y-3">
+		<h1 class="text-2xl font-semibold text-ink">Recensionen är planerad</h1>
+		<p class="text-secondary">
+			Publiceras <time datetime={data.bar.publishOn}>{data.bar.publishOn}</time>.
+		</p>
+		<a class="text-accent underline" href={resolve('/')}>Tillbaka till recensioner</a>
+	</section>
+{/if}

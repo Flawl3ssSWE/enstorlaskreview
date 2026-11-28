@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { isPublished } from '$lib/content/publication';
 	import { resolve } from '$app/paths';
 	import {
 		OVERALL_RATING_LEVELS,
@@ -25,6 +27,8 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const day = usePublicationDay();
+	const published = $derived(data.reviews.filter((review) => isPublished(review, day())));
 	let search = $state('');
 	let testRatings = $state({ taste: 3, balance: 3, aftertaste: 3, mouthfeel: 3, value: 3 });
 	const testOptions = Array.from(
@@ -54,17 +58,20 @@
 	const weights = $derived(modelWeights[calibrationModel]);
 	const weightTotal = $derived(calibrationMetrics.reduce((sum, { key }) => sum + weights[key], 0));
 	const calibrated = $derived(
-		data.reviews.map((review) => calibrateOverview(review, calibrationModel, weights))
+		published.map((review) => calibrateOverview(review, calibrationModel, weights))
 	);
 	const standardExample = $derived(
-		calibrationModel === 'weighted' ? null : data.calibrationExamples[calibrationModel]
+		calibrationModel === 'weighted' ||
+			published.some(({ scoreModel }) => scoreModel === calibrationModel)
+			? null
+			: data.calibrationExamples[calibrationModel]
 	);
 	const example = $derived(
 		standardExample ? calibrateOverview(standardExample, calibrationModel, weights) : null
 	);
 	let selectedMetric = $state(
 		untrack(() =>
-			data.reviews.some(({ scoreModel }) => scoreModel === 'v2' || scoreModel === 'v3')
+			published.some(({ scoreModel }) => scoreModel === 'v2' || scoreModel === 'v3')
 				? 'v2-rating-taste'
 				: 'taste'
 		)
@@ -363,7 +370,7 @@
 		/></label
 	>
 	<p class="text-sm text-secondary" role="status">
-		Visar {rows.length} av {data.reviews.length} recensioner. Streck (–) betyder att valt delbetyg saknas
+		Visar {rows.length} av {published.length} recensioner. Streck (–) betyder att valt delbetyg saknas
 		eller inte ingår i recensionens modell.
 	</p>
 	<!-- Keyboard users can scroll the full table on narrow screens. -->
