@@ -275,7 +275,7 @@ test('invalid credentials leave downloads available', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Ladda ner bild', exact: true })).toBeEnabled();
 	await expect(page.getByRole('alert')).not.toContainText(token);
 	await expect(page.getByLabel('GitHub-token')).toHaveAttribute('type', 'password');
-	await expect(page.getByLabel('GitHub-token')).toHaveAttribute('autocomplete', 'off');
+	await expect(page.getByLabel('GitHub-token')).toHaveAttribute('autocomplete', 'current-password');
 	await expect(page.getByRole('status').filter({ hasText: 'JSON-filen är klar' })).toBeVisible();
 	await expect(page.getByLabel('Läskens namn / rubrik')).toHaveValue('Publicerad testläsk');
 	expect(writes).toHaveLength(0);

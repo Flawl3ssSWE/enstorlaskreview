@@ -1783,7 +1783,7 @@
 									id="github-token"
 									type="password"
 									bind:value={token}
-									autocomplete="off"
+									autocomplete="current-password"
 									spellcheck="false"
 									class={inputClass}
 								/>
