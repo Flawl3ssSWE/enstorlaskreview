@@ -1,9 +1,16 @@
 <script lang="ts">
 	import FavoriteBadge from '$lib/components/FavoriteBadge.svelte';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { isPublished, publishedAt } from '$lib/content/publication';
 	import RatingCells from '$lib/components/RatingCells.svelte';
 	import ReviewImage from '$lib/components/ReviewImage.svelte';
 	import RepurchasePotential from '$lib/components/RepurchasePotential.svelte';
-	import { favoriteLabel, isSodaReview, sweetnessBalance } from '$lib/content/soda';
+	import {
+		favoriteLabel,
+		isSodaReview,
+		reviewDisplayName,
+		sweetnessBalance
+	} from '$lib/content/soda';
 	import { resolve, base } from '$app/paths';
 	import type { PublicReview } from '$lib/types/bar-review';
 	import { UNKNOWN_BRAND_LABEL } from '$lib/brand';
@@ -28,6 +35,7 @@
 		SODA_RATING_METRICS,
 		TASTING_PROFILE_METRICS,
 		TASTING_RATING_METRICS,
+		TASTING_V3_METRICS,
 		TASTING_EXTRA_METRICS,
 		TASTING_VENUE_RATING_METRICS,
 		VENUE_RATING_METRICS
@@ -42,13 +50,20 @@
 	}: {
 		data: {
 			bar: PublicReview;
-			relatedReviews: Pick<PublicReview, 'slug' | 'title' | 'author' | 'rating' | 'createdAt'>[];
+			relatedReviews: Pick<
+				PublicReview,
+				'slug' | 'title' | 'author' | 'rating' | 'createdAt' | 'publishOn'
+			>[];
 			historyUrl: string | null;
 		};
 		imageSrc?: string;
 		demo?: boolean;
 	} = $props();
 	const bar = $derived(data.bar);
+	const day = usePublicationDay();
+	const relatedReviews = $derived(
+		data.relatedReviews.filter((review) => isPublished(review, day()))
+	);
 	const ratingFormat = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 1 });
 	const favorite = $derived(favoriteLabel(bar));
 	const types = $derived(drinkTypeLabels(bar));
@@ -160,7 +175,7 @@
 				<div class="relative overflow-hidden rounded-2xl">
 					<ReviewImage
 						src={imageSrc ?? `${base}/images/${bar.image}`}
-						alt={bar.title}
+						alt={reviewDisplayName(bar)}
 						focusX={bar.imageFocusX}
 						focusY={bar.imageFocusY}
 						zoom={bar.imageZoom}
@@ -179,7 +194,7 @@
 				<h1
 					class="break-words text-balance text-3xl font-semibold text-ink sm:text-4xl lg:text-5xl"
 				>
-					{bar.title}
+					{reviewDisplayName(bar)}
 				</h1>
 				{#if bar.location}
 					<a
@@ -224,7 +239,7 @@
 					class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-5 text-sm text-secondary"
 				>
 					<p>Av <span class="text-ink">{formatAuthors(bar.author, bar.coAuthors)}</span></p>
-					<p>Skapad {formatDate(bar.createdAt)}</p>
+					<p>{bar.publishOn ? 'Publicerad' : 'Skapad'} {formatDate(publishedAt(bar))}</p>
 				</div>
 				<p class="mt-1 text-xs text-muted">Uppdaterad {formatDate(bar.updatedAt)}</p>
 			</header>
@@ -259,11 +274,14 @@
 					<section class="min-w-0 space-y-3" aria-labelledby="ratings-heading">
 						<h2 id="ratings-heading" class="text-base font-semibold text-ink">Delbetyg</h2>
 						{@render ratingBars(
-							TASTING_RATING_METRICS.map((metric) => ({
-								...metric,
-								value: tasting.ratings[metric.key],
-								description: `${metric.description} ${metric.weight} % av helhetsbetyget.`
-							}))
+							(tasting.version === 3 ? TASTING_V3_METRICS : TASTING_RATING_METRICS).map(
+								(metric) => ({
+									...metric,
+									value:
+										metric.key === 'value' ? tasting.extras.value : tasting.ratings[metric.key],
+									description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
+								})
+							)
 						)}
 					</section>
 					<section
@@ -316,7 +334,7 @@
 				<section class="space-y-3" aria-labelledby="extras-heading">
 					<h2 id="extras-heading" class="text-base font-semibold text-ink">Övriga betyg</h2>
 					<ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">
-						{#each TASTING_EXTRA_METRICS as metric (metric.key)}
+						{#each TASTING_EXTRA_METRICS.filter(({ key }) => bar.sodaTasting?.version !== 3 || key !== 'value') as metric (metric.key)}
 							{@const Icon = extraIcons[metric.key]}
 							<li
 								class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-line bg-surface-raised/50 px-3 py-1.5"
@@ -358,7 +376,7 @@
 				</section>
 			{/if}
 
-			{#if data.relatedReviews.length}
+			{#if relatedReviews.length}
 				<section
 					class="space-y-4 border-t border-line pt-6"
 					aria-labelledby="related-reviews-heading"
@@ -367,7 +385,7 @@
 						Fler recensioner av samma läsk
 					</h2>
 					<ul class="grid gap-3 sm:grid-cols-2">
-						{#each data.relatedReviews as review (review.slug)}
+						{#each relatedReviews as review (review.slug)}
 							<li>
 								<a
 									href={resolve('/[slug]', { slug: review.slug }) + '/'}
@@ -376,7 +394,7 @@
 									<div class="min-w-0">
 										<p class="font-semibold text-ink">{formatAuthors(review.author)}</p>
 										<p class="mt-1 text-sm text-secondary">{review.title}</p>
-										<p class="mt-1 text-xs text-muted">{formatDate(review.createdAt)}</p>
+										<p class="mt-1 text-xs text-muted">{formatDate(publishedAt(review))}</p>
 									</div>
 									<RatingMug rating={review.rating} />
 								</a>

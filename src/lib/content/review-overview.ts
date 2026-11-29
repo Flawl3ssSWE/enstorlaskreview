@@ -9,9 +9,10 @@ import {
 	VENUE_RATING_METRICS
 } from '../review-metadata';
 import { calculateWeightedRating } from '../utils/ratings';
-import { sodaReviewScore, sweetnessBalance } from './soda';
+import { reviewDisplayName, sodaReviewScore, sweetnessBalance } from './soda';
 
 const MODEL_LABELS = {
+	v3: 'Läskmodell V3',
 	v2: 'Läskmodell V2',
 	weighted: 'Viktad läskmodell',
 	legacy: 'Äldre läskmodell',
@@ -23,7 +24,15 @@ export function reviewOverview(review: PublicReview) {
 	const soda = review.sodaRatings;
 	const tasting = review.sodaTasting;
 	const legacy = soda !== undefined && soda.mouthfeelMatch === undefined;
-	const scoreModel = tasting ? 'v2' : soda ? (legacy ? 'legacy' : 'weighted') : 'venue';
+	const scoreModel = tasting
+		? tasting.version === 3
+			? 'v3'
+			: 'v2'
+		: soda
+			? legacy
+				? 'legacy'
+				: 'weighted'
+			: 'venue';
 	const score =
 		sodaReviewScore(review) ??
 		calculateWeightedRating(REVIEW_RATING_METRICS.map(({ key }) => review[key]!));
@@ -49,7 +58,8 @@ export function reviewOverview(review: PublicReview) {
 	const next = OVERALL_RATING_LEVELS.find(({ minimum }) => minimum > score);
 	return {
 		slug: review.slug,
-		title: review.title,
+		title: reviewDisplayName(review),
+		publishOn: review.publishOn,
 		author: review.author,
 		coAuthors: review.coAuthors,
 		score,

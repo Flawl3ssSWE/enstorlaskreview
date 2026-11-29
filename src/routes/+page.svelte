@@ -6,11 +6,12 @@
 		reviewScore,
 		selectReviewer,
 		favoriteLabel,
-		isSodaReview
+		reviewDisplayName
 	} from '$lib/content/soda';
-	import { fullSodaName } from '$lib/utils/review-suggestions';
 	import { capitalizeAuthorName } from '$lib/utils/authors';
 	import { onMount, onDestroy } from 'svelte';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { isPublished, publishedAt } from '$lib/content/publication';
 	import { watchUserLocation } from '$lib/client/user-location';
 	import { distanceKm } from '$lib/utils/review-distance';
 	import type { UserLocationState } from '$lib/types/review-location';
@@ -32,6 +33,8 @@
 	];
 
 	let { data } = $props();
+	const day = usePublicationDay();
+	const published = $derived(data.bars.filter((review) => isPublished(review, day())));
 	let search = $state('');
 	let userLocation = $state<UserLocationState>({ position: null, error: null });
 	let locationRequested = $state(false);
@@ -61,9 +64,7 @@
 	const brands = $derived(
 		[
 			...new Set(
-				(data.bars as PublicReview[])
-					.map((bar) => bar.beerBrand?.trim())
-					.filter((value): value is string => !!value)
+				published.map((bar) => bar.beerBrand?.trim()).filter((value): value is string => !!value)
 			)
 		].sort((a, b) => a.localeCompare(b, 'sv'))
 	);
@@ -80,14 +81,17 @@
 
 	const reviewers = $derived.by(() => {
 		const names = new Map<string, string>();
-		for (const bar of data.bars)
+		for (const bar of published)
 			for (const name of [bar.author, ...(bar.coAuthors ?? [])]) names.set(reviewerKey(name), name);
 		return [...names].sort((a, b) => a[1].localeCompare(b[1], 'sv'));
 	});
 
 	onMount(() => {
 		const params = new URLSearchParams(window.location.search);
-		const filters = readAdvancedFilters(params, brands);
+		const filters = readAdvancedFilters(
+			params,
+			data.bars.flatMap(({ beerBrand }) => (beerBrand?.trim() ? [beerBrand.trim()] : []))
+		);
 		({ brand, container, minRating, maxPrice, favorite } = filters);
 		drinkTypes = filters.drinkTypes ?? [];
 		filtersOpen = !!(
@@ -101,19 +105,17 @@
 		search = (params.get('search') ?? '').slice(0, 80);
 		sort = normalizeSort(params.get('sort'));
 		const key = params.get('reviewer') ?? '';
-		reviewer = reviewers.some(([name]) => name === key) ? key : '';
+		reviewer = data.bars.some((review) => selectReviewer(review, key)) ? key : '';
 	});
 
 	const normalize = (value: string) => value.toLowerCase();
-	const cardTitle = (review: PublicReview) =>
-		isSodaReview(review) ? fullSodaName(review.title, review.beerBrand ?? '') : review.title;
 	const normalizeSort = (value: string | null | undefined): ReviewSort => {
 		if (value === 'oldest' || value === 'score' || value === 'nearest') return value;
 		return 'latest';
 	};
 
 	const getCreatedTime = (bar: PublicReview) => {
-		const createdTime = new Date(bar.createdAt).getTime();
+		const createdTime = Date.parse(publishedAt(bar));
 		return Number.isFinite(createdTime) ? createdTime : 0;
 	};
 
@@ -162,7 +164,7 @@
 
 	const searchableBars = $derived.by(() => {
 		const query = normalize(search.trim());
-		const bars = (data.bars as PublicReview[])
+		const bars = published
 			.map((bar) => selectReviewer(bar, reviewer))
 			.filter((bar): bar is PublicReview => !!bar)
 			.filter((bar) => matchesAdvancedFilters(bar, advancedFilters));
@@ -170,7 +172,7 @@
 			? bars
 			: bars.filter((bar) => {
 					const haystack = [
-						cardTitle(bar),
+						reviewDisplayName(bar),
 						bar.location,
 						bar.description,
 						bar.beerBrand,
@@ -400,7 +402,7 @@
 				>
 					{#if activeFilterCount > 0}
 						<p role="status" class="text-sm text-muted">
-							Visar {searchableBars.length} av {data.bars.length} läsk
+							Visar {searchableBars.length} av {published.length} läsk
 						</p>
 					{/if}
 					<button
@@ -426,7 +428,7 @@
 	<div
 		class="mx-auto mt-8 grid w-full max-w-6xl grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3"
 	>
-		{#each searchableBars as bar, index}
+		{#each searchableBars as bar, index (bar.slug)}
 			<a
 				href={resolve('/[slug]', { slug: bar.slug }) + '/'}
 				class="row-span-2 grid grid-rows-subgrid rounded-3xl hover:no-underline focus-visible:outline-accent"
@@ -435,7 +437,7 @@
 					imagePriority={index === 0}
 					drink={bar}
 					distanceKm={distanceKm(userLocation.position, bar)}
-					title={cardTitle(bar)}
+					title={reviewDisplayName(bar)}
 					description={bar.description}
 					rating={bar.rating}
 					favorite={favoriteLabel(bar)}

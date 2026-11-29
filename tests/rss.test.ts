@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { isPublished, publicationDay } from '../src/lib/content/publication';
 
 const base = process.env.BASE_PATH ?? '';
 const siteUrl = `https://enstorlaskreview.se${base}/`;
@@ -14,7 +15,7 @@ test('static RSS parses with all fixture reviews, absolute URLs and full text', 
 	const xml = await response.text();
 	expect(xml).toBe(await readFile('build/rss.xml', 'utf8'));
 	const files = (await readdir('tests/fixtures/content')).filter((file) => file.endsWith('.json'));
-	const fixtures = await Promise.all(
+	const reviews = await Promise.all(
 		files.map(
 			async (file) =>
 				JSON.parse(await readFile(`tests/fixtures/content/${file}`, 'utf8')) as {
@@ -22,9 +23,12 @@ test('static RSS parses with all fixture reviews, absolute URLs and full text', 
 					title: string;
 					createdAt: string;
 					updatedAt: string;
+					publishOn?: string;
 				}
 		)
 	);
+	const day = publicationDay();
+	const fixtures = reviews.filter((review) => isPublished(review, day));
 	fixtures.sort(
 		(a, b) =>
 			Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
@@ -64,7 +68,7 @@ test('static RSS parses with all fixture reviews, absolute URLs and full text', 
 	for (const [index, review] of fixtures.entries()) {
 		const url = `${siteUrl}${encodeURIComponent(review.slug)}/`;
 		expect(parsed.items[index]).toMatchObject({
-			title: review.title,
+			title: review.slug === 'testlask-hallonsoda' ? 'Testläsk Hallonsoda' : review.title,
 			link: url,
 			guid: url,
 			permalink: 'true',

@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { usePublicationDay } from '$lib/client/publication-day';
+	import { buildReviewStatistics } from '$lib/content/derived';
+	import { isPublished } from '$lib/content/publication';
 	import RatingCells from '$lib/components/RatingCells.svelte';
 	import HelpTip from '$lib/components/HelpTip.svelte';
 	import { formatDrinkNumber, formatDrinkVolume } from '$lib/utils/drink-facts';
@@ -9,6 +12,12 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const day = usePublicationDay();
+	const statistics = $derived(
+		data.reviews && day() > data.buildDay
+			? buildReviewStatistics(data.reviews.filter((review) => isPublished(review, day())))
+			: data.statistics
+	);
 	type BrandSort =
 		| 'brand'
 		| 'reviewCount'
@@ -25,7 +34,7 @@
 		{ key: 'averageClPerKrona', label: 'Läsk per krona (cl/kr)' }
 	];
 	const sortedBrands = $derived(
-		[...data.statistics.brands].sort((a, b) => {
+		[...statistics.brands].sort((a, b) => {
 			const left = a[brandSort];
 			const right = b[brandSort];
 			if (left === null) return right === null ? a.brand.localeCompare(b.brand, 'sv') : 1;
@@ -52,84 +61,82 @@
 	const overview = $derived([
 		{
 			label: 'Recenserade produkter',
-			value: formatWholeNumber(data.statistics.productCount),
-			note: `${formatWholeNumber(data.statistics.totalReviews)} publicerade recensioner. Samma produkt kan ha flera recensioner.`
+			value: formatWholeNumber(statistics.productCount),
+			note: `${formatWholeNumber(statistics.totalReviews)} publicerade recensioner. Samma produkt kan ha flera recensioner.`
 		},
 		{
 			label: 'Märken',
-			value: formatWholeNumber(data.statistics.brandCount),
+			value: formatWholeNumber(statistics.brandCount),
 			note: 'Olika märken bland recensioner med angivet märke.'
 		},
 		{
 			label: 'Läskfavorit',
 			value:
-				data.statistics.favoritePercentage === null
+				statistics.favoritePercentage === null
 					? '–'
-					: `${formatDecimal(data.statistics.favoritePercentage)} %`,
-			note: `${data.statistics.favoriteCount} av ${data.statistics.favoriteReviewCount} recensioner med angivet favoritval.`
+					: `${formatDecimal(statistics.favoritePercentage)} %`,
+			note: `${statistics.favoriteCount} av ${statistics.favoriteReviewCount} recensioner med angivet favoritval.`
 		},
 		{
 			label: 'Återköpspotential',
 			value:
-				data.statistics.averageRepurchasePotential === null
+				statistics.averageRepurchasePotential === null
 					? '–'
-					: `${formatDecimal(data.statistics.averageRepurchasePotential)} / 5`,
-			note: `Genomsnitt från ${data.statistics.repurchaseReviewCount} recensioner med angiven återköpspotential. Påverkar inte helhetsbetyget.`
+					: `${formatDecimal(statistics.averageRepurchasePotential)} / 5`,
+			note: `Genomsnitt från ${statistics.repurchaseReviewCount} recensioner med angiven återköpspotential. Påverkar inte helhetsbetyget.`
 		},
 		{
 			label: 'Snittbetyg för läsk',
 			value:
-				data.statistics.averageSodaScore === null
+				statistics.averageSodaScore === null
 					? '–'
-					: `${formatDecimal(data.statistics.averageSodaScore)} / 5`,
-			note: `Baserat på ${data.statistics.sodaReviewCount} recensioner med respektive betygsmodell.`
+					: `${formatDecimal(statistics.averageSodaScore)} / 5`,
+			note: `Baserat på ${statistics.sodaReviewCount} recensioner med respektive betygsmodell.`
 		},
 		{
 			label: 'Snittpris per förpackning',
 			value:
-				data.statistics.averagePrice === null
-					? '–'
-					: `${formatDecimal(data.statistics.averagePrice)} kr`,
-			note: `Baserat på ${data.statistics.priceReviewCount} prisuppgifter. Förpackningarnas storlek varierar.`
+				statistics.averagePrice === null ? '–' : `${formatDecimal(statistics.averagePrice)} kr`,
+			note: `Baserat på ${statistics.priceReviewCount} prisuppgifter. Förpackningarnas storlek varierar.`
 		},
 		{
 			label: 'Sammanlagt angivet inköpspris',
-			value: `${formatDecimal(data.statistics.totalRecordedSpend)} kr`,
-			note: `Summan av ${data.statistics.priceReviewCount} prisuppgifter. Ett inköp per recension, oavsett antal medförfattare. Detta är inte en fullständig utgiftsredovisning.`
+			value: `${formatDecimal(statistics.totalRecordedSpend)} kr`,
+			note: `Summan av ${statistics.priceReviewCount} prisuppgifter. Ett inköp per recension, oavsett antal medförfattare. Detta är inte en fullständig utgiftsredovisning.`
 		},
 		{
 			label: 'Snittpris per liter',
 			value:
-				data.statistics.averagePricePerLiter === null
+				statistics.averagePricePerLiter === null
 					? '–'
-					: `${formatDecimal(data.statistics.averagePricePerLiter)} kr/l`,
-			note: `Genomsnittligt literpris från ${data.statistics.unitPriceReviewCount} recensioner med både pris och volym.`
+					: `${formatDecimal(statistics.averagePricePerLiter)} kr/l`,
+			note: `Genomsnittligt literpris från ${statistics.unitPriceReviewCount} recensioner med både pris och volym.`
 		},
 		{
 			label: 'Läsk per krona',
 			value:
-				data.statistics.averageClPerKrona === null
+				statistics.averageClPerKrona === null
 					? '–'
-					: `${formatDecimal(data.statistics.averageClPerKrona)} cl/kr`,
-			note: `Genomsnittlig volym per krona från ${data.statistics.unitPriceReviewCount} recensioner med både pris och volym.`
+					: `${formatDecimal(statistics.averageClPerKrona)} cl/kr`,
+			note: `Genomsnittlig volym per krona från ${statistics.unitPriceReviewCount} recensioner med både pris och volym.`
 		}
 	]);
 	const rankings = $derived([
 		{
 			title: 'Lägst literpris',
-			products: data.statistics.bestValueProducts,
+			products: statistics.bestValueProducts,
 			unit: 'kr/l',
 			empty: 'Inga recensioner med både pris och volym än.'
 		},
 		{
 			title: 'Högst literpris',
-			products: data.statistics.mostExpensiveProducts,
+			products: statistics.mostExpensiveProducts,
 			unit: 'kr/l',
 			empty: 'Inga recensioner med både pris och volym än.'
 		},
 		{
 			title: 'Högst läskbetyg',
-			products: data.statistics.topRatedProducts,
+			products: statistics.topRatedProducts,
 			unit: '/ 5',
 			empty: 'Inga läskbetyg än.'
 		}
@@ -167,7 +174,7 @@
 		</p>
 	</div>
 
-	{#if data.statistics.totalReviews === 0}
+	{#if statistics.totalReviews === 0}
 		<div
 			class="mx-auto mt-8 w-full max-w-6xl rounded-3xl border border-line bg-surface p-8 text-center backdrop-blur-xl"
 		>
@@ -252,7 +259,7 @@
 				angivna uppgifter ingår; en saknad mängd räknas inte som noll.
 			</p>
 			<div class="mt-8 grid gap-8 lg:grid-cols-3">
-				{#each data.statistics.nutrients as nutrient (nutrient.key)}
+				{#each statistics.nutrients as nutrient (nutrient.key)}
 					<section
 						aria-labelledby={`nutrient-${nutrient.key}`}
 						class="min-w-0 border-t border-line pt-5"
@@ -304,10 +311,10 @@
 			</div>
 		</section>
 
-		{#if data.statistics.tastingAverages.some( (group) => group.metrics.some(({ count }) => count > 0) )}
+		{#if statistics.tastingAverages.some((group) => group.metrics.some(({ count }) => count > 0))}
 			<section class="glass-panel mt-6 space-y-6 p-6 sm:p-8">
 				<h2 class="text-2xl font-semibold text-ink">Snitt för smakprofil och delbetyg</h2>
-				{#each data.statistics.tastingAverages as group (group.label)}
+				{#each statistics.tastingAverages as group (group.label)}
 					{@const assessed = group.metrics.filter(({ count }) => count > 0)}
 					{#if assessed.length}
 						<div>
@@ -318,14 +325,14 @@
 				{/each}
 			</section>
 		{/if}
-		{#if data.statistics.ratingAverages.some(({ count }) => count > 0)}
+		{#if statistics.ratingAverages.some(({ count }) => count > 0)}
 			<section class="glass-panel mt-6 p-6 sm:p-8">
 				<h2 class="text-2xl font-semibold text-ink">Läskens snittbetyg · Äldre modeller</h2>
 				<p class="mt-2 text-sm leading-relaxed text-secondary">
 					Snitt på skalan 0–5 från recensioner som använder en tidigare modell.
 				</p>
 				{@render averages(
-					data.statistics.ratingAverages.map((metric) => ({
+					statistics.ratingAverages.map((metric) => ({
 						...SODA_RATING_METRICS.find(({ key }) => key === metric.key)!,
 						...metric
 					}))

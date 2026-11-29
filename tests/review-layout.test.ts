@@ -66,7 +66,7 @@ test('refreshed soda pages keep their details in both themes and responsive layo
 });
 
 test('reviews without a sale flag omit the sale notice', async ({ page }) => {
-	await page.goto('hallonsoda/');
+	await page.goto('testlask-hallonsoda/');
 	await expect(page.getByText('* Köpt på rea', { exact: true })).toHaveCount(0);
 });
 
@@ -98,7 +98,7 @@ test('favorite seals follow each review on cards and soda pages', async ({ page 
 			page.getByText('Läskfavorit', { exact: true }).locator('..').locator('img')
 		).toHaveJSProperty('naturalWidth', 1312);
 	}
-	for (const slug of ['testsoda-robin', 'hallonsoda']) {
+	for (const slug of ['testsoda-robin', 'testlask-hallonsoda']) {
 		await page.goto(`${slug}/`);
 		await expect(page.getByText('Läskfavorit', { exact: true })).toHaveCount(0);
 	}

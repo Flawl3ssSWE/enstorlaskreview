@@ -87,7 +87,7 @@
 		{/if}
 		<div class="absolute inset-x-0 bottom-0 p-5 text-on-photo">
 			<div class="flex items-end justify-between gap-3">
-				<h2 class="min-w-0 break-words text-xl font-semibold leading-snug">{title}</h2>
+				<h2 class="line-clamp-2 min-w-0 break-words text-xl font-semibold leading-snug">{title}</h2>
 				<div
 					class="inline-flex shrink-0 items-center justify-center rounded-full bg-black/50 px-2.5 py-1 tabular-nums backdrop-blur-md"
 				>

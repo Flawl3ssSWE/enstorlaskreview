@@ -1,12 +1,18 @@
 import {
 	OVERALL_RATING_LEVELS,
 	SODA_RATING_METRICS,
-	TASTING_RATING_METRICS
+	TASTING_RATING_METRICS,
+	TASTING_V3_METRICS
 } from '../review-metadata';
 import { ratingFromAverage } from '../utils/ratings';
 import type { reviewOverview } from './review-overview';
 
 export const CALIBRATION_METRICS = {
+	v3: TASTING_V3_METRICS.map(({ key, label, weight }) => ({
+		key: key === 'value' ? 'v2-extra-value' : `v2-rating-${key}`,
+		label,
+		weight
+	})),
 	v2: TASTING_RATING_METRICS.map(({ key, label, weight }) => ({
 		key: `v2-rating-${key}`,
 		label,
@@ -54,7 +60,10 @@ export function calibrateOverview(
 	const next = OVERALL_RATING_LEVELS.find(({ minimum }) => minimum > score);
 	return {
 		...review,
-		model: model === 'v2' ? 'Kalibrerad läskmodell V2' : 'Kalibrerad läskmodell',
+		model:
+			model === 'weighted'
+				? 'Kalibrerad läskmodell'
+				: `Kalibrerad läskmodell ${model.toUpperCase()}`,
 		score,
 		rating: ratingFromAverage(score),
 		nextRating: next?.rating,

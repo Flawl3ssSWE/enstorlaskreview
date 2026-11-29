@@ -3,6 +3,8 @@ import { formatAuthors } from '../utils/authors';
 import { renderReviewMarkdown } from '../utils/review-markdown';
 
 import { SITE_ORIGIN } from './seo';
+import { reviewDisplayName } from './soda';
+import { isPublished, publicationDay, publishedAt } from './publication';
 
 function escapeXml(value: string): string {
 	return value.replace(/[&<>"']/g, (character) => {
@@ -11,15 +13,22 @@ function escapeXml(value: string): string {
 }
 
 /** Serializes validated public content; review URLs provide stable item identities. */
-export function serializeReviewsRss(reviews: readonly PublicReview[], base: string): string {
+export function serializeReviewsRss(
+	reviews: readonly PublicReview[],
+	base: string,
+	day = publicationDay()
+): string {
 	const siteUrl = `${SITE_ORIGIN}${base}/`;
-	const sorted = [...reviews].sort(
-		(a, b) =>
-			Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
-			(a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)
-	);
-	const latestUpdate = reviews.reduce(
-		(latest, review) => Math.max(latest, Date.parse(review.updatedAt)),
+	const sorted = reviews
+		.filter((review) => isPublished(review, day))
+		.sort(
+			(a, b) =>
+				Date.parse(publishedAt(b)) - Date.parse(publishedAt(a)) ||
+				(a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)
+		);
+	const latestUpdate = sorted.reduce(
+		(latest, review) =>
+			Math.max(latest, Date.parse(review.updatedAt), Date.parse(publishedAt(review))),
 		-Infinity
 	);
 	const items = sorted.map((review) => {
@@ -27,10 +36,10 @@ export function serializeReviewsRss(reviews: readonly PublicReview[], base: stri
 		const credits = `<p>Författare: ${escapeXml(formatAuthors(review.author, review.coAuthors))}</p>`;
 		const html = renderReviewMarkdown(review.description) + credits;
 		return `    <item>
-      <title>${escapeXml(review.title)}</title>
+      <title>${escapeXml(reviewDisplayName(review))}</title>
       <link>${escapeXml(url)}</link>
       <guid isPermaLink="true">${escapeXml(url)}</guid>
-      <pubDate>${new Date(review.createdAt).toUTCString()}</pubDate>
+      <pubDate>${new Date(publishedAt(review)).toUTCString()}</pubDate>
       <description>${escapeXml(html)}</description>
     </item>`;
 	});
@@ -42,7 +51,7 @@ export function serializeReviewsRss(reviews: readonly PublicReview[], base: stri
     <description>Recensioner av läsk från En Stor Läsk Review.</description>
     <language>sv</language>
     <atom:link href="${escapeXml(`${siteUrl}rss.xml`)}" rel="self" type="application/rss+xml" />
-${reviews.length ? `    <lastBuildDate>${new Date(latestUpdate).toUTCString()}</lastBuildDate>\n` : ''}${items.length ? items.join('\n') + '\n' : ''}  </channel>
+${items.length ? `    <lastBuildDate>${new Date(latestUpdate).toUTCString()}</lastBuildDate>\n${items.join('\n')}\n` : ''}  </channel>
 </rss>
 `;
 }

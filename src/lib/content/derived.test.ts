@@ -94,10 +94,10 @@ describe('public derived content', () => {
 		});
 		expect(statistics.averagePricePerLiter).toBeCloseTo(((20 * 1000) / 330 + 20) / 2);
 		expect(statistics.topRatedProducts).toEqual([
-			{ title: 'Testläsk', slug: 'testsoda', value: 5 }
+			{ title: 'Pepsi Testläsk', slug: 'testsoda', value: 5 }
 		]);
 		expect(statistics.bestValueProducts).toEqual([
-			{ title: 'Testläsk', slug: 'testsoda-robin', value: 20 }
+			{ title: 'pepsi Testläsk', slug: 'testsoda-robin', value: 20 }
 		]);
 		expect(statistics.ratingAverages.find(({ key }) => key === 'sweetness')).toEqual({
 			key: 'sweetness',

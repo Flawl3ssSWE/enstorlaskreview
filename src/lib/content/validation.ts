@@ -13,6 +13,7 @@ import {
 	VENUE_RATING_METRICS
 } from '../review-metadata.ts';
 import { sodaReviewScore } from './soda.ts';
+import { isPublicationDate } from './publication.ts';
 import { calculateOverallRating, ratingFromAverage } from '../utils/ratings.ts';
 import { isValidBeerPriceKr } from '../utils/price.ts';
 import type { PublicReview, ReviewContent } from '../types/bar-review.ts';
@@ -72,6 +73,7 @@ const fields = new Set([
 	'author',
 	'coAuthors',
 	'createdAt',
+	'publishOn',
 	'updatedAt',
 	'latitude',
 	'longitude',
@@ -239,9 +241,11 @@ export function validateReview(value: unknown, filename: string): PublicReview {
 			if (data.sodaRatings !== undefined) fail('Använd en läskbetygsmodell per recension.');
 			const tasting = validateObject(
 				data.sodaTasting,
-				['profile', 'ratings', 'extras'],
-				'Läskbetyg v2'
+				['version', 'profile', 'ratings', 'extras'],
+				'Läskbetyg'
 			);
+			if (tasting.version !== undefined && tasting.version !== 3)
+				fail('Okänd version av läskbetyget.');
 			const range = { minimum: minimumRating };
 			validateRatings(tasting.profile, TASTING_PROFILE_METRICS, 'Smakprofil', range);
 			validateRatings(tasting.ratings, TASTING_RATING_METRICS, 'Delbetyg', range);
@@ -326,6 +330,8 @@ export function validateReview(value: unknown, filename: string): PublicReview {
 	}
 	if (Date.parse(data.updatedAt as string) < Date.parse(data.createdAt as string))
 		fail('updatedAt får inte vara före createdAt.');
+	if (data.publishOn !== undefined && !isPublicationDate(data.publishOn))
+		fail('Publiceringsdatum måste vara ett giltigt datum i formatet ÅÅÅÅ-MM-DD.');
 	if ((data.latitude === undefined) !== (data.longitude === undefined))
 		fail('Ange både latitud och longitud.');
 	for (const [key, limit] of [

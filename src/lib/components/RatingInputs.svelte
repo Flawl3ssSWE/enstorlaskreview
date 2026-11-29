@@ -6,12 +6,14 @@
 		metrics,
 		values = $bindable(),
 		prefix,
-		minimum = TASTING_MIN_RATING
+		minimum = TASTING_MIN_RATING,
+		referenceValues
 	}: {
 		metrics: readonly { key: string; label: string; description: string }[];
 		values: Record<string, number | undefined>;
 		prefix: string;
 		minimum?: number;
+		referenceValues?: Record<string, number | undefined>;
 	} = $props();
 
 	const compact = new MediaQuery('(width < 40rem)');
@@ -19,9 +21,23 @@
 	let invalidRating = $state.raw<{ key: string; draft: typeof values }>();
 </script>
 
+{#snippet referenceScore(value: number | undefined, id: string)}
+	{#if value !== undefined}
+		<span
+			id={`${id}-reference`}
+			class="shrink-0 rounded-md bg-accent-soft px-1.5 text-xs leading-5 tabular-nums text-ink"
+			title="Jämförelse"
+		>
+			<span class="sr-only">Jämförelse: </span>{value}/5
+		</span>
+	{/if}
+{/snippet}
+
 <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
 	{#each metrics as metric (metric.key)}
 		{@const id = `${prefix}-${metric.key}`}
+		{@const reference = referenceValues?.[metric.key]}
+		{@const help = `${id}-help${reference === undefined ? '' : ` ${id}-reference`}`}
 		{#if compact.current}
 			{@const invalid =
 				invalidRating?.key === metric.key &&
@@ -30,14 +46,22 @@
 			<div
 				role="radiogroup"
 				aria-labelledby={`${id}-label`}
-				aria-describedby={`${id}-help${invalid ? ` ${id}-error` : ''}`}
+				aria-describedby={`${help}${invalid ? ` ${id}-error` : ''}`}
 				aria-required="true"
 				aria-invalid={invalid || undefined}
 				class="min-w-0 rounded-xl border bg-surface-raised p-3 {invalid
 					? 'border-accent'
 					: 'border-line'}"
 			>
-				<p id={`${id}-label`} class="font-semibold">{metric.label}</p>
+				<div class="flex items-baseline justify-between gap-2 font-semibold">
+					<p id={`${id}-label`}>{metric.label}</p>
+					{#if reference !== undefined}
+						<div class="flex shrink-0 items-center gap-1.5 tabular-nums">
+							<span aria-hidden="true" class="text-sm">{values[metric.key] ?? '–'}/5</span>
+							{@render referenceScore(reference, id)}
+						</div>
+					{/if}
+				</div>
 				<p id={`${id}-help`} class="mt-1 text-sm text-muted">{metric.description}</p>
 				<div
 					class="mt-2 grid gap-1 {minimum === 0
@@ -78,16 +102,19 @@
 			</div>
 		{:else}
 			<div class="rounded-xl border border-line bg-surface-raised p-4">
-				<div class="flex justify-between gap-3 font-semibold">
+				<div class="flex items-baseline justify-between gap-2 font-semibold">
 					<label for={id}>{metric.label}</label>
-					<span>{values[metric.key] ?? '–'}/5</span>
+					<div class="flex shrink-0 items-center gap-1.5 tabular-nums">
+						<span>{values[metric.key] ?? '–'}/5</span>
+						{@render referenceScore(reference, id)}
+					</div>
 				</div>
 				<p id={`${id}-help`} class="mt-1 text-sm text-muted">
 					{metric.description}
 				</p>
 				<input
 					{id}
-					aria-describedby={`${id}-help`}
+					aria-describedby={help}
 					type="number"
 					min={minimum}
 					max="5"

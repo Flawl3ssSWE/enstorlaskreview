@@ -1,6 +1,7 @@
-import { isSodaReview } from './soda';
+import { isSodaReview, reviewDisplayName } from './soda';
 import type { PublicReview } from '../types/bar-review';
 import { capitalizeAuthorName } from '../utils/authors';
+import { isPublished, publicationDay, publishedAt } from './publication';
 
 export const SITE_ORIGIN = 'https://enstorlaskreview.se';
 export const SITE_NAME = 'En Stor Läsk Review';
@@ -79,7 +80,7 @@ export function pageSeo(
 					'Sidan kunde inte visas. Gå till startsidan för att hitta våra läskrecensioner.'
 				]
 			: isReview
-				? [`${review.title} – ${SITE_NAME}`, plainDescription(review.description, 200)]
+				? [`${reviewDisplayName(review)} – ${SITE_NAME}`, plainDescription(review.description, 200)]
 				: (pages[route ?? ''] ?? [SITE_NAME, defaultDescription]);
 	const path = isReview
 		? `${encodeURIComponent(review.slug)}/`
@@ -95,7 +96,7 @@ export function pageSeo(
 			isReview ? `images/${encodeURIComponent(review.image)}` : 'social-preview.png',
 			base
 		),
-		imageAlt: isReview ? review.title : SITE_NAME,
+		imageAlt: isReview ? reviewDisplayName(review) : SITE_NAME,
 		type: isReview ? 'article' : 'website',
 		structuredData: isReview
 			? reviewStructuredData(review, base)
@@ -123,14 +124,14 @@ export function homeStructuredData(reviews: readonly PublicReview[], base: strin
 				itemListElement: [...reviews]
 					.sort(
 						(a, b) =>
-							Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+							Date.parse(publishedAt(b)) - Date.parse(publishedAt(a)) ||
 							a.slug.localeCompare(b.slug, 'sv')
 					)
 					.map((review, index) => ({
 						'@type': 'ListItem',
 						position: index + 1,
 						url: publicUrl(`${encodeURIComponent(review.slug)}/`, base),
-						name: review.title
+						name: reviewDisplayName(review)
 					}))
 			}
 		]
@@ -143,9 +144,9 @@ export function reviewStructuredData(review: PublicReview, base: string) {
 		'@type': 'Review',
 		url: publicUrl(`${encodeURIComponent(review.slug)}/`, base),
 		inLanguage: 'sv',
-		name: review.title,
+		name: reviewDisplayName(review),
 		reviewBody: plainDescription(review.description),
-		datePublished: review.createdAt,
+		datePublished: publishedAt(review),
 		dateModified: review.updatedAt,
 		author: [review.author, ...(review.coAuthors ?? [])].map((name) => ({
 			'@type': 'Person',
@@ -154,7 +155,7 @@ export function reviewStructuredData(review: PublicReview, base: string) {
 		publisher: { '@type': 'Organization', name: SITE_NAME },
 		itemReviewed: {
 			'@type': isSodaReview(review) ? 'Product' : 'LocalBusiness',
-			name: review.title,
+			name: reviewDisplayName(review),
 			image: publicUrl(`images/${encodeURIComponent(review.image)}`, base),
 			...(isSodaReview(review) && review.beerBrand
 				? { brand: { '@type': 'Brand', name: review.beerBrand } }
@@ -185,12 +186,17 @@ function escapeXml(value: string): string {
 	});
 }
 
-export function serializeSitemap(reviews: readonly PublicReview[], base: string): string {
+export function serializeSitemap(
+	reviews: readonly PublicReview[],
+	base: string,
+	day = publicationDay()
+): string {
 	const entries = [
 		...PUBLIC_PAGES.map(
 			(path) => `<url><loc>${escapeXml(publicUrl(path ? `${path}/` : '', base))}</loc></url>`
 		),
-		...[...reviews]
+		...reviews
+			.filter((review) => isPublished(review, day))
 			.sort((a, b) => a.slug.localeCompare(b.slug, 'sv'))
 			.map(
 				(review) =>
