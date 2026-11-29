@@ -58,7 +58,8 @@
 	let brand = $state('');
 	let container = $state('');
 	let minRating = $state(0);
-	let maxPrice = $state<number | undefined>(undefined);
+	let maxPriceInput = $state('');
+	const maxPrice = $derived(parseMaxPrice(maxPriceInput));
 	let favorite = $state(false);
 	let filtersOpen = $state(false);
 	const brands = $derived(
@@ -92,7 +93,8 @@
 			params,
 			data.bars.flatMap(({ beerBrand }) => (beerBrand?.trim() ? [beerBrand.trim()] : []))
 		);
-		({ brand, container, minRating, maxPrice, favorite } = filters);
+		({ brand, container, minRating, favorite } = filters);
+		maxPriceInput = String(filters.maxPrice ?? '');
 		drinkTypes = filters.drinkTypes ?? [];
 		filtersOpen = !!(
 			drinkTypes.length ||
@@ -231,7 +233,7 @@
 		brand = '';
 		container = '';
 		minRating = 0;
-		maxPrice = undefined;
+		maxPriceInput = '';
 		favorite = false;
 		updateUrl(search, sort);
 	};
@@ -354,13 +356,12 @@
 					<label class="flex flex-col gap-2 text-sm text-secondary">
 						Högsta pris (kr)
 						<input
-							type="number"
-							min="0"
-							step="any"
-							value={maxPrice ?? ''}
+							type="text"
+							inputmode="decimal"
+							value={maxPriceInput}
 							placeholder="Inget pristak"
 							oninput={(event) => {
-								maxPrice = parseMaxPrice(event.currentTarget.value);
+								maxPriceInput = event.currentTarget.value;
 								updateUrl(search, sort);
 							}}
 							class="h-11 w-full rounded-2xl border border-line bg-surface-raised px-3 text-ink placeholder:text-muted focus:ring-2 focus:ring-accent/40"

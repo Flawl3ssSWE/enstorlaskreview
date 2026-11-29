@@ -734,12 +734,17 @@ test('custom packaging and volume remain editable in an independent review', asy
 	await expect(page.getByLabel('Egen volym i ml', { exact: true })).toHaveValue('275');
 	await page.locator('#repurchase-potential').selectOption('3');
 	await page.getByLabel('Egen förpackning', { exact: true }).fill(' Termosmugg ');
-	await page.getByLabel('Egen volym i ml', { exact: true }).fill('473.5');
+	await page.getByLabel('Egen volym i ml', { exact: true }).fill('473,5');
+	await page.getByText('Koordinater för kartan (valfritt)', { exact: true }).click();
+	await page.getByLabel('Latitud', { exact: true }).fill('57,7');
+	await page.getByLabel('Longitud', { exact: true }).fill('-11,97');
 	const { json } = await exportJson(page);
 	expect(json).toMatchObject({
 		container: 'Annan',
 		customContainer: 'Termosmugg',
-		volumeMl: 473.5
+		volumeMl: 473.5,
+		latitude: 57.7,
+		longitude: -11.97
 	});
 	await page.locator('#container').selectOption('Burk');
 	await page.locator('#review-1-volume').selectOption('330');
@@ -1083,24 +1088,31 @@ test('nutrient bases convert, export, reload and reset independently', async ({ 
 	await page.getByLabel('Energidryck', { exact: true }).check();
 	await page.getByLabel('Proteindryck', { exact: true }).check();
 	await page.getByLabel('Socker (valfritt)').selectOption('sugared');
-	await page.getByLabel('Koffein i mg/100 ml', { exact: true }).fill('32');
+	await page.getByLabel('Koffein i mg/100 ml', { exact: true }).fill('32,5');
 	await page
 		.getByRole('combobox', { name: 'Ange koffein per', exact: true })
 		.selectOption('container');
-	await expect(page.locator('#caffeine')).toHaveValue('160');
-	await page.getByLabel('Kolhydrater i g/100 ml', { exact: true }).fill('10');
+	await expect(page.locator('#caffeine')).toHaveValue('162.5');
+	const carbs = page.getByLabel('Kolhydrater i g/100 ml', { exact: true });
+	await carbs.fill('6,7.8');
+	await page.getByRole('button', { name: 'Ladda ner JSON', exact: true }).click();
+	await expect(carbs).toBeFocused();
+	await expect(carbs).toHaveJSProperty('validationMessage', 'Ange ett giltigt tal.');
+	await carbs.fill('');
+	await carbs.pressSequentially('6,7');
+	await expect(carbs).toHaveValue('6,7');
 	await page
 		.getByRole('combobox', { name: 'Ange protein per', exact: true })
 		.selectOption('container');
-	await page.locator('#protein').fill('20');
+	await page.locator('#protein').fill('22.5');
 	const { json } = await exportJson(page);
 	expect(json).toMatchObject({
 		isEnergyDrink: true,
 		isProteinDrink: true,
 		sugarType: 'sugared',
-		caffeineMgPerContainer: 160,
-		carbohydrateGPer100Ml: 10,
-		proteinGPerContainer: 20
+		caffeineMgPerContainer: 162.5,
+		carbohydrateGPer100Ml: 6.7,
+		proteinGPerContainer: 22.5
 	});
 	expect(json.caffeineMgPer100Ml).toBeUndefined();
 	await page.getByLabel('Recensionens JSON-fil', { exact: true }).setInputFiles({
@@ -1113,10 +1125,10 @@ test('nutrient bases convert, export, reload and reset independently', async ({ 
 	).toBeVisible();
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	await expect(page.locator('#caffeine-basis')).toHaveValue('container');
-	await expect(page.locator('#protein')).toHaveValue('20');
+	await expect(page.locator('#protein')).toHaveValue('22.5');
 	await page.getByRole('combobox', { name: 'Ange protein per', exact: true }).selectOption('100ml');
-	await expect(page.locator('#protein')).toHaveValue('4');
-	expect((await exportJson(page)).json.proteinGPer100Ml).toBe(4);
+	await expect(page.locator('#protein')).toHaveValue('4.5');
+	expect((await exportJson(page)).json.proteinGPer100Ml).toBe(4.5);
 	await page.getByRole('button', { name: 'Skapa ny recension', exact: true }).click();
 	await expect(page.locator('#protein')).toHaveValue('');
 	await expect(page.locator('#protein-basis')).toHaveValue('100ml');

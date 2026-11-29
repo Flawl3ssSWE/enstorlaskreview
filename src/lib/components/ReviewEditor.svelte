@@ -14,6 +14,7 @@
 	import { base } from '$app/paths';
 	import ImagePositionEditor from '$lib/components/ImagePositionEditor.svelte';
 	import DrinkAmountFields from '$lib/components/DrinkAmountFields.svelte';
+	import DecimalInput from '$lib/components/DecimalInput.svelte';
 	import NutrientInput from '$lib/components/NutrientInput.svelte';
 	import ContainerSelect from '$lib/components/ContainerSelect.svelte';
 	import AutomaticField from '$lib/components/AutomaticField.svelte';
@@ -275,7 +276,7 @@
 		proteinOverride = undefined;
 		sugarOverride = undefined;
 	}
-	let nutritionVersion = $state(0);
+	let reviewRevision = $state(0);
 	const copyOptions = $derived.by(() => {
 		const source = referenceReview;
 		if (!source) return [];
@@ -619,7 +620,8 @@
 		comparisonUrl = '';
 		publicationProgress = '';
 		githubError = '';
-		nutritionVersion++;
+		reviewRevision++;
+		volumeRevision++;
 		const product = existingReview;
 		loadedSources = {};
 		if (!product) {
@@ -1381,7 +1383,7 @@
 							</select>
 						</AutomaticField>
 					</div>
-					{#key nutritionVersion}
+					{#key reviewRevision}
 						<NutrientInput
 							label="Koffein"
 							unit="mg"
@@ -1531,27 +1533,26 @@
 								Ange båda koordinaterna manuellt för att visa platsen på kartan.
 							</p>
 							<div class="mt-4 grid gap-5 sm:grid-cols-2">
-								<label for="latitude"
-									>Latitud<input
-										id="latitude"
-										type="number"
-										min="-90"
-										max="90"
-										step="any"
-										bind:value={() => latitude, (value) => (latitude = value ?? undefined)}
-										class={inputClass}
-									/></label
-								><label for="longitude"
-									>Longitud<input
-										id="longitude"
-										type="number"
-										min="-180"
-										max="180"
-										step="any"
-										bind:value={() => longitude, (value) => (longitude = value ?? undefined)}
-										class={inputClass}
-									/></label
-								>
+								{#key reviewRevision}
+									<label for="latitude">
+										Latitud<DecimalInput
+											id="latitude"
+											min={-90}
+											max={90}
+											bind:value={latitude}
+											class={inputClass}
+										/>
+									</label>
+									<label for="longitude">
+										Longitud<DecimalInput
+											id="longitude"
+											min={-180}
+											max={180}
+											bind:value={longitude}
+											class={inputClass}
+										/>
+									</label>
+								{/key}
 							</div>
 						</details>
 					</details>
