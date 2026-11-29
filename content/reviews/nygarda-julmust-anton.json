@@ -1,0 +1,31 @@
+{
+	"title": "Julmust",
+	"sodaId": "nygarda-julmust",
+	"slug": "nygarda-julmust-anton",
+	"image": "nygarda-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-11-29T14:07:34.250Z",
+	"updatedAt": "2026-11-29T14:07:34.250Z",
+	"author": "Anton",
+	"description": "Har faktiskt inte så mycket att tillägga om Nygårda Julmust, kanske att den vid första klunk avger en liten unken smak, men den försvinner fort. Kanske är en julmust som borde luftas lite innan man dricker den, vem vet.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 3, "body": 4, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 4, "aftertaste": 4, "mouthfeel": 5 },
+		"extras": { "name": 5, "packaging": 5, "value": 5 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.7,
+	"beerBrand": "Nygårda",
+	"beerPriceKr": 6.5,
+	"imageFocusX": 50,
+	"imageFocusY": 79.93196092611151,
+	"imageZoom": 1
+}
