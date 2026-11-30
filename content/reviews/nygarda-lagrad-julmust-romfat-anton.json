@@ -1,0 +1,31 @@
+{
+	"title": "Lagrad Julmust Romfat",
+	"sodaId": "nygarda-lagrad-julmust-romfat",
+	"slug": "nygarda-lagrad-julmust-romfat-anton",
+	"image": "nygarda-lagrad-julmust-romfat-anton.webp",
+	"location": "",
+	"createdAt": "2026-11-30T16:26:02.833Z",
+	"updatedAt": "2026-11-30T16:26:02.833Z",
+	"author": "Anton",
+	"description": "Smakar lite julmust, men den har en mycket stark karaktär av något annat som jag misstänker är romfat:et som den lagrats sex månader i. Har dock aldrig druckit rom så har svårt och säga om det smakar rom, tycker det påminner lite om dammsugare. Så frågan är bara hur lik rom är punsch i smaken, för har inte testat någon av dem.\n\nSumman av kardemumman är att det är en god dryck, men lite oklart om jag hade kallat den julmust för den klassiska smaken tycker jag inte riktigt finns där.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 4, "mouthfeel": 5 },
+		"extras": { "name": 4, "packaging": 2, "value": 3 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 7.6,
+	"beerBrand": "Nygårda",
+	"beerPriceKr": 12,
+	"imageFocusX": 50,
+	"imageFocusY": 61.46743818900328,
+	"imageZoom": 1
+}
