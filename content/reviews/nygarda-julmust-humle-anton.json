@@ -1,0 +1,31 @@
+{
+	"title": "Julmust Humle",
+	"sodaId": "nygarda-julmust-humle",
+	"slug": "nygarda-julmust-humle-anton",
+	"image": "nygarda-julmust-humle-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-01T20:48:25.592Z",
+	"updatedAt": "2026-12-01T20:48:25.592Z",
+	"author": "Anton",
+	"description": "Hade lite svårt att placera vad mer det smakade än julmust sen såg jag att etiketten nämnde blommor samt citrus och får lite hålla med, finns någon ton av typ blommor och sen någon citruston. Tycker dock inte den har någon hint av syra även om man hade kunnat tro att citrus skulle ge lite sådana. \n\nÄn så länge så är denna en av de bättre julmustarna av de som har testats i år!",
+	"favorite": false,
+	"repurchasePotential": 3,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 4, "balance": 4, "aftertaste": 4, "mouthfeel": 5 },
+		"extras": { "name": 4, "packaging": 3, "value": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.6,
+	"beerBrand": "Nygårda",
+	"beerPriceKr": 12,
+	"imageFocusX": 50,
+	"imageFocusY": 40.67055393586006,
+	"imageZoom": 1
+}
