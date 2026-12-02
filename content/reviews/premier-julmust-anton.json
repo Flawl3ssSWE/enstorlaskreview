@@ -1,0 +1,31 @@
+{
+	"title": "Julmust",
+	"sodaId": "premier-julmust",
+	"slug": "premier-julmust-anton",
+	"image": "premier-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-02T11:13:06.231Z",
+	"updatedAt": "2026-12-02T11:13:06.231Z",
+	"author": "Anton",
+	"description": "En väldigt smaklös julmust, en stor besvikelse jämfört med Premiers sockerfria som faktiskt var en bra sockerfri julmust.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 4, "acidity": 1, "carbonation": 2, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 1, "balance": 3, "aftertaste": 2, "mouthfeel": 4 },
+		"extras": { "name": 5, "packaging": 3, "value": 4 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1500,
+	"sugarType": "sugared",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 10,
+	"beerBrand": "Premier",
+	"beerPriceKr": 10,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
