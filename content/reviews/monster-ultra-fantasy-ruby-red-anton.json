@@ -1,0 +1,32 @@
+{
+	"title": "Ultra Fantasy Ruby Red",
+	"sodaId": "monster-ultra-fantasy-ruby-red",
+	"slug": "monster-ultra-fantasy-ruby-red-anton",
+	"image": "monster-ultra-fantasy-ruby-red-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-02T12:22:03.649Z",
+	"updatedAt": "2026-12-02T12:22:03.649Z",
+	"author": "Anton",
+	"description": "En god smak som är lite fruktig men kanske lite väl söt.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 5, "acidity": 2, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 4, "mouthfeel": 3 },
+		"extras": { "name": 3, "packaging": 3, "value": 5 }
+	},
+	"container": "Burk",
+	"volumeMl": 500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 0.9,
+	"beerBrand": "Monster",
+	"beerPriceKr": 10,
+	"isOnSale": true,
+	"imageFocusX": 50,
+	"imageFocusY": 62.865497076023466,
+	"imageZoom": 1
+}
