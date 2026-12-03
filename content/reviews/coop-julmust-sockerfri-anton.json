@@ -1,0 +1,30 @@
+{
+	"title": "Julmust Sockerfri",
+	"sodaId": "coop-julmust-sockerfri",
+	"slug": "coop-julmust-sockerfri-anton",
+	"image": "coop-julmust-sockerfri-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-03T11:08:17.147Z",
+	"updatedAt": "2026-12-03T11:08:17.147Z",
+	"author": "Anton",
+	"description": "Smakar ju lite julmust men inte så mycket.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 4, "mouthfeel": 4 },
+		"extras": { "name": 5, "packaging": 3, "value": 3 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1500,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Coop",
+	"beerPriceKr": 12.5,
+	"imageFocusX": 50,
+	"imageFocusY": 53.50877192982456,
+	"imageZoom": 1
+}
