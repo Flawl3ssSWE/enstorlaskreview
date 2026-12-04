@@ -1,0 +1,31 @@
+{
+	"title": "Lagrad Julmust Ekfat",
+	"sodaId": "nygarda-lagrad-julmust-ekfat",
+	"slug": "nygarda-lagrad-julmust-ekfat-anton",
+	"image": "nygarda-lagrad-julmust-ekfat-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-04T22:37:53.871Z",
+	"updatedAt": "2026-12-04T22:37:53.871Z",
+	"author": "Anton",
+	"description": "Typ lite rökig i smaken, inte helt säker på att det passar julmust i alla fall inte om man är traditionell. Tycker dock den växer lite på en under tiden man jobbar sig igenom flaskan.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "name": 5, "packaging": 3, "value": 3 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.6,
+	"beerBrand": "Nygårda",
+	"beerPriceKr": 12,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
