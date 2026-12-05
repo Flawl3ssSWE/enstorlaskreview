@@ -153,7 +153,7 @@
 
 <dl class="divide-y divide-line/70">
 	{#each facts as fact (fact.label)}
-		<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0 py-1.5 first:pt-0">
+		<div class="flex flex-wrap items-center gap-x-2 gap-y-0 py-1.5 first:pt-0">
 			<dt class="inline-flex min-w-0 items-center gap-1.5 text-xs text-secondary">
 				{@render factBadge(fact.color, fact.icon, fact.label, fact.tip)}
 				{fact.label}:
@@ -184,7 +184,7 @@
 	{/each}
 	{#each nutritionFacts(drink) as fact (fact.short)}
 		{@const { icon, color, tip } = nutrientDetails[fact.short]}
-		<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0 py-1.5 first:pt-0 last:pb-0">
+		<div class="flex flex-wrap items-center gap-x-2 gap-y-0 py-1.5 first:pt-0 last:pb-0">
 			<dt class="inline-flex min-w-0 items-center gap-1.5 text-xs text-secondary">
 				{@render factBadge(color, icon, fact.label, tip)}
 				{fact.label}:
