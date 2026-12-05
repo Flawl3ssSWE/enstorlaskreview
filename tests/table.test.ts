@@ -18,17 +18,17 @@ test('a test soda follows V2 calibration and stays outside the published reviews
 	const balance = page.getByRole('combobox', { name: 'Balans', exact: true });
 	const mouthfeel = page.getByRole('combobox', { name: 'Munkänsla', exact: true });
 	await balance.selectOption('1');
-	await expect(result).toContainText('2,5/5 poäng');
+	await expect(result).toContainText('2,55/5 poäng');
 	await expect(
 		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter v2 1 av 3' })
 	).toBeVisible();
 	await mouthfeel.selectOption('2');
-	await expect(result).toContainText('2,35/5 poäng');
+	await expect(result).toContainText('2,415/5 poäng');
 	await expect(
 		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter v2 0 av 3' })
 	).toBeVisible();
 	await page.getByRole('slider', { name: /^Smak/ }).fill('100');
-	await expect(result).toContainText('2,594/5 poäng');
+	await expect(result).toContainText('2,643/5 poäng');
 	await expect(
 		result.getByRole('img', { name: 'Helhetsbetyg med dina v2-vikter 1 av 3' })
 	).toBeVisible();
@@ -36,11 +36,11 @@ test('a test soda follows V2 calibration and stays outside the published reviews
 		result.getByRole('img', { name: 'Helhetsbetyg med standardvikter v2 0 av 3' })
 	).toBeVisible();
 	for (const slider of await page.getByRole('slider').all()) await slider.fill('0');
-	await expect(result.getByText('2,35/5 poäng', { exact: true })).toHaveCount(2);
+	await expect(result.getByText('2,415/5 poäng', { exact: true })).toHaveCount(2);
 	await page.getByRole('slider', { name: /^Smak/ }).fill('100');
 	await expect(result).toContainText('3/5 poäng');
 	await page.getByRole('button', { name: 'Återställ standardvikter' }).click();
-	await expect(result.getByText('2,35/5 poäng', { exact: true })).toHaveCount(2);
+	await expect(result.getByText('2,415/5 poäng', { exact: true })).toHaveCount(2);
 	expect(await reviews.innerText()).toBe(originalReviews);
 	expect(await thresholds.innerText()).toBe(originalThresholds);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -85,7 +85,7 @@ test('calibration sliders update scores, ratings, counts and sorting and can be 
 	await expect(sweetness).toHaveValue('15');
 });
 
-test('V3 is the default calibration and the V2 example stays outside published results', async ({
+test('V2 includes value by default and the example stays outside published results', async ({
 	page
 }) => {
 	await page.goto('table/');
@@ -94,36 +94,38 @@ test('V3 is the default calibration and the V2 example stays outside published r
 	await page.getByText('Så räknas poängen', { exact: true }).click();
 	await expect(formula).toBeVisible();
 	await expect(
-		page.getByText('Smak × 40 % + Balans × 25 % + Eftersmak × 20 % + Munkänsla × 15 %', {
-			exact: true
-		})
+		page.getByText(
+			'Smak × 36 % + Balans × 22,5 % + Eftersmak × 18 % + Munkänsla × 13,5 % + Prisvärdhet × 10 %',
+			{
+				exact: true
+			}
+		)
 	).toBeVisible();
 	await page.getByText('Kalibrera poängen', { exact: true }).click();
 	const model = page.getByLabel('Betygsmodell att kalibrera');
-	await expect(model).toHaveValue('v3');
+	await expect(model).toHaveValue('v2');
+	await expect(model.locator('option')).toHaveCount(2);
 	await expect(page.getByRole('slider', { name: /^Prisvärdhet/ })).toHaveValue('10');
 	await page.getByText('Testa en egen läsk', { exact: true }).click();
 	await page.getByRole('combobox', { name: 'Prisvärdhet', exact: true }).selectOption('1');
 	const testResult = page.getByRole('status', { name: 'Testläskens resultat' });
 	await expect(testResult.getByText('2,8/5 poäng', { exact: true })).toHaveCount(2);
-	await expect(testResult.getByText('3/5 poäng', { exact: true })).toHaveCount(1);
-	await model.selectOption('v2');
 	const example = page.getByRole('region', { name: 'Räkneexempel' });
-	await expect(example.getByText('4,25/5 · 2/3 muggar', { exact: true })).toHaveCount(2);
+	await expect(example.getByText('4,225/5 · 2/3 muggar', { exact: true })).toHaveCount(2);
 	const table = page.getByRole('table');
 	const before = await table.innerText();
-	await expect(page.getByRole('slider')).toHaveCount(4);
+	await expect(page.getByRole('slider')).toHaveCount(5);
 	const balance = page.getByRole('slider', { name: /^Balans/ });
-	await expect(balance).toHaveValue('25');
+	await expect(balance).toHaveValue('22.5');
 	await balance.fill('100');
-	await expect(example).toContainText('4,571/5 · 3/3 muggar');
+	await expect(example).toContainText('4,563/5 · 3/3 muggar');
 	expect(await table.innerText()).toBe(before);
 	await model.selectOption('weighted');
 	await expect(example).toHaveCount(0);
 	await model.selectOption('v2');
 	await expect(balance).toHaveValue('100');
 	await page.getByRole('button', { name: 'Återställ standardvikter' }).click();
-	await expect(example.getByText('4,25/5 · 2/3 muggar', { exact: true })).toHaveCount(2);
+	await expect(example.getByText('4,225/5 · 2/3 muggar', { exact: true })).toHaveCount(2);
 });
 
 test('overview renders all published reviews and shared thresholds without JavaScript', async ({
@@ -259,6 +261,9 @@ test('individual-score selector swaps raw and transformed scores and sorts missi
 	await page.goto('table/');
 	const table = page.getByRole('table');
 	const selector = table.getByRole('combobox', { name: 'Välj delbetyg' });
+	await expect(
+		selector.locator('optgroup[label="Delbetyg · V2"] option[value="v2-extra-value"]')
+	).toHaveText('Prisvärdhet');
 	const rows = table.locator('tr[data-review]');
 	const soda = table.locator('tr[data-review="testsoda"]');
 	const legacy = table.locator('tr[data-review="testlask-hallonsoda"]');

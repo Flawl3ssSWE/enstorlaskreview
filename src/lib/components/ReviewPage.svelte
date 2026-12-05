@@ -21,12 +21,12 @@
 	import DrinkTypeIcons from '$lib/components/DrinkTypeIcons.svelte';
 	import HelpTip from '$lib/components/HelpTip.svelte';
 	import ReviewDescription from '$lib/components/ReviewDescription.svelte';
+	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
 	import Bubbles from '@lucide/svelte/icons/bubbles';
 	import Citrus from '@lucide/svelte/icons/citrus';
 	import Leaf from '@lucide/svelte/icons/leaf';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Package from '@lucide/svelte/icons/package';
-	import Tag from '@lucide/svelte/icons/tag';
 	import Type from '@lucide/svelte/icons/type';
 	import Waves from '@lucide/svelte/icons/waves';
 	import RatingMug from '$lib/components/RatingMug.svelte';
@@ -34,9 +34,8 @@
 		REVIEW_RATING_METRICS,
 		SODA_RATING_METRICS,
 		TASTING_PROFILE_METRICS,
-		TASTING_RATING_METRICS,
-		TASTING_V3_METRICS,
-		TASTING_EXTRA_METRICS,
+		TASTING_SUBRATING_METRICS,
+		TASTING_OTHER_METRICS,
 		TASTING_VENUE_RATING_METRICS,
 		VENUE_RATING_METRICS
 	} from '$lib/review-metadata';
@@ -61,6 +60,7 @@
 	} = $props();
 	const bar = $derived(data.bar);
 	const day = usePublicationDay();
+	const scheduled = $derived(!isPublished(bar, day()));
 	const relatedReviews = $derived(
 		data.relatedReviews.filter((review) => isPublished(review, day()))
 	);
@@ -81,9 +81,7 @@
 			: undefined
 	);
 
-	const beerPriceDisplay = $derived(
-		getBeerPriceDisplay(bar.beerPriceKr, bar.isHappyHourPrice, bar.isOnSale)
-	);
+	const beerPriceDisplay = $derived(getBeerPriceDisplay(bar.beerPriceKr, bar));
 	const beerBrandDisplay = $derived(bar.beerBrand?.trim() || UNKNOWN_BRAND_LABEL);
 	const ratingFields = $derived(
 		bar.sodaRatings
@@ -123,7 +121,7 @@
 		body: { icon: Waves, color: 'text-electrolyte' },
 		bitterness: { icon: Leaf, color: 'text-sugarfree' }
 	};
-	const extraIcons = { name: Type, packaging: Package, value: Tag };
+	const extraIcons = { name: Type, packaging: Package };
 </script>
 
 {#snippet ratingLabel(field: Pick<RatingField, 'label' | 'description'>)}
@@ -191,6 +189,9 @@
 			<header
 				class="flex min-w-0 flex-col p-5 pb-0 sm:p-8 sm:pb-0 md:justify-center md:p-8 lg:p-10"
 			>
+				{#if scheduled && bar.publishOn}
+					<div class="mb-3"><ScheduledReviewBadge publishOn={bar.publishOn} /></div>
+				{/if}
 				<h1
 					class="break-words text-balance text-3xl font-semibold text-ink sm:text-4xl lg:text-5xl"
 				>
@@ -239,7 +240,11 @@
 					class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-5 text-sm text-secondary"
 				>
 					<p>Av <span class="text-ink">{formatAuthors(bar.author, bar.coAuthors)}</span></p>
-					<p>{bar.publishOn ? 'Publicerad' : 'Skapad'} {formatDate(publishedAt(bar))}</p>
+					{#if bar.publishOn && !scheduled}
+						<p>Publicerad {formatDate(publishedAt(bar))}</p>
+					{:else}
+						<p>Skapad {formatDate(bar.createdAt)}</p>
+					{/if}
 				</div>
 				<p class="mt-1 text-xs text-muted">Uppdaterad {formatDate(bar.updatedAt)}</p>
 			</header>
@@ -274,14 +279,11 @@
 					<section class="min-w-0 space-y-3" aria-labelledby="ratings-heading">
 						<h2 id="ratings-heading" class="text-base font-semibold text-ink">Delbetyg</h2>
 						{@render ratingBars(
-							(tasting.version === 3 ? TASTING_V3_METRICS : TASTING_RATING_METRICS).map(
-								(metric) => ({
-									...metric,
-									value:
-										metric.key === 'value' ? tasting.extras.value : tasting.ratings[metric.key],
-									description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
-								})
-							)
+							TASTING_SUBRATING_METRICS.map((metric) => ({
+								...metric,
+								value: metric.key === 'value' ? tasting.extras.value : tasting.ratings[metric.key],
+								description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
+							}))
 						)}
 					</section>
 					<section
@@ -334,7 +336,7 @@
 				<section class="space-y-3" aria-labelledby="extras-heading">
 					<h2 id="extras-heading" class="text-base font-semibold text-ink">Övriga betyg</h2>
 					<ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">
-						{#each TASTING_EXTRA_METRICS.filter(({ key }) => bar.sodaTasting?.version !== 3 || key !== 'value') as metric (metric.key)}
+						{#each TASTING_OTHER_METRICS as metric (metric.key)}
 							{@const Icon = extraIcons[metric.key]}
 							<li
 								class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-line bg-surface-raised/50 px-3 py-1.5"

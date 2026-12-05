@@ -74,16 +74,24 @@ async function exportJson(page: import('@playwright/test').Page) {
 	return { json, filename: download.suggestedFilename() };
 }
 
-test('sale purchases export the paid price and can be unchecked', async ({ page }) => {
+test('sale and kiosk purchases export the paid price and can be unchecked', async ({ page }) => {
 	await fillReview(page);
 	const sale = page.getByRole('checkbox', { name: 'Köpt på rea', exact: true });
+	const kiosk = page.getByRole('checkbox', { name: 'Köpt i kiosk', exact: true });
 	await expect(sale).not.toBeChecked();
-	expect((await exportJson(page)).json).not.toHaveProperty('isOnSale');
+	await expect(kiosk).not.toBeChecked();
+	const regular = (await exportJson(page)).json;
+	expect(regular).not.toHaveProperty('isOnSale');
+	expect(regular).not.toHaveProperty('isKioskPrice');
 	await sale.check();
+	await kiosk.check();
 	const { json } = await exportJson(page);
-	expect(json).toMatchObject({ isOnSale: true, beerPriceKr: 20 });
+	expect(json).toMatchObject({ isOnSale: true, isKioskPrice: true, beerPriceKr: 20 });
 	await sale.uncheck();
-	expect((await exportJson(page)).json.isOnSale).not.toBe(true);
+	await kiosk.uncheck();
+	const unmarked = (await exportJson(page)).json;
+	expect(unmarked).not.toHaveProperty('isOnSale');
+	expect(unmarked).not.toHaveProperty('isKioskPrice');
 });
 
 test('the release date survives JSON export and import and can be cleared', async ({ page }) => {
@@ -730,22 +738,32 @@ test('custom packaging and volume remain editable in an independent review', asy
 		.getByRole('combobox', { name: 'Redigera en befintlig recension' })
 		.selectOption('egen-forpackning');
 	await expect(page.getByLabel('Egen förpackning', { exact: true })).toHaveValue('Pappmugg');
+	const kiosk = page.getByRole('checkbox', { name: 'Köpt i kiosk', exact: true });
+	await expect(kiosk).toBeChecked();
 	await expect(page.locator('#review-1-volume')).toHaveValue('custom');
 	await expect(page.getByLabel('Egen volym i ml', { exact: true })).toHaveValue('275');
 	await page.locator('#repurchase-potential').selectOption('3');
 	await page.getByLabel('Egen förpackning', { exact: true }).fill(' Termosmugg ');
-	await page.getByLabel('Egen volym i ml', { exact: true }).fill('473.5');
+	await page.getByLabel('Egen volym i ml', { exact: true }).fill('473,5');
+	await page.getByText('Koordinater för kartan (valfritt)', { exact: true }).click();
+	await page.getByLabel('Latitud', { exact: true }).fill('57,7');
+	await page.getByLabel('Longitud', { exact: true }).fill('-11,97');
 	const { json } = await exportJson(page);
 	expect(json).toMatchObject({
 		container: 'Annan',
 		customContainer: 'Termosmugg',
-		volumeMl: 473.5
+		volumeMl: 473.5,
+		isKioskPrice: true,
+		latitude: 57.7,
+		longitude: -11.97
 	});
 	await page.locator('#container').selectOption('Burk');
 	await page.locator('#review-1-volume').selectOption('330');
 	await expect(page.locator('#container-custom')).toHaveCount(0);
 	await expect(page.locator('#review-1-volume-custom')).toHaveCount(0);
+	await kiosk.uncheck();
 	const standard = (await exportJson(page)).json;
+	expect(standard.isKioskPrice).toBe(false);
 	expect(standard).toMatchObject({ container: 'Burk', volumeMl: 330 });
 	expect(standard).not.toHaveProperty('customContainer');
 });
@@ -829,7 +847,7 @@ test('generator links a matching soda automatically and preserves the link when 
 	});
 });
 
-test('V3 preview, export and import include value and preserve older scoring models', async ({
+test('V2 exports include the value assessment and accept the previous file format', async ({
 	page
 }) => {
 	await fillReview(page);
@@ -859,7 +877,6 @@ test('V3 preview, export and import include value and preserve older scoring mod
 	const { json, filename } = await exportJson(page);
 	expect(validateReview(json, filename).rating).toBe(2);
 	expect(json.sodaTasting).toMatchObject({
-		version: 3,
 		profile: { acidity: 5, carbonation: 1 },
 		ratings: { taste: 4, balance: 5, aftertaste: 4, mouthfeel: 4 },
 		extras: { name: 1, packaging: 3, value: 5 }
@@ -904,14 +921,18 @@ test('V3 preview, export and import include value and preserve older scoring mod
 	expect(reexported.sodaTasting).toEqual(json.sodaTasting);
 	expect(reexported.venueRatings).toEqual(json.venueRatings);
 	expect(json.sodaTasting).not.toHaveProperty('notes');
-	const { version: _version, ...v2Tasting } = json.sodaTasting;
+	expect(json.sodaTasting).not.toHaveProperty('version');
+	const previousTasting = { ...json.sodaTasting, version: 3 };
 	await fileInput.setInputFiles({
 		name: filename,
 		mimeType: 'application/json',
-		buffer: Buffer.from(JSON.stringify({ ...json, sodaTasting: v2Tasting }))
+		buffer: Buffer.from(JSON.stringify({ ...json, sodaTasting: previousTasting }))
 	});
-	await expect(preview).toContainText('Viktad poäng: 4,25/5');
-	expect((await exportJson(page)).json.sodaTasting).toEqual(v2Tasting);
+	await expect(
+		page.getByRole('group', { name: 'Delbetyg', exact: true }).locator('#extra-value')
+	).toHaveValue('5');
+	await expect(preview).toContainText('Viktad poäng: 4,325/5');
+	expect((await exportJson(page)).json.sodaTasting).toEqual(json.sodaTasting);
 	await page.getByLabel('Redigera en befintlig recension').selectOption('testlask-hallonsoda');
 	await expect(page.locator('#soda-mouthfeelMatch')).toHaveCount(0);
 	await page.locator('#repurchase-potential').selectOption('3');
@@ -1083,24 +1104,31 @@ test('nutrient bases convert, export, reload and reset independently', async ({ 
 	await page.getByLabel('Energidryck', { exact: true }).check();
 	await page.getByLabel('Proteindryck', { exact: true }).check();
 	await page.getByLabel('Socker (valfritt)').selectOption('sugared');
-	await page.getByLabel('Koffein i mg/100 ml', { exact: true }).fill('32');
+	await page.getByLabel('Koffein i mg/100 ml', { exact: true }).fill('32,5');
 	await page
 		.getByRole('combobox', { name: 'Ange koffein per', exact: true })
 		.selectOption('container');
-	await expect(page.locator('#caffeine')).toHaveValue('160');
-	await page.getByLabel('Kolhydrater i g/100 ml', { exact: true }).fill('10');
+	await expect(page.locator('#caffeine')).toHaveValue('162.5');
+	const carbs = page.getByLabel('Kolhydrater i g/100 ml', { exact: true });
+	await carbs.fill('6,7.8');
+	await page.getByRole('button', { name: 'Ladda ner JSON', exact: true }).click();
+	await expect(carbs).toBeFocused();
+	await expect(carbs).toHaveJSProperty('validationMessage', 'Ange ett giltigt tal.');
+	await carbs.fill('');
+	await carbs.pressSequentially('6,7');
+	await expect(carbs).toHaveValue('6,7');
 	await page
 		.getByRole('combobox', { name: 'Ange protein per', exact: true })
 		.selectOption('container');
-	await page.locator('#protein').fill('20');
+	await page.locator('#protein').fill('22.5');
 	const { json } = await exportJson(page);
 	expect(json).toMatchObject({
 		isEnergyDrink: true,
 		isProteinDrink: true,
 		sugarType: 'sugared',
-		caffeineMgPerContainer: 160,
-		carbohydrateGPer100Ml: 10,
-		proteinGPerContainer: 20
+		caffeineMgPerContainer: 162.5,
+		carbohydrateGPer100Ml: 6.7,
+		proteinGPerContainer: 22.5
 	});
 	expect(json.caffeineMgPer100Ml).toBeUndefined();
 	await page.getByLabel('Recensionens JSON-fil', { exact: true }).setInputFiles({
@@ -1113,10 +1141,10 @@ test('nutrient bases convert, export, reload and reset independently', async ({ 
 	).toBeVisible();
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	await expect(page.locator('#caffeine-basis')).toHaveValue('container');
-	await expect(page.locator('#protein')).toHaveValue('20');
+	await expect(page.locator('#protein')).toHaveValue('22.5');
 	await page.getByRole('combobox', { name: 'Ange protein per', exact: true }).selectOption('100ml');
-	await expect(page.locator('#protein')).toHaveValue('4');
-	expect((await exportJson(page)).json.proteinGPer100Ml).toBe(4);
+	await expect(page.locator('#protein')).toHaveValue('4.5');
+	expect((await exportJson(page)).json.proteinGPer100Ml).toBe(4.5);
 	await page.getByRole('button', { name: 'Skapa ny recension', exact: true }).click();
 	await expect(page.locator('#protein')).toHaveValue('');
 	await expect(page.locator('#protein-basis')).toHaveValue('100ml');

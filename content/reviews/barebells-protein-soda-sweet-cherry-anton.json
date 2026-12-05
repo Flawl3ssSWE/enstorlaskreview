@@ -5,7 +5,7 @@
 	"image": "barebells-protein-soda-sweet-cherry-anton.webp",
 	"location": "",
 	"createdAt": "2026-10-13T17:25:23.785Z",
-	"updatedAt": "2026-10-13T17:25:23.785Z",
+	"updatedAt": "2026-12-05T22:25:14.965Z",
 	"author": "Anton",
 	"description": "Smaken är god och först känns den rinnig, men sen börjar den kännas mindre och mindre rinnig, mot slutet så känns den nästan lite pulvrig, nästan så det ger känslan av en väldigt vattning proteinpulverdryck.\n\nInköpt i en kiosk så priset motsvarar kanske inte riktigt ett fair pris, jämfört med vad jag brukar använda.",
 	"favorite": false,
@@ -32,6 +32,7 @@
 	"proteinGPerContainer": 10,
 	"beerBrand": "Barebells",
 	"beerPriceKr": 39,
+	"isKioskPrice": true,
 	"imageFocusX": 50,
 	"imageFocusY": 93.02030456852795,
 	"imageZoom": 1

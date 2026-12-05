@@ -12,7 +12,6 @@ import { calculateWeightedRating } from '../utils/ratings';
 import { reviewDisplayName, sodaReviewScore, sweetnessBalance } from './soda';
 
 const MODEL_LABELS = {
-	v3: 'Läskmodell V3',
 	v2: 'Läskmodell V2',
 	weighted: 'Viktad läskmodell',
 	legacy: 'Äldre läskmodell',
@@ -24,15 +23,7 @@ export function reviewOverview(review: PublicReview) {
 	const soda = review.sodaRatings;
 	const tasting = review.sodaTasting;
 	const legacy = soda !== undefined && soda.mouthfeelMatch === undefined;
-	const scoreModel = tasting
-		? tasting.version === 3
-			? 'v3'
-			: 'v2'
-		: soda
-			? legacy
-				? 'legacy'
-				: 'weighted'
-			: 'venue';
+	const scoreModel = tasting ? 'v2' : soda ? (legacy ? 'legacy' : 'weighted') : 'venue';
 	const score =
 		sodaReviewScore(review) ??
 		calculateWeightedRating(REVIEW_RATING_METRICS.map(({ key }) => review[key]!));

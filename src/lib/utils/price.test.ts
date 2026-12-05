@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	HAPPY_HOUR_PRICE_NOTE,
-	formatBeerPrice,
-	getBeerPriceDisplay,
-	parsePriceInput
-} from './price';
+import { formatBeerPrice, getBeerPriceDisplay, parsePriceInput } from './price';
 
 describe('beer price formatting', () => {
 	it('formats regular and happy hour beer prices', () => {
@@ -25,11 +20,11 @@ describe('beer price formatting', () => {
 	});
 
 	it('returns display metadata for happy hour notes', () => {
-		expect(getBeerPriceDisplay(79, true)).toEqual({
+		expect(getBeerPriceDisplay(79, { isHappyHourPrice: true })).toEqual({
 			text: '79 kr*',
-			note: HAPPY_HOUR_PRICE_NOTE
+			note: '* happy hour'
 		});
-		expect(getBeerPriceDisplay(undefined, true)).toBeNull();
+		expect(getBeerPriceDisplay(undefined, { isHappyHourPrice: true })).toBeNull();
 	});
 });
 
@@ -42,11 +37,24 @@ it('parses either decimal separator and rejects extra precision or invalid text'
 });
 
 it('marks store sale prices with an asterisk and a short sale note', () => {
-	expect(getBeerPriceDisplay(20, false, true)).toEqual({
+	expect(getBeerPriceDisplay(20, { isOnSale: true })).toEqual({
 		text: '20 kr*',
 		note: '* Köpt på rea'
 	});
-	expect(getBeerPriceDisplay(20, true, true)?.note).toBe('* Köpt på rea');
-	expect(getBeerPriceDisplay(20, false, false)).toEqual({ text: '20 kr', note: null });
-	expect(getBeerPriceDisplay(undefined, false, true)).toBeNull();
+	expect(getBeerPriceDisplay(20, { isHappyHourPrice: true, isOnSale: true })?.note).toBe(
+		'* Köpt på rea'
+	);
+	expect(getBeerPriceDisplay(20)).toEqual({ text: '20 kr', note: null });
+	expect(getBeerPriceDisplay(undefined, { isOnSale: true })).toBeNull();
+});
+
+it('explains kiosk prices and keeps both facts for a kiosk sale', () => {
+	expect(getBeerPriceDisplay(29.5, { isKioskPrice: true })).toEqual({
+		text: '29,5 kr*',
+		note: '* Kioskpris'
+	});
+	expect(getBeerPriceDisplay(20, { isKioskPrice: true, isOnSale: true })?.note).toBe(
+		'* Kioskpris · Köpt på rea'
+	);
+	expect(getBeerPriceDisplay(undefined, { isKioskPrice: true })).toBeNull();
 });

@@ -63,17 +63,15 @@ it('preserves legacy soda and venue models', () => {
 	}
 });
 
-it('uses the four V2 quality ratings and shared mug thresholds for calibration', () => {
-	const { version: _version, ...sodaTasting } = tastingFixture.sodaTasting;
-	const row = reviewOverview(
-		validateReview({ ...tastingFixture, sodaTasting }, 'exempellask.json')
-	);
+it('uses the five weighted V2 ratings and shared mug thresholds for calibration', () => {
+	const row = reviewOverview(validateReview(tastingFixture, 'exempellask.json'));
 	const defaults = defaultCalibrationWeights('v2');
 	expect(defaults).toEqual({
-		'v2-rating-taste': 40,
-		'v2-rating-balance': 25,
-		'v2-rating-aftertaste': 20,
-		'v2-rating-mouthfeel': 15
+		'v2-rating-taste': 36,
+		'v2-rating-balance': 22.5,
+		'v2-rating-aftertaste': 18,
+		'v2-rating-mouthfeel': 13.5,
+		'v2-extra-value': 10
 	});
 	expect(calibrateOverview(row, 'v2', defaults)).toBe(row);
 	const weights = Object.fromEntries(Object.keys(defaults).map((key) => [key, 0]));

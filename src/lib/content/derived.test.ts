@@ -157,6 +157,10 @@ describe('public derived content', () => {
 			isHappyHourPrice: true
 		});
 	});
+	it('keeps kiosk price context on mapped reviews', () => {
+		const map = buildReviewMap([{ ...review, isKioskPrice: true, isOnSale: true }]);
+		expect(map.markers[0]).toMatchObject({ beerPriceKr: 65, isKioskPrice: true, isOnSale: true });
+	});
 	it('compares nutrient concentration separately from whole-package contents', () => {
 		const statistics = buildReviewStatistics([
 			{

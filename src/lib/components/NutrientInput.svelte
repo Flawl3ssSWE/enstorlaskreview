@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { nutrientAmounts, formatDrinkNumber } from '$lib/utils/drink-facts';
+	import DecimalInput from '$lib/components/DecimalInput.svelte';
 	let {
 		label,
 		unit,
@@ -37,21 +38,21 @@
 <div class="grid gap-3 sm:grid-cols-2">
 	<label for={prefix}>
 		{label} i {unit}/{basis === '100ml' ? '100 ml' : 'hela förpackningen'}
-		<input
-			id={prefix}
-			type="number"
-			min="0"
-			step="any"
-			{required}
-			value={basis === '100ml' ? (per100Ml ?? '') : (perContainer ?? '')}
-			oninput={(event) => {
-				const value =
-					event.currentTarget.value === '' ? undefined : event.currentTarget.valueAsNumber;
-				if (basis === '100ml') per100Ml = value;
-				else perContainer = value;
-			}}
-			class={inputClass}
-		/>
+		{#key basis}
+			<DecimalInput
+				id={prefix}
+				min={0}
+				{required}
+				bind:value={
+					() => (basis === '100ml' ? per100Ml : perContainer),
+					(value) => {
+						if (basis === '100ml') per100Ml = value;
+						else perContainer = value;
+					}
+				}
+				class={inputClass}
+			/>
+		{/key}
 	</label>
 	<label for={`${prefix}-basis`}
 		>Ange {label.toLowerCase()} per

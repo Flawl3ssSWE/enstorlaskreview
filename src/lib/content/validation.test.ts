@@ -211,6 +211,19 @@ describe('drink facts on independent reviews', () => {
 			'Köpt på rea måste vara true eller false.'
 		);
 	});
+	it('accepts a kiosk price only with a boolean flag and a purchase price', () => {
+		const review = validateReview({ ...sodaFixture, isKioskPrice: true }, 'testsoda.json');
+		expect(review).toMatchObject({ isKioskPrice: true, beerPriceKr: sodaFixture.beerPriceKr });
+		expect(() => validateReview({ ...sodaFixture, isKioskPrice: 'true' }, 'testsoda.json')).toThrow(
+			'Köpt i kiosk måste vara true eller false.'
+		);
+		expect(() =>
+			validateReview(
+				{ ...sodaFixture, isKioskPrice: true, beerPriceKr: undefined },
+				'testsoda.json'
+			)
+		).toThrow('Kioskpris kräver ett pris.');
+	});
 	it('retains volume, price and caffeine without changing the score', () => {
 		const content = {
 			...sodaFixture,

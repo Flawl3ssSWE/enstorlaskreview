@@ -34,7 +34,7 @@ export type SodaRatingKey =
 export type SodaRatingValues = Record<SodaRatingKey, number> & { mouthfeelMatch?: number };
 
 export interface SodaTasting {
-	/** Omitted for V2. V3 includes value in the overall score. */
+	/** Accepted for compatibility with previously saved reviews. */
 	version?: 3;
 	profile: Record<(typeof TASTING_PROFILE_METRICS)[number]['key'], number>;
 	ratings: Record<(typeof TASTING_RATING_METRICS)[number]['key'], number>;
@@ -63,6 +63,7 @@ export interface DrinkFacts {
 	volumeMl?: number;
 	beerPriceKr?: number;
 	isOnSale?: boolean;
+	isKioskPrice?: boolean;
 }
 
 export interface ReviewContent extends Partial<ReviewRatingValues>, DrinkFacts {

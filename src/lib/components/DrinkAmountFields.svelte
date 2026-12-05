@@ -3,10 +3,12 @@
 	import { parsePriceInput, isValidBeerPriceKr } from '$lib/utils/price';
 	import { DRINK_VOLUMES_ML } from '$lib/review-metadata';
 	import { formatDrinkVolume } from '$lib/utils/drink-facts';
+	import DecimalInput from '$lib/components/DecimalInput.svelte';
 	let {
 		volumeMl = $bindable(),
 		beerPriceKr = $bindable(),
 		isOnSale = $bindable(false),
+		isKioskPrice = $bindable(false),
 		prefix,
 		volumeRevision = 0,
 		required = false,
@@ -16,6 +18,7 @@
 		volumeMl?: number;
 		beerPriceKr?: number;
 		isOnSale?: boolean;
+		isKioskPrice?: boolean;
 		prefix: string;
 		volumeRevision?: number;
 		required?: boolean;
@@ -81,16 +84,21 @@
 		{#if selectedVolume === 'custom'}
 			<label class="mt-3 block" for={`${prefix}-volume-custom`}
 				>Egen volym i ml
-				<input
-					id={`${prefix}-volume-custom`}
-					type="number"
-					min="0.01"
-					step="any"
-					required
-					bind:value={volumeMl}
-					oninput={() => (customVolumeRevision = volumeRevision)}
-					class={inputClass}
-				/>
+				{#key volumeRevision}
+					<DecimalInput
+						id={`${prefix}-volume-custom`}
+						min={0.01}
+						required
+						bind:value={
+							() => volumeMl,
+							(value) => {
+								customVolumeRevision = volumeRevision;
+								volumeMl = value;
+							}
+						}
+						class={inputClass}
+					/>
+				{/key}
 			</label>
 		{/if}
 	</div>
@@ -119,10 +127,14 @@
 			class={inputClass}
 		/>
 	</div>
-	<div class="sm:pt-8">
+	<div class="flex flex-wrap gap-x-4 sm:pt-8">
 		<label class="flex min-h-11 items-center gap-2">
 			<input type="checkbox" bind:checked={isOnSale} class="size-5 accent-ember" />
 			Köpt på rea
+		</label>
+		<label class="flex min-h-11 items-center gap-2">
+			<input type="checkbox" bind:checked={isKioskPrice} class="size-5 accent-ember" />
+			Köpt i kiosk
 		</label>
 	</div>
 </div>

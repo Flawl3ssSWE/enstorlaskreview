@@ -5,12 +5,17 @@ export const [usePublicationDay, setPublicationDay] = createContext<() => string
 
 export function watchPublicationDay(update: (day: string) => void) {
 	onMount(() => {
-		const refresh = () => update(publicationDay());
+		let timer: number;
+		const refresh = () => {
+			const now = Date.now();
+			update(publicationDay(now));
+			window.clearTimeout(timer);
+			timer = window.setTimeout(refresh, 60000 - (now % 60000));
+		};
 		refresh();
-		const timer = window.setInterval(refresh, 60000);
 		window.addEventListener('focus', refresh);
 		return () => {
-			window.clearInterval(timer);
+			window.clearTimeout(timer);
 			window.removeEventListener('focus', refresh);
 		};
 	});

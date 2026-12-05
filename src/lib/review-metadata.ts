@@ -131,24 +131,24 @@ export const TASTING_PROFILE_METRICS = [
 ] as const;
 
 export const TASTING_RATING_METRICS = [
-	{ key: 'taste', label: 'Smak', description: 'Hur god är smaken i själva klunken?', weight: 40 },
+	{ key: 'taste', label: 'Smak', description: 'Hur god är smaken i själva klunken?', weight: 36 },
 	{
 		key: 'balance',
 		label: 'Balans',
 		description: 'Hur väl fungerar sötma, surhet och beska ihop för den här typen av läsk?',
-		weight: 25
+		weight: 22.5
 	},
 	{
 		key: 'aftertaste',
 		label: 'Eftersmak',
 		description: 'Hur behagligt smakar det efter klunken? Även en kort, ren avslutning kan få 5.',
-		weight: 20
+		weight: 18
 	},
 	{
 		key: 'mouthfeel',
 		label: 'Munkänsla',
 		description: 'Hur väl passar bubblorna och fylligheten till drycken?',
-		weight: 15
+		weight: 13.5
 	}
 ] as const;
 
@@ -159,12 +159,9 @@ export const TASTING_VALUE_METRIC = {
 	weight: 10
 } as const;
 
-export const TASTING_V3_METRICS = [
-	...TASTING_RATING_METRICS.map((metric) => ({ ...metric, weight: (metric.weight * 9) / 10 })),
-	TASTING_VALUE_METRIC
-];
+export const TASTING_SUBRATING_METRICS = [...TASTING_RATING_METRICS, TASTING_VALUE_METRIC];
 
-export const TASTING_EXTRA_METRICS = [
+export const TASTING_OTHER_METRICS = [
 	{
 		key: 'name',
 		label: 'Namnet',
@@ -175,9 +172,10 @@ export const TASTING_EXTRA_METRICS = [
 		label: 'Förpackningen',
 		description:
 			'Bedöm utseende och känsla. För läsk från tapp kan du bedöma glaset eller muggen den serverades i.'
-	},
-	TASTING_VALUE_METRIC
+	}
 ] as const;
+
+export const TASTING_EXTRA_METRICS = [...TASTING_OTHER_METRICS, TASTING_VALUE_METRIC];
 
 export const ADDITIONAL_VENUE_RATING_KEYS = ['quality', 'price', 'barhopPotential'] as const;
 

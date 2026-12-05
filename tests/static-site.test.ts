@@ -142,7 +142,7 @@ test('pages use no analytics, tracking cookies, or consent banner', async ({ pag
 test('soda branding and icons load from the configured base path', async ({ page, request }) => {
 	await page.goto('./');
 	await expect(page.getByRole('link', { name: /En Stor Läsk Review/ })).toBeVisible();
-	const logo = page.getByRole('img', { name: 'En Stor Läsk Review – hem' });
+	const logo = page.getByRole('button', { name: 'Växla adminläge med sju tryck' }).locator('img');
 	await expect(logo).toHaveAttribute('src', `${basePath}/image-variants/logo/80.webp`);
 	expect(await logo.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(
 		0
@@ -317,10 +317,11 @@ test('advanced filters combine, survive reload, and reset on mobile', async ({ p
 	await expect(page.locator('main a[href*="testbaren"]')).toHaveCount(1);
 	await expect(page.getByRole('status')).toContainText('Visar 1 av');
 	await page.reload();
-	await expect(page.getByRole('spinbutton', { name: 'Högsta pris (kr)' })).toHaveValue('65');
-	await page.getByRole('spinbutton', { name: 'Högsta pris (kr)' }).fill('64');
+	const price = page.getByRole('textbox', { name: 'Högsta pris (kr)' });
+	await expect(price).toHaveValue('65');
+	await price.fill('64,5');
 	await expect(page.getByRole('heading', { name: 'Ingen läsk matchar dina filter' })).toBeVisible();
-	await expect(page).toHaveURL(/maxPrice=64/);
+	await expect(page).toHaveURL(/maxPrice=64\.5/);
 	await page.getByRole('button', { name: 'Rensa filter' }).click();
 	await expect(page.getByRole('combobox', { name: 'Sortera' })).toHaveValue('oldest');
 	await expect(page).toHaveURL(new RegExp(`${basePath}/\\?sort=oldest$`));

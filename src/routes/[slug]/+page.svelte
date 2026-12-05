@@ -3,12 +3,26 @@
 	import { resolve } from '$app/paths';
 	import { usePublicationDay } from '$lib/client/publication-day';
 	import { isPublished } from '$lib/content/publication';
+	import { useAdminMode } from '$lib/client/admin-mode';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	const day = usePublicationDay();
+	const admin = useAdminMode();
 </script>
 
-{#if isPublished(data.bar, day())}
+<svelte:head>
+	{#if data.redirectTo !== undefined}<meta
+			http-equiv="refresh"
+			content={`0;url=${data.redirectTo}`}
+		/>{/if}
+</svelte:head>
+
+{#if data.redirectTo !== undefined}
+	<section class="page-shell space-y-3">
+		<h1 class="text-2xl font-semibold text-ink">Recensionen har flyttat</h1>
+		<a class="text-accent underline" href={data.redirectTo}>Gå till recensionen</a>
+	</section>
+{:else if admin.enabled() || isPublished(data.bar, day())}
 	<ReviewPage {data} />
 {:else}
 	<section class="page-shell space-y-3">

@@ -1,5 +1,6 @@
 import { DRINK_CONTAINERS, DRINK_TYPE_FILTERS } from '../review-metadata';
 import type { PublicReview } from '../types/bar-review';
+import { parseDecimalInput } from '../utils/decimal';
 
 export interface AdvancedFilters {
 	drinkTypes?: string[];
@@ -11,9 +12,8 @@ export interface AdvancedFilters {
 }
 
 export function parseMaxPrice(value: string | null): number | undefined {
-	if (!value?.trim()) return undefined;
-	const price = Number(value);
-	return Number.isFinite(price) && price >= 0 ? price : undefined;
+	const price = parseDecimalInput(value ?? '');
+	return price !== undefined && price >= 0 ? price : undefined;
 }
 
 export function readAdvancedFilters(params: URLSearchParams, brands: string[]): AdvancedFilters {

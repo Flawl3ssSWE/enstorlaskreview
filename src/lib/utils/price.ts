@@ -1,6 +1,6 @@
+import type { ReviewContent } from '../types/bar-review';
+
 export const MAX_BEER_PRICE_KR = 999;
-export const SALE_PRICE_NOTE = '* Köpt på rea';
-export const HAPPY_HOUR_PRICE_NOTE = '* happy hour';
 
 export interface BeerPriceDisplay {
 	text: string;
@@ -33,14 +33,23 @@ export const formatBeerPrice = (
 
 export const getBeerPriceDisplay = (
 	beerPriceKr: number | null | undefined,
-	isHappyHourPrice = false,
-	isOnSale = false
+	{
+		isHappyHourPrice,
+		isOnSale,
+		isKioskPrice
+	}: Pick<ReviewContent, 'isHappyHourPrice' | 'isOnSale' | 'isKioskPrice'> = {}
 ): BeerPriceDisplay | null => {
-	const text = formatBeerPrice(beerPriceKr, isOnSale || isHappyHourPrice);
+	const note = [
+		isKioskPrice ? 'Kioskpris' : '',
+		isOnSale ? 'Köpt på rea' : isHappyHourPrice ? 'happy hour' : ''
+	]
+		.filter(Boolean)
+		.join(' · ');
+	const text = formatBeerPrice(beerPriceKr, !!note);
 	if (!text) return null;
 
 	return {
 		text,
-		note: isOnSale ? SALE_PRICE_NOTE : isHappyHourPrice ? HAPPY_HOUR_PRICE_NOTE : null
+		note: note ? `* ${note}` : null
 	};
 };

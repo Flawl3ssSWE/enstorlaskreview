@@ -1,8 +1,4 @@
-import {
-	SODA_RATING_METRICS,
-	TASTING_RATING_METRICS,
-	TASTING_V3_METRICS
-} from '../review-metadata.ts';
+import { SODA_RATING_METRICS, TASTING_SUBRATING_METRICS } from '../review-metadata.ts';
 import type {
 	PublicReview,
 	ReviewContent,
@@ -35,10 +31,11 @@ export function sodaScore(ratings: SodaRatingValues): number {
 	}, 0);
 }
 
-export function tastingScore(ratings: SodaTasting['ratings'], value?: number): number {
-	const metrics = value === undefined ? TASTING_RATING_METRICS : TASTING_V3_METRICS;
-	const values = { ...ratings, value: value ?? 0 };
-	return metrics.reduce((sum, { key, weight }) => sum + values[key] * weight, 0) / 100;
+export function tastingScore(ratings: SodaTasting['ratings'], value: number): number {
+	const values = { ...ratings, value };
+	return (
+		TASTING_SUBRATING_METRICS.reduce((sum, { key, weight }) => sum + values[key] * weight, 0) / 100
+	);
 }
 
 export function isSodaReview(review: Pick<ReviewContent, 'sodaRatings' | 'sodaTasting'>): boolean {
@@ -55,8 +52,8 @@ export function sodaReviewScore(
 	review: Pick<ReviewContent, 'sodaRatings' | 'sodaTasting'>
 ): number | undefined {
 	if (review.sodaTasting) {
-		const { version, ratings, extras } = review.sodaTasting;
-		return tastingScore(ratings, version === 3 ? extras.value : undefined);
+		const { ratings, extras } = review.sodaTasting;
+		return tastingScore(ratings, extras.value);
 	}
 	if (review.sodaRatings) return sodaScore(review.sodaRatings);
 }

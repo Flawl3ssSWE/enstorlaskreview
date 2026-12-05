@@ -7,6 +7,7 @@
 	import defaultImage from '$lib/images/image.png';
 	import DrinkTypeIcons from '$lib/components/DrinkTypeIcons.svelte';
 	import ReviewDescription from '$lib/components/ReviewDescription.svelte';
+	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
 	import { formatAuthors } from '$lib/utils/authors';
 	import { getBeerPriceDisplay } from '$lib/utils/price';
 
@@ -29,6 +30,7 @@
 		isHappyHourPrice?: boolean;
 		author?: string;
 		coAuthors?: string[] | string;
+		scheduledDate?: string;
 	}
 
 	let {
@@ -47,14 +49,19 @@
 		beerPriceKr,
 		isHappyHourPrice = false,
 		author,
-		coAuthors
+		coAuthors,
+		scheduledDate
 	}: Props = $props();
 
 	const types = $derived(drink ? drinkTypeLabels(drink) : []);
 	const resolvedImage = $derived(image === defaultImage ? defaultImage : `${base}/images/${image}`);
 
 	const beerPriceDisplay = $derived(
-		getBeerPriceDisplay(beerPriceKr, isHappyHourPrice, drink?.isOnSale)
+		getBeerPriceDisplay(beerPriceKr, {
+			isHappyHourPrice,
+			isOnSale: drink?.isOnSale,
+			isKioskPrice: drink?.isKioskPrice
+		})
 	);
 </script>
 
@@ -86,6 +93,9 @@
 			</div>
 		{/if}
 		<div class="absolute inset-x-0 bottom-0 p-5 text-on-photo">
+			{#if scheduledDate}
+				<div class="mb-2"><ScheduledReviewBadge publishOn={scheduledDate} /></div>
+			{/if}
 			<div class="flex items-end justify-between gap-3">
 				<h2 class="line-clamp-2 min-w-0 break-words text-xl font-semibold leading-snug">{title}</h2>
 				<div
@@ -113,7 +123,9 @@
 				</div>
 			</div>
 		{/if}
-		{#if beerPriceDisplay?.note && !drink?.isOnSale}<p class="text-xs text-muted">
+		{#if beerPriceDisplay?.note && !drink?.isOnSale && !drink?.isKioskPrice}<p
+				class="text-xs text-muted"
+			>
 				{beerPriceDisplay.note}
 			</p>{/if}
 		<ReviewDescription {description} variant="preview" />

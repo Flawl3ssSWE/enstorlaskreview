@@ -17,6 +17,7 @@
 	import type { UserLocationState } from '$lib/types/review-location';
 	import { resolve } from '$app/paths';
 	import Card from '$lib/components/Card.svelte';
+	import { useAdminMode } from '$lib/client/admin-mode';
 	import SearchBar from '$lib/components/SearchBar.svelte';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import { DRINK_CONTAINERS, DRINK_TYPE_FILTERS } from '$lib/review-metadata';
@@ -34,7 +35,10 @@
 
 	let { data } = $props();
 	const day = usePublicationDay();
-	const published = $derived(data.bars.filter((review) => isPublished(review, day())));
+	const admin = useAdminMode();
+	const visibleReviews = $derived(
+		admin.enabled() ? data.bars : data.bars.filter((review) => isPublished(review, day()))
+	);
 	let search = $state('');
 	let userLocation = $state<UserLocationState>({ position: null, error: null });
 	let locationRequested = $state(false);
@@ -58,13 +62,16 @@
 	let brand = $state('');
 	let container = $state('');
 	let minRating = $state(0);
-	let maxPrice = $state<number | undefined>(undefined);
+	let maxPriceInput = $state('');
+	const maxPrice = $derived(parseMaxPrice(maxPriceInput));
 	let favorite = $state(false);
 	let filtersOpen = $state(false);
 	const brands = $derived(
 		[
 			...new Set(
-				published.map((bar) => bar.beerBrand?.trim()).filter((value): value is string => !!value)
+				visibleReviews
+					.map((bar) => bar.beerBrand?.trim())
+					.filter((value): value is string => !!value)
 			)
 		].sort((a, b) => a.localeCompare(b, 'sv'))
 	);
@@ -81,7 +88,7 @@
 
 	const reviewers = $derived.by(() => {
 		const names = new Map<string, string>();
-		for (const bar of published)
+		for (const bar of visibleReviews)
 			for (const name of [bar.author, ...(bar.coAuthors ?? [])]) names.set(reviewerKey(name), name);
 		return [...names].sort((a, b) => a[1].localeCompare(b[1], 'sv'));
 	});
@@ -92,7 +99,8 @@
 			params,
 			data.bars.flatMap(({ beerBrand }) => (beerBrand?.trim() ? [beerBrand.trim()] : []))
 		);
-		({ brand, container, minRating, maxPrice, favorite } = filters);
+		({ brand, container, minRating, favorite } = filters);
+		maxPriceInput = String(filters.maxPrice ?? '');
 		drinkTypes = filters.drinkTypes ?? [];
 		filtersOpen = !!(
 			drinkTypes.length ||
@@ -164,7 +172,7 @@
 
 	const searchableBars = $derived.by(() => {
 		const query = normalize(search.trim());
-		const bars = published
+		const bars = visibleReviews
 			.map((bar) => selectReviewer(bar, reviewer))
 			.filter((bar): bar is PublicReview => !!bar)
 			.filter((bar) => matchesAdvancedFilters(bar, advancedFilters));
@@ -231,7 +239,7 @@
 		brand = '';
 		container = '';
 		minRating = 0;
-		maxPrice = undefined;
+		maxPriceInput = '';
 		favorite = false;
 		updateUrl(search, sort);
 	};
@@ -354,13 +362,12 @@
 					<label class="flex flex-col gap-2 text-sm text-secondary">
 						Högsta pris (kr)
 						<input
-							type="number"
-							min="0"
-							step="any"
-							value={maxPrice ?? ''}
+							type="text"
+							inputmode="decimal"
+							value={maxPriceInput}
 							placeholder="Inget pristak"
 							oninput={(event) => {
-								maxPrice = parseMaxPrice(event.currentTarget.value);
+								maxPriceInput = event.currentTarget.value;
 								updateUrl(search, sort);
 							}}
 							class="h-11 w-full rounded-2xl border border-line bg-surface-raised px-3 text-ink placeholder:text-muted focus:ring-2 focus:ring-accent/40"
@@ -402,7 +409,7 @@
 				>
 					{#if activeFilterCount > 0}
 						<p role="status" class="text-sm text-muted">
-							Visar {searchableBars.length} av {published.length} läsk
+							Visar {searchableBars.length} av {visibleReviews.length} läsk
 						</p>
 					{/if}
 					<button
@@ -450,6 +457,7 @@
 					imageZoom={bar.imageZoom}
 					author={bar.author}
 					coAuthors={bar.coAuthors}
+					scheduledDate={isPublished(bar, day()) ? undefined : bar.publishOn}
 				/>
 			</a>
 		{/each}
