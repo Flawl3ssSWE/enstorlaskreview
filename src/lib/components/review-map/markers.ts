@@ -61,7 +61,10 @@ export const createReviewMarkers = (
 		const offsets = markerOffsets(markers);
 		for (const marker of markers) {
 			if (markerInstances.has(markerKey(marker))) continue;
-			const priceDisplay = getBeerPriceDisplay(marker.beerPriceKr, marker.isHappyHourPrice);
+			const priceDisplay = getBeerPriceDisplay(marker.beerPriceKr, marker);
+			const priceLabelText = priceDisplay
+				? `Pris: ${priceDisplay.text}${priceDisplay.note ? ` (${priceDisplay.note.slice(2)})` : ''}`
+				: '';
 
 			const positioner = document.createElement('div');
 			positioner.className = 'bar-map-marker-positioner';
@@ -71,9 +74,7 @@ export const createReviewMarkers = (
 			element.className = 'bar-map-marker';
 			element.setAttribute('aria-label', `Visa ${marker.title} på kartan`);
 			element.setAttribute('aria-pressed', 'false');
-			element.title = priceDisplay
-				? `${marker.title} – Pris för en stor stark: ${priceDisplay.text}${priceDisplay.note ? ` (${priceDisplay.note})` : ''}`
-				: marker.title;
+			element.title = priceDisplay ? `${marker.title} – ${priceLabelText}` : marker.title;
 			element.addEventListener('click', () => onSelect(marker, element));
 			positioner.append(element);
 
@@ -81,17 +82,13 @@ export const createReviewMarkers = (
 				const priceLabel = document.createElement('span');
 				priceLabel.className = 'bar-map-marker-price';
 				priceLabel.textContent = priceDisplay.text;
-				priceLabel.title = priceDisplay.note
-					? `Pris för en stor stark: ${priceDisplay.text} (${priceDisplay.note})`
-					: `Pris för en stor stark: ${priceDisplay.text}`;
+				priceLabel.title = priceLabelText;
 				priceLabel.setAttribute('aria-hidden', 'true');
 
 				const priceDescription = document.createElement('span');
 				priceDescription.id = `bar-map-marker-price-${marker.slug}`;
 				priceDescription.className = 'bar-map-marker-description';
-				priceDescription.textContent = priceDisplay.note
-					? `Pris för en stor stark: ${priceDisplay.text}. Happy hour-pris.`
-					: `Pris för en stor stark: ${priceDisplay.text}.`;
+				priceDescription.textContent = `${priceLabelText}.`;
 				element.setAttribute('aria-describedby', priceDescription.id);
 				positioner.append(priceLabel, priceDescription);
 			}

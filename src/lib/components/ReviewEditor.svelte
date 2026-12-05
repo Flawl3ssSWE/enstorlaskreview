@@ -232,6 +232,7 @@
 	let location = $state('');
 	let price = $state<number>();
 	let isOnSale = $state(false);
+	let isKioskPrice = $state(false);
 	const suggestedTypes = $derived(
 		suggestDrinkTypes({
 			caffeineMgPer100Ml,
@@ -630,6 +631,7 @@
 			location = '';
 			price = undefined;
 			isOnSale = false;
+			isKioskPrice = false;
 			volumeMl = undefined;
 			energyOverride = undefined;
 			caffeineMgPer100Ml = undefined;
@@ -680,6 +682,7 @@
 		location = product.location;
 		price = product.beerPriceKr;
 		isOnSale = product.isOnSale ?? false;
+		isKioskPrice = product.isKioskPrice ?? false;
 		energyOverride = product.isEnergyDrink ?? null;
 		caffeineMgPer100Ml = product.caffeineMgPer100Ml;
 		caffeineMgPerContainer = product.caffeineMgPerContainer;
@@ -817,6 +820,7 @@
 			...(brand.trim() ? { beerBrand: brand.trim() } : {}),
 			...(price !== undefined ? { beerPriceKr: price } : {}),
 			...(isOnSale || existingReview?.isOnSale !== undefined ? { isOnSale } : {}),
+			...(isKioskPrice || existingReview?.isKioskPrice !== undefined ? { isKioskPrice } : {}),
 			...(latitude !== undefined ? { latitude } : {}),
 			...(longitude !== undefined ? { longitude } : {}),
 			imageFocusX,
@@ -1293,6 +1297,7 @@
 							bind:beerPriceKr={price}
 							{referencePrice}
 							bind:isOnSale
+							bind:isKioskPrice
 							prefix="review-1"
 							required
 						>

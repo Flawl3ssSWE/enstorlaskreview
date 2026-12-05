@@ -63,6 +63,7 @@ export interface DrinkFacts {
 	volumeMl?: number;
 	beerPriceKr?: number;
 	isOnSale?: boolean;
+	isKioskPrice?: boolean;
 }
 
 export interface ReviewContent extends Partial<ReviewRatingValues>, DrinkFacts {

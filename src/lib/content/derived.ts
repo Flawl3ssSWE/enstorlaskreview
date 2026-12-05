@@ -29,7 +29,11 @@ export function buildReviewMap(reviews: PublicReview[]): PublicReviewMapData {
 				latitude: review.latitude!,
 				longitude: review.longitude!,
 				...(isValidBeerPriceKr(review.beerPriceKr)
-					? { beerPriceKr: review.beerPriceKr, isHappyHourPrice: review.isHappyHourPrice === true }
+					? {
+							beerPriceKr: review.beerPriceKr,
+							isHappyHourPrice: review.isHappyHourPrice === true,
+							...(review.isKioskPrice ? { isKioskPrice: true, isOnSale: review.isOnSale } : {})
+						}
 					: {})
 			}))
 	};

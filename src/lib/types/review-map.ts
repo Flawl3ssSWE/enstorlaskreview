@@ -5,6 +5,8 @@ export interface MapReview {
 	location: string;
 	beerPriceKr?: number;
 	isHappyHourPrice?: boolean;
+	isKioskPrice?: boolean;
+	isOnSale?: boolean;
 }
 
 export interface PublicReviewMapMarker extends MapReview {

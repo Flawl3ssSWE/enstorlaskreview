@@ -74,16 +74,24 @@ async function exportJson(page: import('@playwright/test').Page) {
 	return { json, filename: download.suggestedFilename() };
 }
 
-test('sale purchases export the paid price and can be unchecked', async ({ page }) => {
+test('sale and kiosk purchases export the paid price and can be unchecked', async ({ page }) => {
 	await fillReview(page);
 	const sale = page.getByRole('checkbox', { name: 'Köpt på rea', exact: true });
+	const kiosk = page.getByRole('checkbox', { name: 'Köpt i kiosk', exact: true });
 	await expect(sale).not.toBeChecked();
-	expect((await exportJson(page)).json).not.toHaveProperty('isOnSale');
+	await expect(kiosk).not.toBeChecked();
+	const regular = (await exportJson(page)).json;
+	expect(regular).not.toHaveProperty('isOnSale');
+	expect(regular).not.toHaveProperty('isKioskPrice');
 	await sale.check();
+	await kiosk.check();
 	const { json } = await exportJson(page);
-	expect(json).toMatchObject({ isOnSale: true, beerPriceKr: 20 });
+	expect(json).toMatchObject({ isOnSale: true, isKioskPrice: true, beerPriceKr: 20 });
 	await sale.uncheck();
-	expect((await exportJson(page)).json.isOnSale).not.toBe(true);
+	await kiosk.uncheck();
+	const unmarked = (await exportJson(page)).json;
+	expect(unmarked).not.toHaveProperty('isOnSale');
+	expect(unmarked).not.toHaveProperty('isKioskPrice');
 });
 
 test('the release date survives JSON export and import and can be cleared', async ({ page }) => {
@@ -730,6 +738,8 @@ test('custom packaging and volume remain editable in an independent review', asy
 		.getByRole('combobox', { name: 'Redigera en befintlig recension' })
 		.selectOption('egen-forpackning');
 	await expect(page.getByLabel('Egen förpackning', { exact: true })).toHaveValue('Pappmugg');
+	const kiosk = page.getByRole('checkbox', { name: 'Köpt i kiosk', exact: true });
+	await expect(kiosk).toBeChecked();
 	await expect(page.locator('#review-1-volume')).toHaveValue('custom');
 	await expect(page.getByLabel('Egen volym i ml', { exact: true })).toHaveValue('275');
 	await page.locator('#repurchase-potential').selectOption('3');
@@ -743,6 +753,7 @@ test('custom packaging and volume remain editable in an independent review', asy
 		container: 'Annan',
 		customContainer: 'Termosmugg',
 		volumeMl: 473.5,
+		isKioskPrice: true,
 		latitude: 57.7,
 		longitude: -11.97
 	});
@@ -750,7 +761,9 @@ test('custom packaging and volume remain editable in an independent review', asy
 	await page.locator('#review-1-volume').selectOption('330');
 	await expect(page.locator('#container-custom')).toHaveCount(0);
 	await expect(page.locator('#review-1-volume-custom')).toHaveCount(0);
+	await kiosk.uncheck();
 	const standard = (await exportJson(page)).json;
+	expect(standard.isKioskPrice).toBe(false);
 	expect(standard).toMatchObject({ container: 'Burk', volumeMl: 330 });
 	expect(standard).not.toHaveProperty('customContainer');
 });

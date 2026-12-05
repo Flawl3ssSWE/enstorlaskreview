@@ -8,6 +8,7 @@
 		volumeMl = $bindable(),
 		beerPriceKr = $bindable(),
 		isOnSale = $bindable(false),
+		isKioskPrice = $bindable(false),
 		prefix,
 		volumeRevision = 0,
 		required = false,
@@ -17,6 +18,7 @@
 		volumeMl?: number;
 		beerPriceKr?: number;
 		isOnSale?: boolean;
+		isKioskPrice?: boolean;
 		prefix: string;
 		volumeRevision?: number;
 		required?: boolean;
@@ -125,10 +127,14 @@
 			class={inputClass}
 		/>
 	</div>
-	<div class="sm:pt-8">
+	<div class="flex flex-wrap gap-x-4 sm:pt-8">
 		<label class="flex min-h-11 items-center gap-2">
 			<input type="checkbox" bind:checked={isOnSale} class="size-5 accent-ember" />
 			Köpt på rea
+		</label>
+		<label class="flex min-h-11 items-center gap-2">
+			<input type="checkbox" bind:checked={isKioskPrice} class="size-5 accent-ember" />
+			Köpt i kiosk
 		</label>
 	</div>
 </div>

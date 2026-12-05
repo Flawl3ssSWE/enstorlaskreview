@@ -81,9 +81,7 @@
 			: undefined
 	);
 
-	const beerPriceDisplay = $derived(
-		getBeerPriceDisplay(bar.beerPriceKr, bar.isHappyHourPrice, bar.isOnSale)
-	);
+	const beerPriceDisplay = $derived(getBeerPriceDisplay(bar.beerPriceKr, bar));
 	const beerBrandDisplay = $derived(bar.beerBrand?.trim() || UNKNOWN_BRAND_LABEL);
 	const ratingFields = $derived(
 		bar.sodaRatings

@@ -113,3 +113,13 @@ test('sale cards show an asterisk without the sale note on the main page', async
 	await expect(page.getByText('20 kr*', { exact: true })).toBeVisible();
 	await expect(page.getByText('* Köpt på rea', { exact: true })).toBeVisible();
 });
+
+test('kiosk cards show the asterisk and the review explains it', async ({ page }) => {
+	await page.goto('./?search=egen+förpackning');
+	const card = page.locator('main a[href$="/egen-forpackning/"]');
+	await expect(card.getByText('20 kr*', { exact: true })).toBeVisible();
+	await expect(card.getByText('* Kioskpris', { exact: true })).toHaveCount(0);
+	await card.click();
+	await expect(page.getByText('20 kr*', { exact: true })).toBeVisible();
+	await expect(page.getByText('* Kioskpris', { exact: true })).toBeVisible();
+});

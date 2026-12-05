@@ -57,7 +57,11 @@
 	const resolvedImage = $derived(image === defaultImage ? defaultImage : `${base}/images/${image}`);
 
 	const beerPriceDisplay = $derived(
-		getBeerPriceDisplay(beerPriceKr, isHappyHourPrice, drink?.isOnSale)
+		getBeerPriceDisplay(beerPriceKr, {
+			isHappyHourPrice,
+			isOnSale: drink?.isOnSale,
+			isKioskPrice: drink?.isKioskPrice
+		})
 	);
 </script>
 
@@ -119,7 +123,9 @@
 				</div>
 			</div>
 		{/if}
-		{#if beerPriceDisplay?.note && !drink?.isOnSale}<p class="text-xs text-muted">
+		{#if beerPriceDisplay?.note && !drink?.isOnSale && !drink?.isKioskPrice}<p
+				class="text-xs text-muted"
+			>
 				{beerPriceDisplay.note}
 			</p>{/if}
 		<ReviewDescription {description} variant="preview" />

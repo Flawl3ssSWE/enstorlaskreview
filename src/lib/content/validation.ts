@@ -69,6 +69,7 @@ const fields = new Set([
 	'beerBrand',
 	'beerPriceKr',
 	'isOnSale',
+	'isKioskPrice',
 	'isHappyHourPrice',
 	'author',
 	'coAuthors',
@@ -289,6 +290,9 @@ export function validateReview(value: unknown, filename: string): PublicReview {
 		fail('Priset måste vara mellan 1 och 999 kr med högst en decimal.');
 	if (data.isOnSale !== undefined && typeof data.isOnSale !== 'boolean')
 		fail('Köpt på rea måste vara true eller false.');
+	if (data.isKioskPrice !== undefined && typeof data.isKioskPrice !== 'boolean')
+		fail('Köpt i kiosk måste vara true eller false.');
+	if (data.isKioskPrice && data.beerPriceKr === undefined) fail('Kioskpris kräver ett pris.');
 	if (data.isHappyHourPrice !== undefined && typeof data.isHappyHourPrice !== 'boolean')
 		fail('isHappyHourPrice måste vara true eller false.');
 	if (data.isHappyHourPrice && data.beerPriceKr === undefined) fail('Happy hour kräver ett pris.');

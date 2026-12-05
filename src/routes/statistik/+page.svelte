@@ -408,8 +408,8 @@
 
 		<p class="mx-auto mt-4 w-full max-w-6xl text-xs leading-relaxed text-muted">
 			Betyg, läskfavoriter och priser räknas per recension. Saknade uppgifter ingår inte i
-			respektive snitt. Literpris beräknas från angivet pris och volym; eventuella kampanjpriser
-			ingår. Priserna gäller vid recensionstillfället.
+			respektive snitt. Literpris beräknas från angivet pris och volym. Kampanjpriser och
+			kioskpriser ingår. Priserna gäller vid recensionstillfället.
 		</p>
 	{/if}
 </section>
