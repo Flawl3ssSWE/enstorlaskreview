@@ -1,0 +1,31 @@
+{
+	"title": "Julmust Tonic",
+	"sodaId": "dryckes-julmust-tonic",
+	"slug": "dryckes-julmust-tonic-anton",
+	"image": "dryckes-julmust-tonic-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-05T21:29:16.829Z",
+	"updatedAt": "2026-12-05T21:29:16.829Z",
+	"author": "Anton",
+	"description": "Enda goda är den millisekunden som det faktiskt smakar julmust, sen kommer beskhetståget och kör över dig. Nej, det här är verkligen inte något jag hade haft som dryck till julbordet. Enda anledningen för att den inte får 5/5 på beskhet är för att det säkert finns något mer beskt där ute. Om man gillar tonic så kanske det hade kunnat gå, men för mig så är 25 cl av Julmust Tonic 25 cl för mycket... Enda positiva jag kan säga är att burken är väldigt snygg!",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"version": 3,
+		"profile": { "sweetness": 1, "acidity": 1, "carbonation": 2, "body": 1, "bitterness": 4 },
+		"ratings": { "taste": 1, "balance": 1, "aftertaste": 1, "mouthfeel": 1 },
+		"extras": { "name": 5, "packaging": 5, "value": 1 }
+	},
+	"container": "Burk",
+	"volumeMl": 250,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.5,
+	"beerBrand": "Dryckes",
+	"beerPriceKr": 24,
+	"imageFocusX": 50,
+	"imageFocusY": 87.70650524439687,
+	"imageZoom": 1
+}
