@@ -5,7 +5,7 @@
 	"image": "faxe-kondi-zero-sugar-anton.webp",
 	"location": "",
 	"createdAt": "2026-10-15T12:05:17.749Z",
-	"updatedAt": "2026-10-15T12:05:17.749Z",
+	"updatedAt": "2026-12-05T21:50:15.490Z",
 	"author": "Anton",
 	"description": "Smakar sockerdricka, är förvånansvärt fyllig för att vara en sockerfri dricka. Kanske inte den roligaste smaken men ändå god.\n\nVar sjuk rea på Coop två för 15, eller en för 15,9.",
 	"favorite": false,
@@ -17,7 +17,7 @@
 		"mouthfeel": 5,
 		"mouthfeelMatch": 5,
 		"drinkability": 4,
-		"matchesName": 5,
+		"matchesName": 1,
 		"value": 4
 	},
 	"container": "Burk",

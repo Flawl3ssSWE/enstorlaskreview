@@ -1,20 +1,14 @@
 import {
 	OVERALL_RATING_LEVELS,
 	SODA_RATING_METRICS,
-	TASTING_RATING_METRICS,
-	TASTING_V3_METRICS
+	TASTING_SUBRATING_METRICS
 } from '../review-metadata';
 import { ratingFromAverage } from '../utils/ratings';
 import type { reviewOverview } from './review-overview';
 
 export const CALIBRATION_METRICS = {
-	v3: TASTING_V3_METRICS.map(({ key, label, weight }) => ({
+	v2: TASTING_SUBRATING_METRICS.map(({ key, label, weight }) => ({
 		key: key === 'value' ? 'v2-extra-value' : `v2-rating-${key}`,
-		label,
-		weight
-	})),
-	v2: TASTING_RATING_METRICS.map(({ key, label, weight }) => ({
-		key: `v2-rating-${key}`,
 		label,
 		weight
 	})),

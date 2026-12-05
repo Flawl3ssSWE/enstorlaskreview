@@ -5,7 +5,7 @@
 		OVERALL_RATING_LEVELS,
 		TASTING_REPURCHASE_POTENTIAL_LABELS,
 		TASTING_MIN_RATING,
-		TASTING_V3_METRICS
+		TASTING_SUBRATING_METRICS
 	} from '$lib/review-metadata';
 </script>
 
@@ -34,11 +34,11 @@
 			<section>
 				<h2 class="text-2xl font-semibold text-ink">Hur fungerar betygen?</h2>
 				<p class="mt-2 text-secondary">
-					Läsken får ett helhetsbetyg mellan 0 och 3 muggar. För nya recensioner väger vi ihop fem
-					delbetyg på skalan 1–5. Äldre recensioner behåller sin tidigare beräkning.
+					Läsken får ett helhetsbetyg mellan 0 och 3 muggar. Läskmodell V2 väger ihop fem delbetyg
+					på skalan 1–5.
 				</p>
 				<ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-secondary">
-					{#each TASTING_V3_METRICS as metric (metric.key)}
+					{#each TASTING_SUBRATING_METRICS as metric (metric.key)}
 						<li>{metric.label} <strong>{metric.weight.toLocaleString('sv-SE')} %</strong></li>
 					{/each}
 				</ul>

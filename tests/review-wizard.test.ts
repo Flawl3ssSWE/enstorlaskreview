@@ -149,6 +149,9 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 			'Välj ett värde från 1 till 5.'
 		);
 		await fillTasting(page, true);
+		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		await expect(page.locator('#extra-value-1')).toBeFocused();
+		await fillRating(page, 'extra-value', 2, true);
 		await fillRating(page, 'extra-name', 1, true);
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 		await expect(page.locator('#extra-packaging-1')).toBeFocused();
@@ -164,9 +167,6 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 		await expect(page.locator('#extra-packaging')).toHaveValue('5');
 		await page.setViewportSize({ width: 375, height: 812 });
 		await expect(page.locator('#extra-packaging-5')).toBeChecked();
-		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
-		await expect(page.locator('#extra-value-1')).toBeFocused();
-		await fillRating(page, 'extra-value', 2, true);
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 		await expect(page.getByLabel('Återköpspotential')).toBeFocused();
 		await page.getByLabel('Återköpspotential').selectOption('1');

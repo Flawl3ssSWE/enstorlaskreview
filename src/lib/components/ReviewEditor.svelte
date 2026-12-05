@@ -26,8 +26,7 @@
 		SODA_RATING_METRICS,
 		TASTING_PROFILE_METRICS,
 		TASTING_RATING_METRICS,
-		TASTING_EXTRA_METRICS,
-		TASTING_V3_METRICS,
+		TASTING_OTHER_METRICS,
 		TASTING_VALUE_METRIC,
 		TASTING_MIN_RATING,
 		TASTING_REPURCHASE_POTENTIAL_LABELS,
@@ -123,7 +122,6 @@
 	const existingReview = $derived(
 		importedReview ?? data.reviews.find((product) => product.slug === selectedReview)
 	);
-	const usesValueInTasting = $derived(!existingReview || existingReview.sodaTasting?.version === 3);
 	let referenceSlug = $state('');
 	let referenceSearch = $state('');
 	const referenceReviews = $derived(
@@ -375,7 +373,7 @@
 	const legacyMetrics = $derived(
 		SODA_RATING_METRICS.filter(({ key }) => key !== 'mouthfeelMatch' || hasLegacySuitability)
 	);
-	function validRating(value: number | undefined): boolean {
+	function validRating(value: number | undefined): value is number {
 		return value !== undefined && Number.isInteger(value) && value >= minimumRating && value <= 5;
 	}
 	const previewScore = $derived.by(() => {
@@ -385,11 +383,8 @@
 				: undefined;
 		}
 		return TASTING_RATING_METRICS.every(({ key }) => validRating(tastingRatings[key])) &&
-			(!usesValueInTasting || validRating(tastingExtras.value))
-			? tastingScore(
-					tastingRatings as SodaTasting['ratings'],
-					usesValueInTasting ? tastingExtras.value : undefined
-				)
+			validRating(tastingExtras.value)
+			? tastingScore(tastingRatings as SodaTasting['ratings'], tastingExtras.value)
 			: undefined;
 	});
 	const previewRating = $derived(
@@ -794,7 +789,6 @@
 				? { sodaRatings: { ...sodaRatings } }
 				: {
 						sodaTasting: {
-							...(usesValueInTasting ? { version: 3 as const } : {}),
 							profile: { ...tastingProfile } as SodaTasting['profile'],
 							ratings: { ...tastingRatings } as SodaTasting['ratings'],
 							extras: { ...tastingExtras } as SodaTasting['extras']
@@ -1610,7 +1604,7 @@
 							</div>
 							<p class="mt-2 text-sm text-secondary">
 								Viktad poäng: {previewScore.toLocaleString('sv-SE', {
-									maximumFractionDigits: usesValueInTasting ? 3 : 2
+									maximumFractionDigits: sodaRatings ? 2 : 3
 								})}/5
 							</p>
 						{:else}
@@ -1656,40 +1650,36 @@
 								Bedöm själva drycken. 1 är svagt, 3 är bra och 5 är utmärkt.
 							</p>
 							<RatingInputs
-								metrics={(usesValueInTasting ? TASTING_V3_METRICS : TASTING_RATING_METRICS)
-									.filter(({ key }) => key !== 'value')
-									.map((metric) => ({
-										...metric,
-										description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
-									}))}
+								metrics={TASTING_RATING_METRICS.map((metric) => ({
+									...metric,
+									description: `${metric.description} ${metric.weight.toLocaleString('sv-SE')} % av helhetsbetyget.`
+								}))}
 								bind:values={tastingRatings}
 								referenceValues={referenceTasting?.ratings ?? { taste: referenceLegacy?.taste }}
 								prefix="tasting"
+							/>
+							<RatingInputs
+								metrics={[
+									{
+										...TASTING_VALUE_METRIC,
+										description: `${TASTING_VALUE_METRIC.description} ${TASTING_VALUE_METRIC.weight} % av helhetsbetyget.`
+									}
+								]}
+								bind:values={tastingExtras}
+								referenceValues={referenceTasting?.extras ?? referenceLegacy}
+								prefix="extra"
 							/>
 						</fieldset>
 						<fieldset class="space-y-3">
 							<legend class="font-semibold">Övriga betyg</legend>
 							<p class="text-sm text-secondary">Visas separat från helhetsbetyget.</p>
 							<RatingInputs
-								metrics={TASTING_EXTRA_METRICS.filter(({ key }) => key !== 'value')}
+								metrics={TASTING_OTHER_METRICS}
 								bind:values={tastingExtras}
 								referenceValues={referenceTasting?.extras}
 								prefix="extra"
 							/>
 						</fieldset>
-					{/if}
-					{#if !sodaRatings}
-						<RatingInputs
-							metrics={[
-								{
-									...TASTING_VALUE_METRIC,
-									description: `${TASTING_VALUE_METRIC.description}${usesValueInTasting ? ` ${TASTING_VALUE_METRIC.weight} % av helhetsbetyget.` : ''}`
-								}
-							]}
-							bind:values={tastingExtras}
-							referenceValues={referenceTasting?.extras ?? referenceLegacy}
-							prefix="extra"
-						/>
 					{/if}
 					<label class="flex items-center gap-3"
 						><input type="checkbox" bind:checked={favorite} class="size-5 accent-ember" />Jag väljer

@@ -834,7 +834,7 @@ test('generator links a matching soda automatically and preserves the link when 
 	});
 });
 
-test('V3 preview, export and import include value and preserve older scoring models', async ({
+test('V2 exports include the value assessment and accept the previous file format', async ({
 	page
 }) => {
 	await fillReview(page);
@@ -864,7 +864,6 @@ test('V3 preview, export and import include value and preserve older scoring mod
 	const { json, filename } = await exportJson(page);
 	expect(validateReview(json, filename).rating).toBe(2);
 	expect(json.sodaTasting).toMatchObject({
-		version: 3,
 		profile: { acidity: 5, carbonation: 1 },
 		ratings: { taste: 4, balance: 5, aftertaste: 4, mouthfeel: 4 },
 		extras: { name: 1, packaging: 3, value: 5 }
@@ -909,14 +908,18 @@ test('V3 preview, export and import include value and preserve older scoring mod
 	expect(reexported.sodaTasting).toEqual(json.sodaTasting);
 	expect(reexported.venueRatings).toEqual(json.venueRatings);
 	expect(json.sodaTasting).not.toHaveProperty('notes');
-	const { version: _version, ...v2Tasting } = json.sodaTasting;
+	expect(json.sodaTasting).not.toHaveProperty('version');
+	const previousTasting = { ...json.sodaTasting, version: 3 };
 	await fileInput.setInputFiles({
 		name: filename,
 		mimeType: 'application/json',
-		buffer: Buffer.from(JSON.stringify({ ...json, sodaTasting: v2Tasting }))
+		buffer: Buffer.from(JSON.stringify({ ...json, sodaTasting: previousTasting }))
 	});
-	await expect(preview).toContainText('Viktad poäng: 4,25/5');
-	expect((await exportJson(page)).json.sodaTasting).toEqual(v2Tasting);
+	await expect(
+		page.getByRole('group', { name: 'Delbetyg', exact: true }).locator('#extra-value')
+	).toHaveValue('5');
+	await expect(preview).toContainText('Viktad poäng: 4,325/5');
+	expect((await exportJson(page)).json.sodaTasting).toEqual(json.sodaTasting);
 	await page.getByLabel('Redigera en befintlig recension').selectOption('testlask-hallonsoda');
 	await expect(page.locator('#soda-mouthfeelMatch')).toHaveCount(0);
 	await page.locator('#repurchase-potential').selectOption('3');

@@ -7,11 +7,11 @@
 	import {
 		OVERALL_RATING_LEVELS,
 		SODA_RATING_METRICS,
-		TASTING_EXTRA_METRICS,
+		TASTING_OTHER_METRICS,
 		TASTING_MIN_RATING,
 		TASTING_PROFILE_METRICS,
 		TASTING_RATING_METRICS,
-		TASTING_V3_METRICS,
+		TASTING_SUBRATING_METRICS,
 		REVIEW_RATING_METRICS
 	} from '$lib/review-metadata';
 	import RatingMug from '$lib/components/RatingMug.svelte';
@@ -39,11 +39,9 @@
 		{ length: 6 - TASTING_MIN_RATING },
 		(_, i) => i + TASTING_MIN_RATING
 	);
-	const testV2 = $derived(tastingScore(testRatings));
-	const testV3 = $derived(tastingScore(testRatings, testRatings.value));
-	let calibrationModel = $state<CalibrationModel>('v3');
+	const testScore = $derived(tastingScore(testRatings, testRatings.value));
+	let calibrationModel = $state<CalibrationModel>('v2');
 	let modelWeights = $state({
-		v3: defaultCalibrationWeights('v3'),
 		v2: defaultCalibrationWeights('v2'),
 		weighted: defaultCalibrationWeights('weighted')
 	});
@@ -53,10 +51,8 @@
 		),
 		'v2-extra-value': testRatings.value
 	} as Record<string, number>);
-	const testModel = $derived(calibrationModel === 'v2' ? 'v2' : 'v3');
-	const testScore = $derived(testModel === 'v2' ? testV2 : testV3);
 	const testCalibratedScore = $derived(
-		calibratedScore(testModel, modelWeights[testModel], (key) => testMetricValues[key]) ?? testScore
+		calibratedScore('v2', modelWeights.v2, (key) => testMetricValues[key]) ?? testScore
 	);
 	const calibrationMetrics = $derived(CALIBRATION_METRICS[calibrationModel]);
 	const weights = $derived(modelWeights[calibrationModel]);
@@ -65,32 +61,32 @@
 		visibleReviews.map((review) => calibrateOverview(review, calibrationModel, weights))
 	);
 	const standardExample = $derived(
-		calibrationModel === 'weighted' ||
-			visibleReviews.some(({ scoreModel }) => scoreModel === calibrationModel)
+		calibrationModel !== 'v2' || visibleReviews.some(({ scoreModel }) => scoreModel === 'v2')
 			? null
-			: data.calibrationExamples[calibrationModel]
+			: data.calibrationExample
 	);
 	const example = $derived(
 		standardExample ? calibrateOverview(standardExample, calibrationModel, weights) : null
 	);
 	let selectedMetric = $state(
 		untrack(() =>
-			published.some(({ scoreModel }) => scoreModel === 'v2' || scoreModel === 'v3')
-				? 'v2-rating-taste'
-				: 'taste'
+			published.some(({ scoreModel }) => scoreModel === 'v2') ? 'v2-rating-taste' : 'taste'
 		)
 	);
 	const tastingMetricGroups = [
-		{ label: 'Delbetyg · V2 och V3', prefix: 'rating', metrics: TASTING_RATING_METRICS },
-		{ label: 'Smakprofil · V2 och V3', prefix: 'profile', metrics: TASTING_PROFILE_METRICS },
+		{ label: 'Delbetyg · V2', prefix: 'rating', metrics: TASTING_SUBRATING_METRICS },
+		{ label: 'Smakprofil · V2', prefix: 'profile', metrics: TASTING_PROFILE_METRICS },
 		{
-			label: 'Namn, förpackning och prisvärdhet · V2 och V3',
+			label: 'Övriga betyg · V2',
 			prefix: 'extra',
-			metrics: TASTING_EXTRA_METRICS
+			metrics: TASTING_OTHER_METRICS
 		}
 	].map(({ label, prefix, metrics }) => ({
 		label,
-		options: metrics.map(({ key, label }) => ({ key: `v2-${prefix}-${key}`, label }))
+		options: metrics.map(({ key, label }) => ({
+			key: key === 'value' ? 'v2-extra-value' : `v2-${prefix}-${key}`,
+			label
+		}))
 	}));
 	const metricOptions = [
 		...tastingMetricGroups.flatMap(({ options }) => options),
@@ -208,23 +204,19 @@
 			<summary class="min-h-11 cursor-pointer py-3 font-semibold text-ink">
 				Så räknas poängen
 			</summary>
-			<h3 class="font-semibold text-ink">Så räknas läskmodell V3</h3>
+			<h3 class="font-semibold text-ink">Så räknas läskmodell V2</h3>
 			<p class="mt-2">
 				Varje delbetyg sätts på skalan 1–5. Multiplicera varje delbetyg med dess vikt och lägg ihop
 				resultaten för att få poängen.
 			</p>
 			<p class="mt-2 font-semibold tabular-nums text-ink">
-				{TASTING_V3_METRICS.map(({ label, weight }) => `${label} × ${number(weight)} %`).join(
-					' + '
-				)}
+				{TASTING_SUBRATING_METRICS.map(
+					({ label, weight }) => `${label} × ${number(weight)} %`
+				).join(' + ')}
 			</p>
 			<p class="mt-2">
 				Smakprofil, namn, förpackning, återköpspotential, läskfavorit och platsbetyg visas som
 				separata uppgifter.
-			</p>
-			<h3 class="mt-4 font-semibold text-ink">Så räknas läskmodell V2</h3>
-			<p class="mt-2 font-semibold tabular-nums text-ink">
-				{TASTING_RATING_METRICS.map(({ label, weight }) => `${label} × ${weight} %`).join(' + ')}
 			</p>
 			<details class="mt-4 text-sm text-secondary">
 				<summary class="min-h-11 cursor-pointer py-3 font-semibold text-ink">
@@ -260,11 +252,11 @@
 			Testa en egen läsk
 		</summary>
 		<p class="mt-2 text-sm text-secondary">
-			Jämför hur samma läsk bedöms med och utan prisvärdhet. Prova egna vikter under Kalibrera
+			Prova olika delbetyg och jämför V2:s standardvikter med dina egna vikter under Kalibrera
 			poängen.
 		</p>
 		<div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-			{#each TASTING_V3_METRICS as { key, label } (key)}
+			{#each TASTING_SUBRATING_METRICS as { key, label } (key)}
 				<div class="min-w-0 space-y-2">
 					<label class="field-label" for={`test-soda-${key}`}>{label}</label>
 					<select id={`test-soda-${key}`} class="field" bind:value={testRatings[key]}>
@@ -276,8 +268,8 @@
 			{/each}
 		</div>
 		<div class="mt-4 text-ink" role="status" aria-label="Testläskens resultat" aria-atomic="true">
-			<dl class="grid gap-3 sm:grid-cols-3">
-				{#each [{ label: 'Standardvikter V3', score: testV3 }, { label: 'Standardvikter V2', score: testV2 }, { label: `Dina ${testModel}-vikter`, score: testCalibratedScore }] as { label, score } (label)}
+			<dl class="grid gap-3 sm:grid-cols-2">
+				{#each [{ label: 'Standardvikter V2', score: testScore }, { label: 'Dina V2-vikter', score: testCalibratedScore }] as { label, score } (label)}
 					<div class="rounded-xl border border-line bg-surface-raised px-4 py-2">
 						<dt class="text-sm text-secondary">{label}</dt>
 						<dd class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -300,7 +292,6 @@
 		<label class="mt-3 block max-w-sm space-y-2">
 			<span class="field-label">Betygsmodell att kalibrera</span>
 			<select class="field" bind:value={calibrationModel}>
-				<option value="v3">Läskmodell V3</option>
 				<option value="v2">Läskmodell V2</option>
 				<option value="weighted">Tidigare viktad läskmodell</option>
 			</select>
@@ -324,7 +315,7 @@
 						type="range"
 						min="0"
 						max="100"
-						step={calibrationModel === 'v3' ? 0.5 : 1}
+						step={calibrationModel === 'v2' ? 0.5 : 1}
 						bind:value={modelWeights[calibrationModel][metric.key]}
 						aria-describedby="calibration-help"
 						aria-valuetext={`${weights[metric.key]} procent`}

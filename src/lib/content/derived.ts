@@ -10,9 +10,9 @@ import { isValidBeerPriceKr } from '../utils/price';
 import { drinkVolumeMl, laskPerKrona, nutrientAmounts } from '../utils/drink-facts';
 import {
 	SODA_RATING_METRICS,
-	TASTING_EXTRA_METRICS,
+	TASTING_OTHER_METRICS,
 	TASTING_PROFILE_METRICS,
-	TASTING_RATING_METRICS
+	TASTING_SUBRATING_METRICS
 } from '../review-metadata';
 import { isSodaReview, reviewDisplayName, reviewScore, reviewerKey } from './soda';
 
@@ -199,14 +199,18 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 			},
 			{
 				label: 'Delbetyg',
-				metrics: TASTING_RATING_METRICS.map((metric) => ({
+				metrics: TASTING_SUBRATING_METRICS.map((metric) => ({
 					...metric,
-					...ratingAverage((review) => review.sodaTasting?.ratings[metric.key])
+					...ratingAverage((review) =>
+						metric.key === 'value'
+							? review.sodaTasting?.extras.value
+							: review.sodaTasting?.ratings[metric.key]
+					)
 				}))
 			},
 			{
 				label: 'Övriga betyg',
-				metrics: TASTING_EXTRA_METRICS.map((metric) => ({
+				metrics: TASTING_OTHER_METRICS.map((metric) => ({
 					...metric,
 					...ratingAverage((review) => review.sodaTasting?.extras[metric.key])
 				}))

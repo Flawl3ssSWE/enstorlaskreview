@@ -12,7 +12,6 @@
 	"favorite": false,
 	"repurchasePotential": 1,
 	"sodaTasting": {
-		"version": 3,
 		"profile": { "sweetness": 2, "acidity": 2, "carbonation": 4, "body": 1, "bitterness": 1 },
 		"ratings": { "taste": 3, "balance": 3, "aftertaste": 2, "mouthfeel": 2 },
 		"extras": { "name": 3, "packaging": 4, "value": 2 }
