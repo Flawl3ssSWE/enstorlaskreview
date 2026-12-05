@@ -123,6 +123,8 @@ To edit existing bar-format content manually:
 
 Use **Publicera senare** in the editor to save an optional `publishOn` date (`YYYY-MM-DD`) for a finished review. Submit it through the usual pull request and deployment. After deployment, the browser reveals the review at the start of its chosen day in Europe/Stockholm, independently of when other reviews appear. The browser checks the date when the site opens or regains focus and once a minute while open. The review and image can already be found in the public GitHub repository and static site files. RSS, the sitemap, search metadata, and pages viewed without JavaScript reflect the most recent build.
 
+Press the soda logo seven times to enable admin mode and reveal **Tabell**, **Skapa**, and previews of scheduled reviews. The browser remembers the setting locally. Press the logo seven more times to turn it off. Admin mode is a display preference. Publishing permissions are managed by GitHub.
+
 ## Migrate the existing site
 
 Back up the production database and uploads first. Migration tooling is isolated in `tools/migration` and is not installed by a normal application install.

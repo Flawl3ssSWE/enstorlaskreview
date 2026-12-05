@@ -3,12 +3,14 @@
 	import { resolve } from '$app/paths';
 	import { usePublicationDay } from '$lib/client/publication-day';
 	import { isPublished } from '$lib/content/publication';
+	import { useAdminMode } from '$lib/client/admin-mode';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	const day = usePublicationDay();
+	const admin = useAdminMode();
 </script>
 
-{#if isPublished(data.bar, day())}
+{#if admin.enabled() || isPublished(data.bar, day())}
 	<ReviewPage {data} />
 {:else}
 	<section class="page-shell space-y-3">

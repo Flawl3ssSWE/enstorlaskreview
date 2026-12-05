@@ -25,12 +25,16 @@ export function isPublicationDate(value: unknown): value is string {
 	return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
 }
 
-export function publishedAt({ createdAt, publishOn }: DatedReview): string {
-	if (!publishOn) return createdAt;
+export function scheduledPublicationTime(publishOn: string): number {
 	const midnight = `${publishOn}T00:00:00`;
 	const timezone = stockholmOffset
 		.formatToParts(new Date(`${midnight}Z`))
 		.find(({ type }) => type === 'timeZoneName')!.value;
-	const scheduled = Date.parse(`${midnight}${timezone.slice(-6)}`);
+	return Date.parse(`${midnight}${timezone.slice(-6)}`);
+}
+
+export function publishedAt({ createdAt, publishOn }: DatedReview): string {
+	if (!publishOn) return createdAt;
+	const scheduled = scheduledPublicationTime(publishOn);
 	return scheduled > Date.parse(createdAt) ? new Date(scheduled).toISOString() : createdAt;
 }

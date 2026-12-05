@@ -2,6 +2,7 @@
 	import { base } from '$app/paths';
 	import Navbar from '../lib/components/Navbar.svelte';
 	import Seo from '$lib/components/Seo.svelte';
+	import { saveAdminMode, setAdminMode, watchAdminMode } from '$lib/client/admin-mode';
 	import { setPublicationDay, watchPublicationDay } from '$lib/client/publication-day';
 	import '@fontsource/archivo/latin-500.css';
 	import '@fontsource/archivo/latin-600.css';
@@ -15,6 +16,16 @@
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+	let adminEnabled = $state(false);
+	setAdminMode({
+		enabled: () => adminEnabled,
+		toggle: () => {
+			adminEnabled = !adminEnabled;
+			saveAdminMode(adminEnabled);
+		}
+	});
+	watchAdminMode((enabled) => (adminEnabled = enabled));
+
 	let browserDay = $state('');
 	setPublicationDay(() => (browserDay > data.buildDay ? browserDay : data.buildDay));
 	watchPublicationDay((day) => (browserDay = day));

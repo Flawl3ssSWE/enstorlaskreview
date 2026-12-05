@@ -142,7 +142,7 @@ test('pages use no analytics, tracking cookies, or consent banner', async ({ pag
 test('soda branding and icons load from the configured base path', async ({ page, request }) => {
 	await page.goto('./');
 	await expect(page.getByRole('link', { name: /En Stor Läsk Review/ })).toBeVisible();
-	const logo = page.getByRole('img', { name: 'En Stor Läsk Review – hem' });
+	const logo = page.getByRole('button', { name: 'Växla adminläge med sju tryck' }).locator('img');
 	await expect(logo).toHaveAttribute('src', `${basePath}/image-variants/logo/80.webp`);
 	expect(await logo.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(
 		0

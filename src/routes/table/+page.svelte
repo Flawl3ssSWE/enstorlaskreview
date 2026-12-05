@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { usePublicationDay } from '$lib/client/publication-day';
+	import { useAdminMode } from '$lib/client/admin-mode';
 	import { isPublished } from '$lib/content/publication';
 	import { resolve } from '$app/paths';
 	import {
@@ -14,6 +15,7 @@
 		REVIEW_RATING_METRICS
 	} from '$lib/review-metadata';
 	import RatingMug from '$lib/components/RatingMug.svelte';
+	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
 	import {
 		CALIBRATION_METRICS,
 		calibratedScore,
@@ -29,6 +31,8 @@
 	let { data }: PageProps = $props();
 	const day = usePublicationDay();
 	const published = $derived(data.reviews.filter((review) => isPublished(review, day())));
+	const admin = useAdminMode();
+	const visibleReviews = $derived(admin.enabled() ? data.reviews : published);
 	let search = $state('');
 	let testRatings = $state({ taste: 3, balance: 3, aftertaste: 3, mouthfeel: 3, value: 3 });
 	const testOptions = Array.from(
@@ -58,11 +62,11 @@
 	const weights = $derived(modelWeights[calibrationModel]);
 	const weightTotal = $derived(calibrationMetrics.reduce((sum, { key }) => sum + weights[key], 0));
 	const calibrated = $derived(
-		published.map((review) => calibrateOverview(review, calibrationModel, weights))
+		visibleReviews.map((review) => calibrateOverview(review, calibrationModel, weights))
 	);
 	const standardExample = $derived(
 		calibrationModel === 'weighted' ||
-			published.some(({ scoreModel }) => scoreModel === calibrationModel)
+			visibleReviews.some(({ scoreModel }) => scoreModel === calibrationModel)
 			? null
 			: data.calibrationExamples[calibrationModel]
 	);
@@ -166,8 +170,8 @@
 	<header class="space-y-3">
 		<h1 class="text-3xl font-semibold text-ink sm:text-4xl">Recensionsöversikt</h1>
 		<p class="max-w-3xl text-secondary">
-			Alla publicerade recensioner med beräknad poäng och helhetsbetyg. Sidan är inte
-			lösenordsskyddad och finns inte i den vanliga menyn.
+			{admin.enabled() ? 'Publicerade och schemalagda recensioner' : 'Publicerade recensioner'}
+			med beräknad poäng och helhetsbetyg.
 		</p>
 		<a
 			href={resolve('/skapa') + '/'}
@@ -370,8 +374,8 @@
 		/></label
 	>
 	<p class="text-sm text-secondary" role="status">
-		Visar {rows.length} av {published.length} recensioner. Streck (–) betyder att valt delbetyg saknas
-		eller inte ingår i recensionens modell.
+		Visar {rows.length} av {visibleReviews.length} recensioner. Streck (–) betyder att valt delbetyg
+		saknas eller inte ingår i recensionens modell.
 	</p>
 	<!-- Keyboard users can scroll the full table on narrow screens. -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -383,7 +387,7 @@
 	>
 		<table class="w-full min-w-6xl table-fixed text-left text-sm">
 			<caption class="sr-only"
-				>Alla publicerade recensioner och deras poäng. Klicka på en kolumnrubrik för att sortera.</caption
+				>Recensioner och deras poäng. Klicka på en kolumnrubrik för att sortera.</caption
 			>
 			<thead class="border-b border-line bg-surface-raised text-secondary"
 				><tr>
@@ -459,8 +463,11 @@
 								href={resolve('/[slug]', { slug: review.slug }) + '/'}
 								class="text-ink underline decoration-line underline-offset-4 hover:text-accent"
 								>{review.title}</a
-							></th
-						>
+							>
+							{#if review.publishOn && !isPublished(review, day())}
+								<div class="mt-1"><ScheduledReviewBadge publishOn={review.publishOn} /></div>
+							{/if}
+						</th>
 						<td class="break-words p-3">{formatAuthors(review.author, review.coAuthors)}</td>
 						<td class="p-3">{review.model}</td>
 						<td

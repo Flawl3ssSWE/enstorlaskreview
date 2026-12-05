@@ -10,14 +10,32 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
+	import Table from '@lucide/svelte/icons/table';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import { resolve, base } from '$app/paths';
+	import { useAdminMode } from '$lib/client/admin-mode';
 
-	const links = [
+	const publicLinks = [
 		{ href: '/', label: 'Hem', icon: House },
 		{ href: '/karta/', label: 'Karta', icon: Map },
 		{ href: '/statistik/', label: 'Statistik', icon: ChartBar },
 		{ href: '/about/', label: 'FAQ', icon: CircleHelp }
 	] as const;
+	const adminLinks = [
+		{ href: '/table/', label: 'Tabell', icon: Table },
+		{ href: '/skapa/', label: 'Skapa', icon: Pencil }
+	] as const;
+	const admin = useAdminMode();
+	const links = $derived(admin.enabled() ? [...publicLinks, ...adminLinks] : publicLinks);
+	let logoPresses = 0;
+
+	function pressLogo() {
+		logoPresses += 1;
+		if (logoPresses === 7) {
+			logoPresses = 0;
+			admin.toggle();
+		}
+	}
 
 	const REST = 'border-line bg-surface/80 text-secondary hover:bg-accent-soft hover:text-accent';
 	const ACTIVE = 'border-ember bg-ember text-white hover:text-white';
@@ -72,15 +90,23 @@
 		aria-label="Huvudmeny"
 		class="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6 lg:gap-6 lg:px-8"
 	>
-		<a href={resolve('/')} class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl">
+		<button
+			type="button"
+			onclick={pressLogo}
+			aria-label="Växla adminläge med sju tryck"
+			aria-pressed={admin.enabled()}
+			class="size-11 shrink-0 rounded-xl"
+		>
 			<img
 				src={`${base}/image-variants/logo/80.webp`}
 				width="40"
 				height="40"
 				decoding="async"
-				alt="En Stor Läsk Review – hem"
-				class="size-10 shrink-0 object-contain"
+				alt=""
+				class="mx-auto size-10 object-contain"
 			/>
+		</button>
+		<a href={resolve('/')} class="min-w-0 flex-1 rounded-xl lg:-ml-4">
 			<span class="text-sm font-semibold tracking-wide text-ink sm:text-base"
 				>En Stor Läsk Review</span
 			>

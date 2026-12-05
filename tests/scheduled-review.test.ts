@@ -1,5 +1,57 @@
 import { expect, test } from '@playwright/test';
 
+test('admin mode previews scheduled reviews and persists across navigation and reloads', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.clock.setFixedTime(new Date('2099-06-14T21:59:30Z'));
+	await page.goto('./');
+
+	const logo = page.getByRole('button', { name: 'Växla adminläge med sju tryck' });
+	const table = page.getByRole('link', { name: 'Tabell', exact: true });
+	const create = page.getByRole('link', { name: 'Skapa', exact: true });
+	const heading = page.getByRole('heading', { name: 'Schemalagd testläsk', exact: true });
+	const card = page.getByRole('link').filter({ has: heading });
+	await expect(create).toHaveCount(0);
+	await expect(heading).toHaveCount(0);
+	for (let press = 0; press < 6; press++) await logo.click();
+	await expect(table).toHaveCount(0);
+	await logo.click();
+	await expect(logo).toHaveAttribute('aria-pressed', 'true');
+	await expect(create).toHaveAttribute('href', /\/skapa\/$/);
+	await expect(card.getByText('Opublicerad')).toBeVisible();
+	const countdown = card.locator('time');
+	await expect(countdown).toHaveAttribute('datetime', '2099-06-14T22:00:00.000Z');
+	await expect(countdown).toHaveText('Publiceras om 30 sek');
+	await page.clock.setFixedTime(new Date('2099-06-14T21:59:31Z'));
+	await expect(countdown).toHaveText('Publiceras om 29 sek');
+
+	await table.click();
+	const row = page.getByRole('row').filter({ hasText: 'Schemalagd testläsk' });
+	await expect(row.getByText('Opublicerad')).toBeVisible();
+	await row.getByRole('link', { name: 'Schemalagd testläsk', exact: true }).click();
+	await expect(heading).toBeVisible();
+	await expect(page.getByText('Opublicerad')).toBeVisible();
+	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+	await page.reload();
+	await expect(logo).toHaveAttribute('aria-pressed', 'true');
+	await expect(heading).toBeVisible();
+
+	await page.setViewportSize({ width: 320, height: 700 });
+	const menu = page.getByRole('button', { name: 'Meny', exact: true });
+	await menu.click();
+	await expect(table).toBeVisible();
+	await expect(create).toBeVisible();
+	await page.keyboard.press('Escape');
+	for (let press = 0; press < 7; press++) await logo.click();
+	await expect(page.getByRole('heading', { name: 'Recensionen är planerad' })).toBeVisible();
+	await page.reload();
+	await expect(logo).toHaveAttribute('aria-pressed', 'false');
+	await menu.click();
+	await expect(table).toHaveCount(0);
+	await expect(create).toHaveCount(0);
+});
+
 test('a review appears at Swedish midnight while static feeds wait for a build', async ({
 	page,
 	request

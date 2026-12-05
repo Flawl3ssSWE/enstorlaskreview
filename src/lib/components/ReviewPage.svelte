@@ -21,6 +21,7 @@
 	import DrinkTypeIcons from '$lib/components/DrinkTypeIcons.svelte';
 	import HelpTip from '$lib/components/HelpTip.svelte';
 	import ReviewDescription from '$lib/components/ReviewDescription.svelte';
+	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
 	import Bubbles from '@lucide/svelte/icons/bubbles';
 	import Citrus from '@lucide/svelte/icons/citrus';
 	import Leaf from '@lucide/svelte/icons/leaf';
@@ -61,6 +62,7 @@
 	} = $props();
 	const bar = $derived(data.bar);
 	const day = usePublicationDay();
+	const scheduled = $derived(!isPublished(bar, day()));
 	const relatedReviews = $derived(
 		data.relatedReviews.filter((review) => isPublished(review, day()))
 	);
@@ -191,6 +193,9 @@
 			<header
 				class="flex min-w-0 flex-col p-5 pb-0 sm:p-8 sm:pb-0 md:justify-center md:p-8 lg:p-10"
 			>
+				{#if scheduled && bar.publishOn}
+					<div class="mb-3"><ScheduledReviewBadge publishOn={bar.publishOn} /></div>
+				{/if}
 				<h1
 					class="break-words text-balance text-3xl font-semibold text-ink sm:text-4xl lg:text-5xl"
 				>
@@ -239,7 +244,11 @@
 					class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-5 text-sm text-secondary"
 				>
 					<p>Av <span class="text-ink">{formatAuthors(bar.author, bar.coAuthors)}</span></p>
-					<p>{bar.publishOn ? 'Publicerad' : 'Skapad'} {formatDate(publishedAt(bar))}</p>
+					{#if bar.publishOn && !scheduled}
+						<p>Publicerad {formatDate(publishedAt(bar))}</p>
+					{:else}
+						<p>Skapad {formatDate(bar.createdAt)}</p>
+					{/if}
 				</div>
 				<p class="mt-1 text-xs text-muted">Uppdaterad {formatDate(bar.updatedAt)}</p>
 			</header>
