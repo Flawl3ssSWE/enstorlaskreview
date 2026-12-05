@@ -22,6 +22,13 @@
 			</section>
 
 			<section>
+				<h2 class="text-2xl font-semibold text-ink">Vad är läsk?</h2>
+				<p class="mt-2 text-secondary">
+					Läsk är en alkoholfri, kolsyrad och smaksatt dryck med naturlig eller tillsatt sötma.
+				</p>
+			</section>
+
+			<section>
 				<h2 class="text-2xl font-semibold text-ink">Recenserar ni öl också?</h2>
 				<p class="mt-2 text-secondary">
 					Vi recenserar läsk. En Stor Läsk Review är en parodi på
