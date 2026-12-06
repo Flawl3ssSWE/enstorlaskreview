@@ -1,0 +1,30 @@
+{
+	"title": "Julmust",
+	"sodaId": "goteborgs-nya-bryggeri-julmust",
+	"slug": "goteborgs-nya-bryggeri-julmust-anton",
+	"image": "goteborgs-nya-bryggeri-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-06T16:03:53.586Z",
+	"updatedAt": "2026-12-06T16:03:53.586Z",
+	"author": "Anton",
+	"description": "En riktigt stabil julmust! God smak, bra eftersmak, välbalanserad lätt en av de godare, kan dock vara lite partisk eftersom jag precis har varit ute på långt löppass och är rätt hungrig. Men vill ändå påstå att de var riktigt bra!",
+	"favorite": false,
+	"repurchasePotential": 4,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 4, "balance": 5, "aftertaste": 5, "mouthfeel": 4 },
+		"extras": { "value": 3, "name": 5, "packaging": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Göteborgs Nya Bryggeri",
+	"beerPriceKr": 20,
+	"imageFocusX": 50,
+	"imageFocusY": 23.17784256559767,
+	"imageZoom": 1
+}
