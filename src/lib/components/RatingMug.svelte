@@ -14,21 +14,25 @@
 	aria-label={`${label} ${rating} av 3`}
 >
 	<svg viewBox="0 0 48 64" class={large ? 'h-16 w-12' : 'h-10 w-7'} fill="none" aria-hidden="true">
+		<g transform="rotate(20 30 17)">
+			<path d="M27 20V3h6v17Z" fill="var(--color-surface-raised)" />
+			<path d="M27 7h6v3h-6zM27 12h6v3h-6z" fill="var(--color-accent)" />
+			<path d="M27 20V3h6v17" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+		</g>
+		<path d="M10.5 22 15 56h18l4.5-34Z" fill="var(--color-surface-raised)" />
+		<polygon
+			points={`${15 - 4.5 * fill},${56 - 34 * fill} ${33 + 4.5 * fill},${56 - 34 * fill} 33,56 15,56`}
+			fill="var(--color-accent)"
+		/>
 		<path
-			d="M27 17 32 3h6l-5 14"
-			fill="var(--color-surface-raised)"
+			d="M10.5 22 15 56h18l4.5-34"
 			stroke="currentColor"
 			stroke-width="2.5"
 			stroke-linejoin="round"
 		/>
-		<path d="m31 8 6 2m-8 3 6 2" stroke="var(--color-accent)" stroke-width="3" />
-		<path d="m10 20 5 36h18l5-36Z" fill="var(--color-surface-raised)" />
-		<polygon
-			points={`${15 - 5 * fill},${56 - 36 * fill} ${33 + 5 * fill},${56 - 36 * fill} 33,56 15,56`}
-			fill="var(--color-accent)"
-		/>
 		<path
-			d="m10 20 5 36h18l5-36M8 17h32v5H8Z"
+			d="M8 17h32v5H8Z"
+			fill="var(--color-surface-raised)"
 			stroke="currentColor"
 			stroke-width="2.5"
 			stroke-linejoin="round"
