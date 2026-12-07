@@ -1,0 +1,30 @@
+{
+	"title": "Yule-Must",
+	"sodaId": "brewhuslan-yule-must",
+	"slug": "brewhuslan-yule-must-anton",
+	"image": "brewhuslan-yule-must-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-07T21:21:03.211Z",
+	"updatedAt": "2026-12-07T21:21:03.211Z",
+	"author": "Anton",
+	"description": "Alltså det är inget fel på \"Yule-musten\" julmusten, men det är inte riktigt julmust för mig, den påminner lite om Nygårda Lagrad Julmust Humle med en typ liten sötare blommig smak, själva smaken av julmust hade dock gärna fått ligga kvar lite längre i munnen men den smak som ligger kvar är dock god! Uppskattar dock hur många ordvitsar man lyckas få in på sån liten arbetsyta som bolagsnamn och dryckesnamn.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 2, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 5, "aftertaste": 4, "mouthfeel": 4 },
+		"extras": { "value": 2, "name": 5, "packaging": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Brewhuslän",
+	"beerPriceKr": 22,
+	"imageFocusX": 50,
+	"imageFocusY": 55.442182802250365,
+	"imageZoom": 1
+}
