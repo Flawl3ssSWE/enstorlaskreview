@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { buildReviewStatistics } from '$lib/content/derived';
-	import { isPublished } from '$lib/content/publication';
-	import RatingCells from '$lib/components/RatingCells.svelte';
-	import HelpTip from '$lib/components/HelpTip.svelte';
-	import { formatDrinkNumber, formatDrinkVolume } from '$lib/utils/drink-facts';
-	import { capitalizeAuthorName } from '$lib/utils/authors';
-	import { SODA_RATING_METRICS } from '$lib/review-metadata';
-	import type { RatingAverage } from '$lib/types/review-statistics';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { buildReviewStatistics } from '#lib/content/derived.js';
+	import { isPublished } from '#lib/content/publication.js';
+	import RatingCells from '#lib/components/RatingCells.svelte';
+	import HelpTip from '#lib/components/HelpTip.svelte';
+	import { formatDrinkNumber, formatDrinkVolume } from '#lib/utils/drink-facts.js';
+	import { capitalizeAuthorName } from '#lib/utils/authors.js';
+	import { SODA_RATING_METRICS } from '#lib/review-metadata.js';
+	import type { RatingAverage } from '#lib/types/review-statistics.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

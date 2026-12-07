@@ -2,10 +2,10 @@
 	import Zap from '@lucide/svelte/icons/zap';
 	import Droplets from '@lucide/svelte/icons/droplets';
 	import Dumbbell from '@lucide/svelte/icons/dumbbell';
-	import SugarCube from '$lib/components/svgs/SugarCube.svelte';
-	import HelpTip from '$lib/components/HelpTip.svelte';
-	import type { DrinkFacts } from '$lib/types/bar-review';
-	import { drinkTypeLabels } from '$lib/utils/drink-facts';
+	import SugarCube from '#lib/components/svgs/SugarCube.svelte';
+	import HelpTip from '#lib/components/HelpTip.svelte';
+	import type { DrinkFacts } from '#lib/types/bar-review.js';
+	import { drinkTypeLabels } from '#lib/utils/drink-facts.js';
 
 	let {
 		drink,

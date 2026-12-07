@@ -1,6 +1,6 @@
 <script lang="ts">
-	import RatingMug from '$lib/components/RatingMug.svelte';
-	import { publicationMessage } from '$lib/utils/github-review-automerge';
+	import RatingMug from '#lib/components/RatingMug.svelte';
+	import { publicationMessage } from '#lib/utils/github-review-automerge.js';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -11,15 +11,15 @@
 	import Send from '@lucide/svelte/icons/send';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import { base } from '$app/paths';
-	import ImagePositionEditor from '$lib/components/ImagePositionEditor.svelte';
-	import DrinkAmountFields from '$lib/components/DrinkAmountFields.svelte';
-	import DecimalInput from '$lib/components/DecimalInput.svelte';
-	import NutrientInput from '$lib/components/NutrientInput.svelte';
-	import ContainerSelect from '$lib/components/ContainerSelect.svelte';
-	import AutomaticField from '$lib/components/AutomaticField.svelte';
-	import HelpTip from '$lib/components/HelpTip.svelte';
-	import RatingInputs from '$lib/components/RatingInputs.svelte';
+	import { getBasePath } from '#lib/utils/site-paths.js';
+	import ImagePositionEditor from '#lib/components/ImagePositionEditor.svelte';
+	import DrinkAmountFields from '#lib/components/DrinkAmountFields.svelte';
+	import DecimalInput from '#lib/components/DecimalInput.svelte';
+	import NutrientInput from '#lib/components/NutrientInput.svelte';
+	import ContainerSelect from '#lib/components/ContainerSelect.svelte';
+	import AutomaticField from '#lib/components/AutomaticField.svelte';
+	import HelpTip from '#lib/components/HelpTip.svelte';
+	import RatingInputs from '#lib/components/RatingInputs.svelte';
 	import {
 		SERVING_METHODS,
 		SERVING_TEMPERATURES,
@@ -35,9 +35,9 @@
 		TASTING_VENUE_RATING_METRICS,
 		VENUE_RATING_METRICS,
 		REPURCHASE_POTENTIAL_LABELS
-	} from '$lib/review-metadata';
-	import { validateReview } from '$lib/content/validation';
-	import { prepareReviewSubmission, submissionKey } from '$lib/content/submission';
+	} from '#lib/review-metadata.js';
+	import { validateReview } from '#lib/content/validation.js';
+	import { prepareReviewSubmission, submissionKey } from '#lib/content/submission.js';
 	import {
 		createGitHubClient,
 		createReviewPublication,
@@ -45,7 +45,7 @@
 		loadCurrentGitHubReview,
 		publicationCompareUrl,
 		type ReviewPublication
-	} from '$lib/utils/github-reviews';
+	} from '#lib/utils/github-reviews.js';
 	import {
 		suggestBrand,
 		suggestContainer,
@@ -53,22 +53,22 @@
 		suggestReviewSlug,
 		suggestSodaId,
 		suggestionValue
-	} from '$lib/utils/review-suggestions';
-	import { nutrientAmounts, suggestDrinkTypes } from '$lib/utils/drink-facts';
-	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '$lib/content/soda';
-	import { fullSodaName, normalizeSodaName } from '$lib/utils/review-name';
-	import { formatBeerPrice } from '$lib/utils/price';
-	import { ratingFromAverage } from '$lib/utils/ratings';
-	import { decodeReviewImage } from '$lib/utils/image-upload';
-	import { encodeReviewWebp } from '$lib/utils/image-encode';
+	} from '#lib/utils/review-suggestions.js';
+	import { nutrientAmounts, suggestDrinkTypes } from '#lib/utils/drink-facts.js';
+	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '#lib/content/soda.js';
+	import { fullSodaName, normalizeSodaName } from '#lib/utils/review-name.js';
+	import { formatBeerPrice } from '#lib/utils/price.js';
+	import { ratingFromAverage } from '#lib/utils/ratings.js';
+	import { decodeReviewImage } from '#lib/utils/image-upload.js';
+	import { encodeReviewWebp } from '#lib/utils/image-encode.js';
 	import type {
 		DrinkContainer,
 		SodaRatingValues,
 		SodaTasting,
 		VenueRatingValues,
 		ReviewContent
-	} from '$lib/types/bar-review';
-	import type { ReviewEditorData } from '$lib/types/review-editor';
+	} from '#lib/types/bar-review.js';
+	import type { ReviewEditorData } from '#lib/types/review-editor.js';
 	let { data, wizard: initialWizard = true }: { data: ReviewEditorData; wizard?: boolean } =
 		$props();
 	let wizard = $state(untrack(() => initialWizard));
@@ -411,7 +411,7 @@
 	const previewSrc = $derived(
 		preview ||
 			(existingReview && data.reviews.some(({ image }) => image === existingReview.image)
-				? `${base}/images/${existingReview.image}`
+				? `${getBasePath()}/images/${existingReview.image}`
 				: '')
 	);
 	let imageBusy = $state(false);

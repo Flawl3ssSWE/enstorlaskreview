@@ -12,21 +12,27 @@
 	import X from '@lucide/svelte/icons/x';
 	import Table from '@lucide/svelte/icons/table';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import { resolve, base } from '$app/paths';
-	import { useAdminMode } from '$lib/client/admin-mode';
+	import { resolve } from '$app/paths';
+	import { getBasePath } from '#lib/utils/site-paths.js';
+	import { useAdminMode } from '#lib/client/admin-mode.js';
 
 	const publicLinks = [
-		{ href: '/', label: 'Hem', icon: House },
-		{ href: '/karta/', label: 'Karta', icon: Map },
-		{ href: '/statistik/', label: 'Statistik', icon: ChartBar },
-		{ href: '/about/', label: 'FAQ', icon: CircleHelp }
+		{ route: '/', label: 'Hem', icon: House },
+		{ route: '/karta', label: 'Karta', icon: Map },
+		{ route: '/statistik', label: 'Statistik', icon: ChartBar },
+		{ route: '/about', label: 'FAQ', icon: CircleHelp }
 	] as const;
 	const adminLinks = [
-		{ href: '/table/', label: 'Tabell', icon: Table },
-		{ href: '/skapa/', label: 'Skapa', icon: Pencil }
+		{ route: '/table', label: 'Tabell', icon: Table },
+		{ route: '/skapa', label: 'Skapa', icon: Pencil }
 	] as const;
 	const admin = useAdminMode();
-	const links = $derived(admin.enabled() ? [...publicLinks, ...adminLinks] : publicLinks);
+	const links = $derived(
+		(admin.enabled() ? [...publicLinks, ...adminLinks] : publicLinks).map((link) => ({
+			...link,
+			href: resolve(link.route) + (link.route === '/' ? '' : '/')
+		}))
+	);
 	let logoPresses = 0;
 
 	function pressLogo() {
@@ -98,7 +104,7 @@
 			class="size-11 shrink-0 rounded-xl"
 		>
 			<img
-				src={`${base}/image-variants/logo/80.webp`}
+				src={`${getBasePath()}/image-variants/logo/80.webp`}
 				width="40"
 				height="40"
 				decoding="async"
@@ -113,11 +119,11 @@
 		</a>
 		<ul class="hidden shrink-0 items-center gap-1.5 text-sm font-semibold lg:flex">
 			{#each links as link (link.href)}
-				{@const active = page.url.pathname === `${base}${link.href}`}
+				{@const active = page.url.pathname === link.href}
 				{@const Icon = link.icon}
 				<li>
 					<a
-						href={resolve(link.href)}
+						href={link.href}
 						aria-current={active ? 'page' : undefined}
 						class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 transition-colors {active
 							? ACTIVE
@@ -171,11 +177,11 @@
 			</div>
 			<ul class="flex flex-col gap-1">
 				{#each links as link (link.href)}
-					{@const active = page.url.pathname === `${base}${link.href}`}
+					{@const active = page.url.pathname === link.href}
 					{@const Icon = link.icon}
 					<li>
 						<a
-							href={resolve(link.href)}
+							href={link.href}
 							onclick={() => menu.close()}
 							aria-current={active ? 'page' : undefined}
 							class="flex min-h-12 items-center gap-3 rounded-2xl border px-4 text-base font-semibold {active

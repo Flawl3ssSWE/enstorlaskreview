@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { useAdminMode } from '$lib/client/admin-mode';
-	import { isPublished } from '$lib/content/publication';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { useAdminMode } from '#lib/client/admin-mode.js';
+	import { isPublished } from '#lib/content/publication.js';
 	import { resolve } from '$app/paths';
 	import {
 		OVERALL_RATING_LEVELS,
@@ -13,19 +13,19 @@
 		TASTING_RATING_METRICS,
 		TASTING_SUBRATING_METRICS,
 		REVIEW_RATING_METRICS
-	} from '$lib/review-metadata';
-	import RatingMug from '$lib/components/RatingMug.svelte';
-	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
+	} from '#lib/review-metadata.js';
+	import RatingMug from '#lib/components/RatingMug.svelte';
+	import ScheduledReviewBadge from '#lib/components/ScheduledReviewBadge.svelte';
 	import {
 		CALIBRATION_METRICS,
 		calibratedScore,
 		calibrateOverview,
 		defaultCalibrationWeights,
 		type CalibrationModel
-	} from '$lib/content/score-calibration';
-	import { tastingScore } from '$lib/content/soda';
-	import { formatAuthors } from '$lib/utils/authors';
-	import { ratingFromAverage } from '$lib/utils/ratings';
+	} from '#lib/content/score-calibration.js';
+	import { tastingScore } from '#lib/content/soda.js';
+	import { formatAuthors } from '#lib/utils/authors.js';
+	import { ratingFromAverage } from '#lib/utils/ratings.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

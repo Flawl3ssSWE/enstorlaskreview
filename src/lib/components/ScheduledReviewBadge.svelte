@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { scheduledPublicationTime } from '$lib/content/publication';
+	import { scheduledPublicationTime } from '#lib/content/publication.js';
 
 	let { publishOn }: { publishOn: string } = $props();
 	const target = $derived(scheduledPublicationTime(publishOn));

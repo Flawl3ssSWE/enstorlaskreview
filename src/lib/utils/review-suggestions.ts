@@ -1,4 +1,4 @@
-import type { DrinkContainer, ReviewContent } from '$lib/types/bar-review';
+import type { DrinkContainer, ReviewContent } from '#lib/types/bar-review.js';
 import { generateSodaId } from './slug';
 import { fullSodaName, normalizeSodaName as normalize } from './review-name';
 

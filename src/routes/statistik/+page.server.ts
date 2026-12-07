@@ -1,6 +1,6 @@
-import { loadReviews } from '$lib/server/content';
-import { buildReviewStatistics } from '$lib/content/derived';
-import { isPublished } from '$lib/content/publication';
+import { loadReviews } from '#lib/server/content.js';
+import { buildReviewStatistics } from '#lib/content/derived.js';
+import { isPublished } from '#lib/content/publication.js';
 import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ parent }) => {
 	const [{ buildDay }, reviews] = await Promise.all([parent(), loadReviews()]);

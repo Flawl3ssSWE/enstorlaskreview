@@ -1,7 +1,7 @@
 <script lang="ts">
 	import AutomaticField from './AutomaticField.svelte';
-	import { DRINK_CONTAINERS } from '$lib/review-metadata';
-	import type { DrinkContainer } from '$lib/types/bar-review';
+	import { DRINK_CONTAINERS } from '#lib/review-metadata.js';
+	import type { DrinkContainer } from '#lib/types/bar-review.js';
 	let {
 		value = $bindable(),
 		customValue = $bindable(),

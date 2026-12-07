@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ReviewMap from '$lib/components/ReviewMap.svelte';
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { isPublished } from '$lib/content/publication';
+	import ReviewMap from '#lib/components/ReviewMap.svelte';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { isPublished } from '#lib/content/publication.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

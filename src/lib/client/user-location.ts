@@ -1,5 +1,5 @@
-import type { UserLocationState } from '$lib/types/review-location';
-import { isValidCoordinates } from '$lib/utils/review-distance';
+import type { UserLocationState } from '#lib/types/review-location.js';
+import { isValidCoordinates } from '#lib/utils/review-distance.js';
 
 const UNAVAILABLE = 'Din position kunde inte hämtas just nu.';
 const DENIED =

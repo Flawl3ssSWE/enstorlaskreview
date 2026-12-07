@@ -8,11 +8,11 @@
 	import Zap from '@lucide/svelte/icons/zap';
 	import Wheat from '@lucide/svelte/icons/wheat';
 	import Dumbbell from '@lucide/svelte/icons/dumbbell';
-	import HelpTip from '$lib/components/HelpTip.svelte';
+	import HelpTip from '#lib/components/HelpTip.svelte';
 	import DrinkFactSymbol, {
 		type DrinkFactSymbolKind
-	} from '$lib/components/svgs/DrinkFactSymbol.svelte';
-	import type { DrinkContainer, DrinkFacts } from '$lib/types/bar-review';
+	} from '#lib/components/svgs/DrinkFactSymbol.svelte';
+	import type { DrinkContainer, DrinkFacts } from '#lib/types/bar-review.js';
 	import {
 		drinkVolumeMl,
 		laskPerKrona,
@@ -20,7 +20,7 @@
 		formatDrinkVolume,
 		formatDrinkContainer,
 		nutritionFacts
-	} from '$lib/utils/drink-facts';
+	} from '#lib/utils/drink-facts.js';
 
 	let { drink }: { drink: DrinkFacts } = $props();
 	const lpk = $derived(laskPerKrona(drink));

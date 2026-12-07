@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { loadReviews } from '$lib/server/content';
-import { relatedSodaReviews } from '$lib/content/related';
-import { reviewDisplayName } from '$lib/content/soda';
-import { reviewHistoryUrl } from '$lib/site';
+import { loadReviews } from '#lib/server/content.js';
+import { relatedSodaReviews } from '#lib/content/related.js';
+import { reviewDisplayName } from '#lib/content/soda.js';
+import { reviewHistoryUrl } from '#lib/site.js';
 import type { EntryGenerator, PageServerLoad } from './$types';
 const previousSlug = 'nygarda-julmust-humle-anton';
 const currentSlug = 'nygarda-lagrad-julmust-humle-anton';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { TASTING_MIN_RATING } from '$lib/review-metadata';
+	import { TASTING_MIN_RATING } from '#lib/review-metadata.js';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	let {

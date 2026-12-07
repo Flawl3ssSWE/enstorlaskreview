@@ -1,6 +1,6 @@
-import { isSodaReview } from '$lib/content/soda';
-import { loadReviews } from '$lib/server/content';
-import type { ReviewEditorData } from '$lib/types/review-editor';
+import { isSodaReview } from '#lib/content/soda.js';
+import { loadReviews } from '#lib/server/content.js';
+import type { ReviewEditorData } from '#lib/types/review-editor.js';
 
 export async function loadReviewEditor(): Promise<ReviewEditorData> {
 	const reviews = await loadReviews();

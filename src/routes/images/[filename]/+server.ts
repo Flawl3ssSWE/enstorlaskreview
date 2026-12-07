@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { loadReviews, reviewImageDirectory } from '$lib/server/content';
+import { loadReviews, reviewImageDirectory } from '#lib/server/content.js';
 import type { EntryGenerator, RequestHandler } from './$types';
 
 export const prerender = true;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { parseDecimalInput } from '$lib/utils/decimal';
+	import { parseDecimalInput } from '#lib/utils/decimal.js';
 
 	let {
 		id,

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { parsePriceInput, isValidBeerPriceKr } from '$lib/utils/price';
-	import { DRINK_VOLUMES_ML } from '$lib/review-metadata';
-	import { formatDrinkVolume } from '$lib/utils/drink-facts';
-	import DecimalInput from '$lib/components/DecimalInput.svelte';
+	import { parsePriceInput, isValidBeerPriceKr } from '#lib/utils/price.js';
+	import { DRINK_VOLUMES_ML } from '#lib/review-metadata.js';
+	import { formatDrinkVolume } from '#lib/utils/drink-facts.js';
+	import DecimalInput from '#lib/components/DecimalInput.svelte';
 	let {
 		volumeMl = $bindable(),
 		beerPriceKr = $bindable(),

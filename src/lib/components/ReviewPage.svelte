@@ -1,27 +1,28 @@
 <script lang="ts">
-	import FavoriteBadge from '$lib/components/FavoriteBadge.svelte';
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { isPublished, publishedAt } from '$lib/content/publication';
-	import RatingCells from '$lib/components/RatingCells.svelte';
-	import ReviewImage from '$lib/components/ReviewImage.svelte';
-	import RepurchasePotential from '$lib/components/RepurchasePotential.svelte';
+	import FavoriteBadge from '#lib/components/FavoriteBadge.svelte';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { isPublished, publishedAt } from '#lib/content/publication.js';
+	import RatingCells from '#lib/components/RatingCells.svelte';
+	import ReviewImage from '#lib/components/ReviewImage.svelte';
+	import RepurchasePotential from '#lib/components/RepurchasePotential.svelte';
 	import {
 		favoriteLabel,
 		isSodaReview,
 		reviewDisplayName,
 		sweetnessBalance
-	} from '$lib/content/soda';
-	import { resolve, base } from '$app/paths';
-	import type { PublicReview } from '$lib/types/bar-review';
-	import { UNKNOWN_BRAND_LABEL } from '$lib/brand';
-	import ArrowLongLeft from '$lib/components/svgs/ArrowLongLeft.svelte';
-	import SugarCube from '$lib/components/svgs/SugarCube.svelte';
-	import { drinkVolumeMl, drinkTypeLabels, nutritionFacts } from '$lib/utils/drink-facts';
-	import DrinkFacts from '$lib/components/DrinkFacts.svelte';
-	import DrinkTypeIcons from '$lib/components/DrinkTypeIcons.svelte';
-	import HelpTip from '$lib/components/HelpTip.svelte';
-	import ReviewDescription from '$lib/components/ReviewDescription.svelte';
-	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
+	} from '#lib/content/soda.js';
+	import { resolve } from '$app/paths';
+	import { getBasePath } from '#lib/utils/site-paths.js';
+	import type { PublicReview } from '#lib/types/bar-review.js';
+	import { UNKNOWN_BRAND_LABEL } from '#lib/brand.js';
+	import ArrowLongLeft from '#lib/components/svgs/ArrowLongLeft.svelte';
+	import SugarCube from '#lib/components/svgs/SugarCube.svelte';
+	import { drinkVolumeMl, drinkTypeLabels, nutritionFacts } from '#lib/utils/drink-facts.js';
+	import DrinkFacts from '#lib/components/DrinkFacts.svelte';
+	import DrinkTypeIcons from '#lib/components/DrinkTypeIcons.svelte';
+	import HelpTip from '#lib/components/HelpTip.svelte';
+	import ReviewDescription from '#lib/components/ReviewDescription.svelte';
+	import ScheduledReviewBadge from '#lib/components/ScheduledReviewBadge.svelte';
 	import Bubbles from '@lucide/svelte/icons/bubbles';
 	import Citrus from '@lucide/svelte/icons/citrus';
 	import Leaf from '@lucide/svelte/icons/leaf';
@@ -29,7 +30,7 @@
 	import Package from '@lucide/svelte/icons/package';
 	import Type from '@lucide/svelte/icons/type';
 	import Waves from '@lucide/svelte/icons/waves';
-	import RatingMug from '$lib/components/RatingMug.svelte';
+	import RatingMug from '#lib/components/RatingMug.svelte';
 	import {
 		REVIEW_RATING_METRICS,
 		SODA_RATING_METRICS,
@@ -38,9 +39,9 @@
 		TASTING_OTHER_METRICS,
 		TASTING_VENUE_RATING_METRICS,
 		VENUE_RATING_METRICS
-	} from '$lib/review-metadata';
-	import { formatAuthors } from '$lib/utils/authors';
-	import { getBeerPriceDisplay } from '$lib/utils/price';
+	} from '#lib/review-metadata.js';
+	import { formatAuthors } from '#lib/utils/authors.js';
+	import { getBeerPriceDisplay } from '#lib/utils/price.js';
 
 	let {
 		data,
@@ -172,7 +173,7 @@
 			<div class="p-3">
 				<div class="relative overflow-hidden rounded-2xl">
 					<ReviewImage
-						src={imageSrc ?? `${base}/images/${bar.image}`}
+						src={imageSrc ?? `${getBasePath()}/images/${bar.image}`}
 						alt={reviewDisplayName(bar)}
 						focusX={bar.imageFocusX}
 						focusY={bar.imageFocusY}

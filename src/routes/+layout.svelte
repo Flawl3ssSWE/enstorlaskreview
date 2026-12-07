@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { base } from '$app/paths';
+	import { getBasePath } from '#lib/utils/site-paths.js';
 	import Navbar from '../lib/components/Navbar.svelte';
-	import Seo from '$lib/components/Seo.svelte';
-	import { saveAdminMode, setAdminMode, watchAdminMode } from '$lib/client/admin-mode';
-	import { setPublicationDay, watchPublicationDay } from '$lib/client/publication-day';
+	import Seo from '#lib/components/Seo.svelte';
+	import { saveAdminMode, setAdminMode, watchAdminMode } from '#lib/client/admin-mode.js';
+	import { setPublicationDay, watchPublicationDay } from '#lib/client/publication-day.js';
 	import '@fontsource/archivo/latin-500.css';
 	import '@fontsource/archivo/latin-600.css';
 	import '@fontsource/archivo/latin-700.css';
@@ -36,7 +36,7 @@
 		rel="alternate"
 		type="application/rss+xml"
 		title="En Stor Läsk Review"
-		href={`${base}/rss.xml`}
+		href={`${getBasePath()}/rss.xml`}
 	/>
 </svelte:head>
 
@@ -61,7 +61,7 @@
 			</a>
 		</span>
 		<a
-			href={`${base}/rss.xml`}
+			href={`${getBasePath()}/rss.xml`}
 			class="font-semibold text-secondary underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
 			>RSS-flöde</a
 		>
