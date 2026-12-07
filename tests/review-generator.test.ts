@@ -355,10 +355,9 @@ test('image positioning previews and exports the crop for new and existing revie
 		'25% 75%'
 	);
 	await page.goto('./?search=Testläsk&reviewer=alex');
-	await expect(page.getByRole('img', { name: 'Testläsk', exact: true })).toHaveCSS(
-		'object-position',
-		'25% 75%'
-	);
+	const filteredImage = page.getByRole('img', { name: 'Testläsk', exact: true });
+	await expect(filteredImage).toHaveCount(1);
+	await expect(filteredImage).toHaveCSS('object-position', '25% 75%');
 });
 
 test('touch dragging follows the image crop and leaves uncropped axes centered', async ({
@@ -451,10 +450,9 @@ test('zoom previews, resets and persists on review pages, cards and imports', as
 		'matrix(1.5, 0, 0, 1.5, 0, 0)'
 	);
 	await page.goto('./?search=Testläsk&reviewer=alex');
-	await expect(page.getByRole('img', { name: 'Testläsk', exact: true })).toHaveCSS(
-		'transform',
-		'matrix(1.5, 0, 0, 1.5, 0, 0)'
-	);
+	const filteredImage = page.getByRole('img', { name: 'Testläsk', exact: true });
+	await expect(filteredImage).toHaveCount(1);
+	await expect(filteredImage).toHaveCSS('transform', 'matrix(1.5, 0, 0, 1.5, 0, 0)');
 });
 
 test('JSON import loads an existing review and exports its edits with stable identity', async ({

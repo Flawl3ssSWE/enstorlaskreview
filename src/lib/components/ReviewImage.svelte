@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { reviewImageVariants } from '$lib/utils/review-images';
+	import { reviewImageVariants } from '#lib/utils/review-images.js';
 
 	interface Props {
 		src: string;

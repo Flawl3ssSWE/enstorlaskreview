@@ -1,4 +1,4 @@
-import { stripControlCharacters, sanitizePlainText } from '$lib/utils/review-text';
+import { stripControlCharacters, sanitizePlainText } from '#lib/utils/review-text.js';
 import { describe, expect, it } from 'vitest';
 
 describe('text', () => {

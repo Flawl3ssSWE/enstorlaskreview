@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import FavoriteBadge from '$lib/components/FavoriteBadge.svelte';
-	import ReviewImage from '$lib/components/ReviewImage.svelte';
-	import RatingMug from '$lib/components/RatingMug.svelte';
-	import ReviewDistance from '$lib/components/ReviewDistance.svelte';
-	import defaultImage from '$lib/images/image.png';
-	import DrinkTypeIcons from '$lib/components/DrinkTypeIcons.svelte';
-	import ReviewDescription from '$lib/components/ReviewDescription.svelte';
-	import ScheduledReviewBadge from '$lib/components/ScheduledReviewBadge.svelte';
-	import { formatAuthors } from '$lib/utils/authors';
-	import { getBeerPriceDisplay } from '$lib/utils/price';
+	import { getBasePath } from '#lib/utils/site-paths.js';
+	import FavoriteBadge from '#lib/components/FavoriteBadge.svelte';
+	import ReviewImage from '#lib/components/ReviewImage.svelte';
+	import RatingMug from '#lib/components/RatingMug.svelte';
+	import ReviewDistance from '#lib/components/ReviewDistance.svelte';
+	import defaultImage from '#lib/images/image.png';
+	import DrinkTypeIcons from '#lib/components/DrinkTypeIcons.svelte';
+	import ReviewDescription from '#lib/components/ReviewDescription.svelte';
+	import ScheduledReviewBadge from '#lib/components/ScheduledReviewBadge.svelte';
+	import { formatAuthors } from '#lib/utils/authors.js';
+	import { getBeerPriceDisplay } from '#lib/utils/price.js';
 
-	import type { DrinkFacts } from '$lib/types/bar-review';
-	import { drinkTypeLabels } from '$lib/utils/drink-facts';
+	import type { DrinkFacts } from '#lib/types/bar-review.js';
+	import { drinkTypeLabels } from '#lib/utils/drink-facts.js';
 	interface Props {
 		drink?: DrinkFacts;
 		distanceKm?: number | null;
@@ -54,7 +54,9 @@
 	}: Props = $props();
 
 	const types = $derived(drink ? drinkTypeLabels(drink) : []);
-	const resolvedImage = $derived(image === defaultImage ? defaultImage : `${base}/images/${image}`);
+	const resolvedImage = $derived(
+		image === defaultImage ? defaultImage : `${getBasePath()}/images/${image}`
+	);
 
 	const beerPriceDisplay = $derived(
 		getBeerPriceDisplay(beerPriceKr, {

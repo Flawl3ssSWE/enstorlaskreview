@@ -1,9 +1,9 @@
 <script lang="ts">
-	import ReviewPage from '$lib/components/ReviewPage.svelte';
+	import ReviewPage from '#lib/components/ReviewPage.svelte';
 	import { resolve } from '$app/paths';
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { isPublished } from '$lib/content/publication';
-	import { useAdminMode } from '$lib/client/admin-mode';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { isPublished } from '#lib/content/publication.js';
+	import { useAdminMode } from '#lib/client/admin-mode.js';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	const day = usePublicationDay();

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import RatingMug from '$lib/components/RatingMug.svelte';
+	import RatingMug from '#lib/components/RatingMug.svelte';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-	import type { PublicReviewMapMarker } from '$lib/types/review-map';
+	import type { PublicReviewMapMarker } from '#lib/types/review-map.js';
 	import { createReviewMarkers } from './review-map/markers';
 
 	interface Props {

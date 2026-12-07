@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { nutrientAmounts, formatDrinkNumber } from '$lib/utils/drink-facts';
-	import DecimalInput from '$lib/components/DecimalInput.svelte';
+	import { nutrientAmounts, formatDrinkNumber } from '#lib/utils/drink-facts.js';
+	import DecimalInput from '#lib/components/DecimalInput.svelte';
 	let {
 		label,
 		unit,

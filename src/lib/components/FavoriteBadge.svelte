@@ -1,5 +1,5 @@
 <script lang="ts">
-	import badgeImage from '$lib/images/laskfavorit.png';
+	import badgeImage from '#lib/images/laskfavorit.png';
 
 	let { large = false }: { large?: boolean } = $props();
 </script>

@@ -3,7 +3,7 @@
 		REPURCHASE_POTENTIAL_LABELS,
 		TASTING_MIN_RATING,
 		TASTING_REPURCHASE_POTENTIAL_LABELS
-	} from '$lib/review-metadata';
+	} from '#lib/review-metadata.js';
 
 	let { score, tasting = false }: { score?: number; tasting?: boolean } = $props();
 </script>

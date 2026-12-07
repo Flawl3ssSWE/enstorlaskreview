@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-vi.mock('$app/paths', () => ({ base: '/enstorlaskreview' }));
+vi.mock('$app/paths', () => ({ resolve: () => '/enstorlaskreview/' }));
 import { reviewImageVariants } from './review-images';
 
 it('uses the configured repository path for every generated variant', () => {

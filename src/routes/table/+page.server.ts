@@ -1,7 +1,7 @@
-import { loadReviews } from '$lib/server/content';
-import { reviewOverview } from '$lib/content/review-overview';
-import { validateReview } from '$lib/content/validation';
-import demo from '$lib/server/demo-lask.json';
+import { loadReviews } from '#lib/server/content.js';
+import { reviewOverview } from '#lib/content/review-overview.js';
+import { validateReview } from '#lib/content/validation.js';
+import demo from '#lib/server/demo-lask.json';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {

@@ -1,5 +1,5 @@
 import { createContext, onMount } from 'svelte';
-import { publicationDay } from '$lib/content/publication';
+import { publicationDay } from '#lib/content/publication.js';
 
 export const [usePublicationDay, setPublicationDay] = createContext<() => string>();
 

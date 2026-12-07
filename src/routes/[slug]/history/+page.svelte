@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { isPublished } from '$lib/content/publication';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { isPublished } from '#lib/content/publication.js';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	const day = usePublicationDay();

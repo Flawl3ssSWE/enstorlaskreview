@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { loadReviews } from '$lib/server/content';
-import { reviewHistoryUrl } from '$lib/site';
+import { loadReviews } from '#lib/server/content.js';
+import { reviewHistoryUrl } from '#lib/site.js';
 import type { EntryGenerator, PageServerLoad } from './$types';
 export const entries: EntryGenerator = async () =>
 	(await loadReviews()).map(({ slug }) => ({ slug }));

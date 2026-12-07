@@ -4,7 +4,7 @@ Guidance for coding agents in this repository.
 
 ## Project
 
-En Stor Läsk Review is a static Swedish soda review guide: SvelteKit 2, TypeScript, Tailwind CSS v4, MapLibre, and GitHub Pages. Keep all user-facing copy and validation messages in Swedish. Preserve the current design and Svelte 5 rune patterns.
+En Stor Läsk Review is a static Swedish soda review guide: SvelteKit 3, TypeScript, Tailwind CSS v4, MapLibre, and GitHub Pages. Keep all user-facing copy and validation messages in Swedish. Preserve the current design and Svelte 5 rune patterns.
 
 ## Commands and verification
 

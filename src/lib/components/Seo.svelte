@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import { browser } from '$app/environment';
+	import { getBasePath } from '#lib/utils/site-paths.js';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import { pageSeo, structuredDataScript, SITE_NAME } from '$lib/content/seo';
-	import { isPublished } from '$lib/content/publication';
-	import type { PublicReview } from '$lib/types/bar-review';
+	import { pageSeo, structuredDataScript, SITE_NAME } from '#lib/content/seo.js';
+	import { isPublished } from '#lib/content/publication.js';
+	import type { PublicReview } from '#lib/types/bar-review.js';
 
 	const buildDay = $derived(page.data.buildDay as string);
 	const review = $derived(page.data.bar as PublicReview | undefined);
 	const seo = $derived(
 		pageSeo(
 			page.route.id,
-			base,
+			getBasePath(),
 			review && isPublished(review, buildDay) ? review : undefined,
 			page.status,
 			{

@@ -6,8 +6,8 @@
 /pnpm-workspace.yaml @Flawl3ssSWE
 /.npmrc @Flawl3ssSWE
 /.node-version @Flawl3ssSWE
-/svelte.config.js @Flawl3ssSWE
 /vite.config.ts @Flawl3ssSWE
+/tsconfig.json @Flawl3ssSWE
 /scripts/ @Flawl3ssSWE
 /tools/ @Flawl3ssSWE
 /src/ @Flawl3ssSWE

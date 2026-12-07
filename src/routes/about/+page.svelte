@@ -1,12 +1,12 @@
 <script lang="ts">
-	import RatingMug from '$lib/components/RatingMug.svelte';
-	import { base } from '$app/paths';
+	import RatingMug from '#lib/components/RatingMug.svelte';
+	import { getBasePath } from '#lib/utils/site-paths.js';
 	import {
 		OVERALL_RATING_LEVELS,
 		TASTING_REPURCHASE_POTENTIAL_LABELS,
 		TASTING_MIN_RATING,
 		TASTING_SUBRATING_METRICS
-	} from '$lib/review-metadata';
+	} from '#lib/review-metadata.js';
 </script>
 
 <div class="page-shell">
@@ -101,7 +101,7 @@
 				<h2 class="text-2xl font-semibold text-ink">Hur följer jag nya recensioner?</h2>
 				<p class="mt-2 text-secondary">
 					Lägg till vårt <a
-						href={`${base}/rss.xml`}
+						href={`${getBasePath()}/rss.xml`}
 						class="font-semibold underline underline-offset-4">RSS-flöde</a
 					>
 					i din RSS-läsare för att följa nya läskrecensioner. Du behöver inget konto. Ändringar i en

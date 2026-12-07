@@ -7,22 +7,26 @@
 		selectReviewer,
 		favoriteLabel,
 		reviewDisplayName
-	} from '$lib/content/soda';
-	import { capitalizeAuthorName } from '$lib/utils/authors';
+	} from '#lib/content/soda.js';
+	import { capitalizeAuthorName } from '#lib/utils/authors.js';
 	import { onMount, onDestroy } from 'svelte';
-	import { usePublicationDay } from '$lib/client/publication-day';
-	import { isPublished, publishedAt } from '$lib/content/publication';
-	import { watchUserLocation } from '$lib/client/user-location';
-	import { distanceKm } from '$lib/utils/review-distance';
-	import type { UserLocationState } from '$lib/types/review-location';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
+	import { isPublished, publishedAt } from '#lib/content/publication.js';
+	import { watchUserLocation } from '#lib/client/user-location.js';
+	import { distanceKm } from '#lib/utils/review-distance.js';
+	import type { UserLocationState } from '#lib/types/review-location.js';
 	import { resolve } from '$app/paths';
-	import Card from '$lib/components/Card.svelte';
-	import { useAdminMode } from '$lib/client/admin-mode';
-	import SearchBar from '$lib/components/SearchBar.svelte';
+	import Card from '#lib/components/Card.svelte';
+	import { useAdminMode } from '#lib/client/admin-mode.js';
+	import SearchBar from '#lib/components/SearchBar.svelte';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
-	import { DRINK_CONTAINERS, DRINK_TYPE_FILTERS } from '$lib/review-metadata';
-	import { matchesAdvancedFilters, readAdvancedFilters, parseMaxPrice } from '$lib/content/filters';
-	import type { PublicReview } from '$lib/types/bar-review';
+	import { DRINK_CONTAINERS, DRINK_TYPE_FILTERS } from '#lib/review-metadata.js';
+	import {
+		matchesAdvancedFilters,
+		readAdvancedFilters,
+		parseMaxPrice
+	} from '#lib/content/filters.js';
+	import type { PublicReview } from '#lib/types/bar-review.js';
 
 	type ReviewSort = 'latest' | 'oldest' | 'score' | 'nearest';
 
