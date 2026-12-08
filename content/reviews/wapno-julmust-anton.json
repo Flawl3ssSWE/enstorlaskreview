@@ -1,0 +1,30 @@
+{
+	"title": "Julmust",
+	"sodaId": "wapno-julmust",
+	"slug": "wapno-julmust-anton",
+	"image": "wapno-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-08T20:02:49.073Z",
+	"updatedAt": "2026-12-08T20:02:49.073Z",
+	"author": "Anton",
+	"description": "Att skryta om att man tar \"vatten från gårdens egna källor\", är det något som är KOolt, ja det är en separat fråga, det här är en recension på julmust. Skämt åsido är det ändå en helt medelmåttig julmust den sticker varken ut och något håll, kanske lite lite kolsyra möjligtvis men annars helt okej.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 2, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 4, "mouthfeel": 3 },
+		"extras": { "value": 2, "name": 5, "packaging": 5 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Wapnö",
+	"beerPriceKr": 19,
+	"imageFocusX": 0,
+	"imageFocusY": 75.26724975704568,
+	"imageZoom": 1.05
+}
