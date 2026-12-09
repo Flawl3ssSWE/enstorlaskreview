@@ -1,0 +1,30 @@
+{
+	"title": "Julmust",
+	"sodaId": "coop-julmust",
+	"slug": "coop-julmust-anton",
+	"image": "coop-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-09T10:52:31.090Z",
+	"updatedAt": "2026-12-09T10:52:31.090Z",
+	"author": "Anton",
+	"description": "En rätt smaklös julmust, var också olika priser på lappen och vad jag fick betala sedan 11 jämfört med 13. Korken kändes premium då den var guldig!",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 2, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 4, "aftertaste": 2, "mouthfeel": 4 },
+		"extras": { "value": 4, "name": 5, "packaging": 5 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.5,
+	"beerBrand": "Coop",
+	"beerPriceKr": 13,
+	"imageFocusX": 50,
+	"imageFocusY": 35.38011695906425,
+	"imageZoom": 1
+}
