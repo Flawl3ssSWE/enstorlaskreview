@@ -1,0 +1,32 @@
+{
+	"title": "Full Throttle",
+	"sodaId": "monster-full-throttle",
+	"slug": "monster-full-throttle-anton",
+	"image": "monster-full-throttle-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-10T12:38:39.883Z",
+	"updatedAt": "2026-12-10T12:38:39.883Z",
+	"author": "Anton",
+	"description": "Smaken är god och typ lite persika. Spännande att välja att kalla den full throttle trodd den skulle smaka bensin, så stor besvikelse.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 4, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 4, "balance": 4, "aftertaste": 5, "mouthfeel": 4 },
+		"extras": { "value": 4, "name": 4, "packaging": 3 }
+	},
+	"container": "Burk",
+	"volumeMl": 500,
+	"isEnergyDrink": true,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"caffeineMgPer100Ml": 32,
+	"beerBrand": "Monster",
+	"beerPriceKr": 13,
+	"isOnSale": true,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
