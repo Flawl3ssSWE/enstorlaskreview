@@ -1,0 +1,29 @@
+{
+	"title": "Sockerfri Julmust",
+	"sodaId": "ica-sockerfri-julmust",
+	"slug": "ica-sockerfri-julmust-anton",
+	"image": "ica-sockerfri-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-10T10:44:24.981Z",
+	"updatedAt": "2026-12-10T10:44:24.981Z",
+	"author": "Anton",
+	"description": "Smakade inte speciellt mycket, eftersmaken är lite speciell också.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 2, "mouthfeel": 3 },
+		"extras": { "value": 4, "name": 3, "packaging": 3 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1500,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Ica",
+	"beerPriceKr": 13,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
