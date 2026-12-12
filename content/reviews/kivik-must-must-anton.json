@@ -1,0 +1,30 @@
+{
+	"title": "Must Must",
+	"sodaId": "kivik-must-must",
+	"slug": "kivik-must-must-anton",
+	"image": "kivik-must-must-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-12T19:08:44.328Z",
+	"updatedAt": "2026-12-12T19:08:44.328Z",
+	"author": "Anton",
+	"description": "Doftar som om det vore äppelmust med väldigt svaga toner av julmust, smakar lite konstig utspädd svagt kolsyrad äppelmust. Namnet är dock väldigt roligt!",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 4, "acidity": 2, "carbonation": 2, "body": 3, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 3, "mouthfeel": 3 },
+		"extras": { "value": 3, "name": 5, "packaging": 4 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.9,
+	"beerBrand": "Kivik",
+	"beerPriceKr": 16,
+	"imageFocusX": 50,
+	"imageFocusY": 85.96491228070178,
+	"imageZoom": 1
+}
