@@ -1,0 +1,30 @@
+{
+	"title": "Mustigare Must Sockerfri",
+	"sodaId": "red-head-mustigare-must-sockerfri",
+	"slug": "red-head-mustigare-must-sockerfri-anton",
+	"image": "red-head-mustigare-must-sockerfri-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-12T19:17:15.495Z",
+	"updatedAt": "2026-12-12T19:17:15.495Z",
+	"author": "Anton",
+	"description": "Smakar typ som om man lagt ingefära i vatten och låtit det dra ett tag sen hällt i lite julmust.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 1, "body": 2, "bitterness": 2 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 2, "mouthfeel": 3 },
+		"extras": { "value": 3, "name": 4, "packaging": 5 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Red Head",
+	"beerPriceKr": 11,
+	"isOnSale": true,
+	"imageFocusX": 50,
+	"imageFocusY": 80.99415204678368,
+	"imageZoom": 1
+}
