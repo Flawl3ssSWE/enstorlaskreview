@@ -1,0 +1,30 @@
+{
+	"title": "Julmust",
+	"sodaId": "are-soda-co-julmust",
+	"slug": "are-soda-co-julmust-anton",
+	"image": "are-soda-co-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-13T21:23:52.188Z",
+	"updatedAt": "2026-12-13T21:23:52.188Z",
+	"author": "Anton",
+	"description": "Wow, då var det dags för första 3/3 julmusten. En riktigt tydlig smak av julmust, en eftersmak som ligger kvar tydligt med julmust. Kunde varit lite lite till kolsyra men annars klockren!\n\nLite komiskt att de på burken skriver \"We make drinks with less sugars for you to enjoy.\", när den ligger rätt i mitten av kolhydrat innehåll av alla de hittills testade julmustarna.\n\nLite oklart om priset var 17 eller 21 kronor då ICA:s Focus kvitton i Kivra bara säger produktnamn och inte märke, och det finns ju så klart fler \"Julmust\" på kvittot. Men misstänker att den dyrare är en annan. Så är definitivt på den dyrare sidan, men det är ju bara jul en gång om året!",
+	"favorite": true,
+	"repurchasePotential": 4,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 5, "balance": 5, "aftertaste": 5, "mouthfeel": 4 },
+		"extras": { "value": 3, "name": 5, "packaging": 3 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Åre Soda Co.",
+	"beerPriceKr": 17,
+	"imageFocusX": 50,
+	"imageFocusY": 78.57142857142857,
+	"imageZoom": 1
+}
