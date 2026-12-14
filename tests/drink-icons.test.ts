@@ -39,16 +39,16 @@ test('header category symbols explain themselves on focus and tap without invent
 test('category symbols on cards retain accessible names and work as review links', async ({
 	page
 }) => {
-	await page.goto('./?reviewer=alex');
-	const card = page
-		.getByRole('link')
-		.filter({ has: page.getByRole('heading', { name: 'Testläsk', exact: true }) });
+	await page.goto('./');
+	const card = page.locator('main a[href$="/testsoda/"]');
+	await expect(card.getByRole('heading', { name: 'Testläsk', exact: true })).toBeVisible();
 	for (const label of ['Sockerfri', 'Elektrolytdryck', 'Energidryck', 'Proteindryck']) {
 		await expect(card.getByRole('img', { name: label, exact: true })).toBeVisible();
 	}
 	await expect(card.getByRole('img', { name: 'Sockrad', exact: true })).toHaveCount(0);
 	await expect(card.getByRole('button')).toHaveCount(0);
 	await card.getByRole('img', { name: 'Sockerfri', exact: true }).click();
+	await expect(page).toHaveURL(/\/testsoda\/$/);
 	await expect(page.getByRole('heading', { name: 'Testläsk', exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Om sockerfri', exact: true })).toBeVisible();
 });
