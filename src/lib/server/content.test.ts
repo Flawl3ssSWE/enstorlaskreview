@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, rm, symlink, copyFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import fixture from '../../../tests/fixtures/content/testbaren.json';
-import { loadReviews, imageSignatureMatches } from './content';
+import { loadReviewCollection, loadReviews, imageSignatureMatches } from './content';
 const directories: string[] = [];
 afterEach(async () => {
 	await Promise.all(directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
@@ -32,6 +32,28 @@ describe('build-time public content loading', () => {
 	it('loads images alongside the review JSON by default', async () => {
 		const { content } = await setup();
 		expect(await loadReviews(content)).toHaveLength(1);
+	});
+	it('indexes image references for legacy and scheduled reviews using the Git blob IDs', async () => {
+		const { imageReferences, reviews } = await loadReviewCollection(
+			resolve('tests/fixtures/content'),
+			resolve('tests/fixtures/images')
+		);
+		expect(imageReferences).toHaveLength(reviews.length);
+		// Expected SHAs from git hash-object on the original fixtures.
+		expect(imageReferences).toEqual(
+			expect.arrayContaining([
+				{
+					filename: 'testbaren.json',
+					sha: '8909b2dfa95ada86408fdfc43573dca90cd3a4cd',
+					image: 'test-bar.png'
+				},
+				{
+					filename: 'schemalagd-testlask.json',
+					sha: '16c038914d0512b1072b668833c8f3939feb06ed',
+					image: 'test-bar.png'
+				}
+			])
+		);
 	});
 	it('rejects a linked images directory and unexpected content folders', async () => {
 		const { content, images } = await setup();

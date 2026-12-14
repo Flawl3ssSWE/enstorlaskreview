@@ -5,12 +5,14 @@ import {
 	REVIEW_REPOSITORY
 } from '../site';
 import { isSodaReview, reviewDisplayName } from '../content/soda';
-import { validateReview } from '../content/validation';
+import { isSafeSlug, validateReview } from '../content/validation';
 import { contentKey, type ReviewSubmission } from '../content/submission';
 import type { ReviewContent } from '../types/bar-review';
+import type { ReviewImageReference } from '../types/review-editor';
 import { requestReviewAutomerge } from './github-review-automerge';
 
 const repositoryPath = `/repos/${REVIEW_REPOSITORY_OWNER}/${REVIEW_REPOSITORY_NAME}`;
+const reviewDirectory = 'content/reviews/';
 
 export interface ReviewPublication {
 	input: ReviewSubmission;
@@ -88,10 +90,10 @@ export function createGitHubClient(token: string, signal?: AbortSignal) {
 	return {
 		request,
 		async connect() {
-			const user = await request<{ login: string }>('/user');
-			const repo = await request<{ permissions?: { push?: boolean }; archived?: boolean }>(
-				repositoryPath
-			);
+			const [user, repo] = await Promise.all([
+				request<{ login: string }>('/user'),
+				request<{ permissions?: { push?: boolean }; archived?: boolean }>(repositoryPath)
+			]);
 			if (!user.login || !repo.permissions?.push || repo.archived)
 				throw new Error('Kontot behöver skrivåtkomst till repositoryt för att skicka recensioner.');
 			return user.login;
@@ -127,7 +129,7 @@ function encodeBase64(bytes: Uint8Array): string {
 	return btoa(binary);
 }
 
-async function readRepositoryReviews(client: GitHubClient) {
+async function readRepositorySnapshot(client: GitHubClient) {
 	const ref = await client.request<{ object: { sha: string } }>(
 		`${repositoryPath}/git/ref/heads/${REVIEW_BASE_BRANCH}`
 	);
@@ -141,57 +143,89 @@ async function readRepositoryReviews(client: GitHubClient) {
 		throw new Error(
 			'Repositoryts innehåll kunde inte läsas fullständigt. Ingen recension skickades.'
 		);
-	const reviews: ReviewContent[] = [];
-	const slugs = new Set<string>();
-	if (
-		tree.tree.some(
-			(entry) =>
-				(entry.path === 'content' ||
-					entry.path === 'content/reviews' ||
-					entry.path.startsWith('content/reviews/')) &&
-				(entry.mode === '120000' || entry.mode === '160000')
-		)
-	)
-		throw new Error('Repositoryt innehåller en osäker filtyp i recensionsinnehållet.');
+	const reviews = new Map<string, TreeEntry>();
 	for (const entry of tree.tree) {
+		if (
+			(entry.path === 'content' ||
+				entry.path === 'content/reviews' ||
+				entry.path.startsWith(reviewDirectory)) &&
+			(entry.mode === '120000' || entry.mode === '160000')
+		)
+			throw new Error('Repositoryt innehåller en osäker filtyp i recensionsinnehållet.');
 		if (!/^content\/reviews\/[^/]+\.json$/.test(entry.path)) continue;
 		if (!isRegularBlob(entry))
 			throw new Error('Repositoryt innehåller en recension med osäker filtyp.');
-		const blob = await client.request<{ encoding: string; content: string }>(
-			`${repositoryPath}/git/blobs/${entry.sha}`
-		);
-		if (blob.encoding !== 'base64') throw new Error('En recension kunde inte läsas från GitHub.');
-		const filename = entry.path.slice('content/reviews/'.length);
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(
-				new TextDecoder('utf-8', { fatal: true }).decode(decodeBase64(blob.content))
-			);
-		} catch (_cause) {
-			throw new Error(`Recensionen ${filename} kunde inte läsas som giltig JSON från GitHub.`);
-		}
-		const { rating: _rating, ...current } = validateReview(parsed, filename);
-		if (slugs.has(current.slug.toLowerCase()))
-			throw new Error('Repositoryt innehåller recensioner med samma slug.');
-		slugs.add(current.slug.toLowerCase());
-		reviews.push(current);
+		const slug = entry.path.slice(reviewDirectory.length, -'.json'.length);
+		if (!isSafeSlug(slug))
+			throw new Error('Repositoryt innehåller ett ogiltigt recensionsfilnamn.');
+		const key = slug.toLowerCase();
+		if (reviews.has(key)) throw new Error('Repositoryt innehåller recensioner med samma slug.');
+		reviews.set(key, entry);
 	}
-	return { ref, commit, tree, reviews };
+	return { parentSha: ref.object.sha, treeSha: commit.tree.sha, entries: tree.tree, reviews };
+}
+
+async function readReviewBlob(client: GitHubClient, entry: TreeEntry): Promise<ReviewContent> {
+	const blob = await client.request<{ encoding: string; content: string }>(
+		`${repositoryPath}/git/blobs/${entry.sha}`
+	);
+	if (blob.encoding !== 'base64') throw new Error('En recension kunde inte läsas från GitHub.');
+	const filename = entry.path.slice(reviewDirectory.length);
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(
+			new TextDecoder('utf-8', { fatal: true }).decode(decodeBase64(blob.content))
+		);
+	} catch (_cause) {
+		throw new Error(`Recensionen ${filename} kunde inte läsas som giltig JSON från GitHub.`);
+	}
+	const { rating: _rating, ...review } = validateReview(parsed, filename);
+	return review;
+}
+
+async function hasSharedImage(
+	client: GitHubClient,
+	reviews: Iterable<TreeEntry>,
+	currentEntry: TreeEntry,
+	image: string,
+	imageReferences: readonly ReviewImageReference[]
+): Promise<boolean> {
+	const referencesByFilename = new Map(imageReferences.map((item) => [item.filename, item]));
+	const unmatched: TreeEntry[] = [];
+	for (const entry of reviews) {
+		if (entry === currentEntry) continue;
+		const reference = referencesByFilename.get(entry.path.slice(reviewDirectory.length));
+		if (reference?.sha === entry.sha) {
+			if (reference.image === image) return true;
+		} else {
+			unmatched.push(entry);
+		}
+	}
+	for (const entry of unmatched) {
+		if ((await readReviewBlob(client, entry)).image === image) return true;
+	}
+	return false;
 }
 
 export async function loadCurrentGitHubReview(
 	client: GitHubClient,
 	slug: string
 ): Promise<ReviewContent> {
-	const { reviews } = await readRepositoryReviews(client);
-	const review = reviews.find((item) => item.slug === slug);
-	if (!review) throw new Error('Recensionen saknas på GitHub. Ingen recension laddades in.');
+	const { reviews } = await readRepositorySnapshot(client);
+	const entry = reviews.get(slug.toLowerCase());
+	if (!entry || entry.path !== `${reviewDirectory}${slug}.json`)
+		throw new Error('Recensionen saknas på GitHub. Ingen recension laddades in.');
+	const review = await readReviewBlob(client, entry);
 	if (!isSodaReview(review))
 		throw new Error('Formuläret kan bara redigera läskrecensioner med läskbetyg.');
 	return review;
 }
 
-async function inspectSubmission(client: GitHubClient, input: ReviewSubmission) {
+async function inspectSubmission(
+	client: GitHubClient,
+	input: ReviewSubmission,
+	imageReferences: readonly ReviewImageReference[]
+) {
 	const { review, baseline, image, editing } = input;
 	validateReview(review, `${review.slug}.json`);
 	validateReview(JSON.parse(input.json), `${review.slug}.json`);
@@ -201,22 +235,25 @@ async function inspectSubmission(client: GitHubClient, input: ReviewSubmission) 
 		throw new Error('Recensionens slug måste behållas vid ändringar.');
 	if (baseline && review.createdAt !== baseline.createdAt)
 		throw new Error('Recensionens skapandedatum måste behållas vid ändringar.');
-	const { ref, commit, tree, reviews } = await readRepositoryReviews(client);
-	const current = reviews.find((item) => item.slug.toLowerCase() === review.slug.toLowerCase());
+	const { parentSha, treeSha, entries, reviews } = await readRepositorySnapshot(client);
+	const currentEntry = reviews.get(review.slug.toLowerCase());
+	let oldImage: string | undefined;
 	if (baseline) {
+		const current = currentEntry && (await readReviewBlob(client, currentEntry));
 		if (!current || contentKey(current) !== contentKey(baseline))
 			throw new Error(
 				'Recensionen har ändrats eller tagits bort på GitHub. Ladda ner dina ändringar och ladda sedan den aktuella recensionen.'
 			);
-	} else if (current) {
+		oldImage = current.image;
+	} else if (currentEntry) {
 		if (editing)
 			throw new Error('Ladda den aktuella publicerade recensionen innan du skickar en ändring.');
 		throw new Error(
 			'Denna slug används redan på GitHub. Välj en annan eller ladda recensionen för redigering.'
 		);
 	}
-	const imagePath = `content/reviews/images/${review.image}`;
-	const imageEntry = tree.tree.find((entry) => entry.path === imagePath);
+	const imagePath = `${reviewDirectory}images/${review.image}`;
+	const imageEntry = entries.find((entry) => entry.path === imagePath);
 	if (image && imageEntry)
 		throw new Error(
 			'Bildens filnamn används redan på GitHub. Välj bilden igen för att skapa ett nytt filnamn.'
@@ -252,23 +289,28 @@ async function inspectSubmission(client: GitHubClient, input: ReviewSubmission) 
 		if (!matches || bytes.length > 10 * 1024 * 1024)
 			throw new Error('Den befintliga bilden har ogiltigt innehåll. Välj en ny bild.');
 	}
-	const oldImage = current?.image;
-	const removeImage =
+	let removeImage: string | undefined;
+	if (
+		currentEntry &&
 		oldImage &&
 		oldImage !== review.image &&
-		!reviews.some((item) => item.slug !== review.slug && item.image === oldImage)
-			? `content/reviews/images/${oldImage}`
-			: undefined;
-	if (removeImage && !tree.tree.some((entry) => entry.path === removeImage))
-		throw new Error('Den tidigare bilden saknas på GitHub. Kontrollera repositoryts innehåll.');
-	return { parentSha: ref.object.sha, treeSha: commit.tree.sha, imagePath, removeImage };
+		!(await hasSharedImage(client, reviews.values(), currentEntry, oldImage, imageReferences))
+	) {
+		removeImage = `${reviewDirectory}images/${oldImage}`;
+		if (!entries.some((entry) => entry.path === removeImage && isRegularBlob(entry)))
+			throw new Error(
+				'Den tidigare bilden saknas eller har osäker filtyp på GitHub. Kontrollera repositoryts innehåll.'
+			);
+	}
+	return { parentSha, treeSha, imagePath, removeImage };
 }
 
 export async function publishReview(
 	client: GitHubClient,
 	job: ReviewPublication,
 	progress: (message: string) => void = () => {},
-	account = ''
+	account = '',
+	imageReferences: readonly ReviewImageReference[] = []
 ): Promise<string> {
 	if (job.prUrl) {
 		await requestReviewAutomerge(client, job, account);
@@ -279,7 +321,7 @@ export async function publishReview(
 	const title = `${input.baseline ? 'Uppdatera' : 'Lägg till'} recension: ${reviewDisplayName(input.review)}`;
 	if (!job.commitSha) {
 		progress('Kontrollerar recensioner och bilder på GitHub…');
-		const snapshot = await inspectSubmission(client, input);
+		const snapshot = await inspectSubmission(client, input, imageReferences);
 		progress('Skapar recensionens commit…');
 		const entries: { path: string; mode: string; type: string; sha: string | null }[] = [];
 		const jsonBlob = await client.request<{ sha: string }>(`${repositoryPath}/git/blobs`, {

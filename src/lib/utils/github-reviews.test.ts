@@ -27,6 +27,7 @@ function mockGitHub(
 	} = {}
 ) {
 	const writes: { path: string; body: Record<string, unknown> }[] = [];
+	const reviewDownloads: string[] = [];
 	let branchExists = false;
 	let prExists = false;
 	let failPr = options.failPr;
@@ -72,6 +73,7 @@ function mockGitHub(
 		}
 		if (path.includes('/git/blobs/review-')) {
 			const index = Number(path.split('review-')[1]);
+			reviewDownloads.push(records[index].slug);
 			return ok({
 				encoding: 'base64',
 				content: Buffer.from(JSON.stringify(records[index])).toString('base64')
@@ -117,7 +119,7 @@ function mockGitHub(
 		throw new Error(`Unexpected request: ${path}`);
 	});
 	vi.stubGlobal('fetch', fetchMock);
-	return { writes, fetchMock };
+	return { writes, fetchMock, reviewDownloads };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -125,10 +127,13 @@ afterEach(() => vi.unstubAllGlobals());
 describe('GitHub review publishing', () => {
 	it('loads the current GitHub baseline and still rejects later conflicting edits', async () => {
 		const current = { ...review, description: 'Nyare GitHub-version' };
-		const { writes } = mockGitHub({ reviews: [current] });
+		const { writes, reviewDownloads } = mockGitHub({
+			reviews: [{ ...review, slug: 'annan' }, current]
+		});
 		const client = createGitHubClient(token);
 		const baseline = await loadCurrentGitHubReview(client, review.slug);
 		expect(baseline).toEqual(current);
+		expect(reviewDownloads).toEqual([review.slug]);
 		expect(writes).toHaveLength(0);
 		const input = await prepareReviewSubmission(
 			{ ...baseline, description: 'Min nya ändring' },
@@ -190,6 +195,21 @@ describe('GitHub review publishing', () => {
 		expect(writes).toHaveLength(before);
 	});
 
+	it.each([1, 60, 500])(
+		'publishes without downloading any of %i existing reviews',
+		async (size) => {
+			const reviews = Array.from({ length: size }, (_, i) => ({ ...review, slug: `lask-${i}` }));
+			const { fetchMock, reviewDownloads } = mockGitHub({ reviews });
+			const input = await prepareReviewSubmission(
+				{ ...review, slug: 'ny-lask', image: 'new.webp' },
+				{ image, editing: false }
+			);
+			await publishReview(createGitHubClient(token), createReviewPublication(input));
+			expect(reviewDownloads).toEqual([]);
+			expect(fetchMock).toHaveBeenCalledTimes(11);
+		}
+	);
+
 	it.each([false, true])('replaces an image, preserving shared images: %s', async (shared) => {
 		const { writes } = mockGitHub({
 			reviews: shared ? [review, { ...review, slug: 'annan' }] : [review]
@@ -205,16 +225,85 @@ describe('GitHub review publishing', () => {
 		expect(tree.filter((item) => item.sha === null)).toHaveLength(shared ? 0 : 1);
 	});
 
+	it.each(['matching', 'changed into shared', 'changed away', 'new', 'deleted'])(
+		'replaces an image using the live tree with an index entry that is %s',
+		async (scenario) => {
+			const otherImage = 'annan.png';
+			const items = [review, { ...review, slug: 'indexed', image: otherImage }];
+			if (scenario !== 'deleted') {
+				items.push({
+					...review,
+					slug: 'annan',
+					image: scenario === 'changed away' ? otherImage : review.image
+				});
+			}
+			const { writes, reviewDownloads } = mockGitHub({ reviews: items });
+			const index = [{ filename: 'indexed.json', sha: 'review-1', image: otherImage }];
+			if (scenario !== 'new') {
+				index.push({
+					filename: 'annan.json',
+					sha: scenario === 'matching' ? 'review-2' : 'old-sha',
+					image: scenario === 'changed into shared' ? otherImage : review.image
+				});
+			}
+			const input = await prepareReviewSubmission(
+				{ ...review, image: 'new.webp' },
+				{ image, baseline: review, editing: true }
+			);
+			await publishReview(
+				createGitHubClient(token),
+				createReviewPublication(input),
+				undefined,
+				'',
+				index
+			);
+			const tree = writes.find((item) => item.path.endsWith('/git/trees'))!.body.tree as {
+				path: string;
+				sha: string | null;
+			}[];
+			const removed = scenario === 'changed away' || scenario === 'deleted';
+			expect(tree.filter((item) => item.sha === null).map((item) => item.path)).toEqual(
+				removed ? [`content/reviews/images/${review.image}`] : []
+			);
+			expect(reviewDownloads).toEqual(
+				scenario === 'matching' || scenario === 'deleted' ? [review.slug] : [review.slug, 'annan']
+			);
+		}
+	);
+
 	it.each([false, true])(
 		'edits regular JSON and retained image blobs with executable flag: %s',
 		async (executable) => {
-			const { writes } = mockGitHub({ reviews: [review], executable });
+			const { writes, reviewDownloads } = mockGitHub({
+				reviews: [{ ...review, slug: 'annan' }, review],
+				executable
+			});
 			const input = await prepareReviewSubmission(
 				{ ...review, description: 'Ändrad text' },
 				{ baseline: review, editing: true }
 			);
 			await publishReview(createGitHubClient(token), createReviewPublication(input));
+			expect(reviewDownloads).toEqual([review.slug]);
 			expect(writes.filter((item) => item.path.endsWith('/git/blobs'))).toHaveLength(1);
+		}
+	);
+
+	it.each(['collision', 'duplicate', 'unsafe filename'])(
+		'blocks %s using filenames without reading review blobs',
+		async (scenario) => {
+			const records = [{ ...review, slug: review.slug.toUpperCase() }];
+			if (scenario === 'duplicate') records.push(review);
+			if (scenario === 'unsafe filename') records.push({ ...review, slug: 'space in slug' });
+			const { writes, reviewDownloads } = mockGitHub({ reviews: records });
+			const input = await prepareReviewSubmission(
+				{ ...review, slug: scenario === 'collision' ? review.slug : 'ny-lask', image: 'new.webp' },
+				{ image, editing: false }
+			);
+			await expect(
+				publishReview(createGitHubClient(token), createReviewPublication(input))
+			).rejects.toThrow();
+			expect(writes).toEqual([]);
+			expect(reviewDownloads).toEqual([]);
 		}
 	);
 
