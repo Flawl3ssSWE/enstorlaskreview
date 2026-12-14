@@ -171,6 +171,17 @@ or the complete push before/after range. Required workflows are never skipped by
 Browser tests build fictional fixtures, so they do not verify a newly submitted review's rendering;
 the production build remains required on both paths. Production output is rebuilt after browser tests.
 
+During prerendering, each build process shares one validated collection across up to four concurrent
+requests. Development reads the files on each request. Production builds reuse generated WebP files
+in `node_modules/.cache/review-variants`. Each entry depends on the source bytes, transform settings
+and Sharp versions. Bump the transform version in `image-variants.ts` when changing the pipeline
+outside those settings. Missing or damaged entries are regenerated. Only builds on `main` save the
+Actions cache. Fixture builds bypass it, and only the requested variants enter the Pages artifact.
+
+Full CI runs lint, type checking, unit coverage and Chromium installation concurrently. All four must
+succeed before Playwright runs with two workers. Use `pnpm test:integration --workers=1` to debug
+serially.
+
 For a custom domain or an account-level Pages site, change workflow `BASE_PATH` to an empty string and configure the domain in Pages settings. For a renamed repository, update the base path and `src/lib/site.ts` history destination. Local testing of the project path:
 
 ```sh

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 const basePath = process.env.BASE_PATH ?? '';
 export default defineConfig({
-	workers: 1,
+	workers: 2,
 	webServer: {
 		command: 'pnpm test:build && pnpm preview --host 127.0.0.1',
 		url: `http://127.0.0.1:4173${basePath}/`,
