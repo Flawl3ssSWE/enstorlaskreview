@@ -1,0 +1,31 @@
+{
+	"title": "Sprudlande Julmust",
+	"sodaId": "ica-sprudlande-julmust",
+	"slug": "ica-sprudlande-julmust-anton",
+	"image": "ica-sprudlande-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-14T11:15:25.959Z",
+	"publishOn": "2026-12-11",
+	"updatedAt": "2026-12-14T11:15:25.959Z",
+	"author": "Anton",
+	"description": "Den var inget vidare väldigt svag smak, och eftersmaken är nästan icke existerande.\n\nVad är det som gör julmusten sprudlande?",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 2, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 4, "aftertaste": 2, "mouthfeel": 3 },
+		"extras": { "value": 4, "name": 4, "packaging": 4 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.9,
+	"beerBrand": "Ica",
+	"beerPriceKr": 13,
+	"imageFocusX": 50,
+	"imageFocusY": 26.3157894736841,
+	"imageZoom": 1
+}
