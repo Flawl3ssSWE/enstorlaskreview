@@ -1,6 +1,6 @@
 import { getBasePath } from '#lib/utils/site-paths.js';
 import { serializeReviewsRss } from '#lib/content/rss.js';
-import { loadReviews } from '#lib/server/content.js';
+import { loadReviews } from '#lib/server/published-reviews.js';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;

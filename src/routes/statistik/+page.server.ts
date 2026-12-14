@@ -1,4 +1,4 @@
-import { loadReviews } from '#lib/server/content.js';
+import { loadReviews } from '#lib/server/published-reviews.js';
 import { buildReviewStatistics } from '#lib/content/derived.js';
 import { isPublished } from '#lib/content/publication.js';
 import type { PageServerLoad } from './$types';

@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { loadReviews, reviewImageDirectory } from '#lib/server/content.js';
+import { loadReviews, reviewImageDirectory } from '#lib/server/published-reviews.js';
 import { createImageVariant, REVIEW_IMAGE_VARIANTS } from '#lib/server/image-variants.js';
 import type { EntryGenerator, RequestHandler } from './$types';
 

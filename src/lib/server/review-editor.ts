@@ -1,5 +1,5 @@
 import { isSodaReview } from '#lib/content/soda.js';
-import { loadReviewCollection } from '#lib/server/content.js';
+import { loadReviewCollection } from '#lib/server/published-reviews.js';
 import type { ReviewEditorData } from '#lib/types/review-editor.js';
 
 export async function loadReviewEditor(): Promise<ReviewEditorData> {
