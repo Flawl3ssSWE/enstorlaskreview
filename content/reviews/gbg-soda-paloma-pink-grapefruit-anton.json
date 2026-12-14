@@ -1,0 +1,30 @@
+{
+	"title": "Paloma Pink Grapefruit",
+	"sodaId": "gbg-soda-paloma-pink-grapefruit",
+	"slug": "gbg-soda-paloma-pink-grapefruit-anton",
+	"image": "gbg-soda-paloma-pink-grapefruit-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-14T14:01:07.040Z",
+	"updatedAt": "2026-12-14T14:01:07.040Z",
+	"author": "Anton",
+	"description": "Alltså den är ju god har en fin lite besk smak som påminner om grapefrukt fast sötare.\n\nKolhydrat innehållet är ju through the roof aldrig sett så här högt innan på en läsk.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 3, "body": 2, "bitterness": 3 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 1, "name": 4, "packaging": 4 }
+	},
+	"container": "Burk",
+	"volumeMl": 250,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 14.3,
+	"beerBrand": "GBG Soda",
+	"beerPriceKr": 29,
+	"imageFocusX": 50,
+	"imageFocusY": 86.25730994152042,
+	"imageZoom": 1
+}
