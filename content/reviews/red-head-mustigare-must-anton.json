@@ -1,0 +1,30 @@
+{
+	"title": "Mustigare Must",
+	"sodaId": "red-head-mustigare-must",
+	"slug": "red-head-mustigare-must-anton",
+	"image": "red-head-mustigare-must-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-14T21:03:30.476Z",
+	"updatedAt": "2026-12-14T21:03:30.476Z",
+	"author": "Anton",
+	"description": "Julmust generellt brukar känns väldigt fyllig med en kolsyra som inte dominerar, denna musten dock så tar kolsyran faktiskt över påminner lite om hur cola drycker utan socker brukar kunna bete sig. Smaken är lite svag julmust toner av ingefära. Tycker dock denna var bättre en den sockerfria versionen av Mustigare Must på eftersmaksfronten.\n\nÄr nog en av julmustarna som har mest kolhydrater per 100 ml med 11,8, de flesta som jag har provat ligger runt 9 gram/100 ml. Vilket är lite komiskt för är nästan så att jag hade kunnat gissa att den var sockerfri baserad på hur den upplevs i munnen.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 4, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 4, "mouthfeel": 2 },
+		"extras": { "value": 3, "name": 4, "packaging": 5 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 11.8,
+	"beerBrand": "Red Head",
+	"beerPriceKr": 11,
+	"isOnSale": true,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
