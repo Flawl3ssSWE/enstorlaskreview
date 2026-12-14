@@ -1,7 +1,8 @@
+import { building } from '$app/env';
 import { error } from '@sveltejs/kit';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { loadReviews, reviewImageDirectory } from '#lib/server/content.js';
+import { loadReviews, reviewImageDirectory } from '#lib/server/published-reviews.js';
 import { createImageVariant, REVIEW_IMAGE_VARIANTS } from '#lib/server/image-variants.js';
 import type { EntryGenerator, RequestHandler } from './$types';
 
@@ -26,7 +27,10 @@ export const GET: RequestHandler = async ({ params }) => {
 		? resolve(process.env.REVIEW_STATIC_DIR ?? 'static', 'logo.png')
 		: join(reviewImageDirectory(), params.filename);
 	const width = params.variant === 'preview.webp' ? 32 : Number.parseInt(params.variant, 10);
-	return new Response(new Uint8Array(await createImageVariant(await readFile(path), width)), {
+	const cacheDir =
+		building && !process.env.REVIEW_CONTENT_DIR ? 'node_modules/.cache/review-variants' : undefined;
+	const variant = await createImageVariant(await readFile(path), width, cacheDir);
+	return new Response(new Uint8Array(variant), {
 		headers: { 'content-type': 'image/webp' }
 	});
 };

@@ -57,7 +57,7 @@ describe('CI trust boundary', () => {
 							: { contents: 'read' }
 					);
 				for (const step of job.steps) {
-					if (step.uses) expect(step.uses).toMatch(/^[\w-]+\/[\w-]+@[a-f0-9]{40}$/);
+					if (step.uses) expect(step.uses).toMatch(/^[\w-]+\/[\w-]+(?:\/[\w-]+)*@[a-f0-9]{40}$/);
 					if (step.uses?.startsWith('actions/checkout@'))
 						expect(step.with?.['persist-credentials']).toBe(false);
 					if (step.run) expect(step.run).not.toMatch(/\$\{\{\s*github\.event\./);
@@ -74,21 +74,39 @@ describe('CI trust boundary', () => {
 			steps.find((step) => step.uses?.startsWith('actions/checkout@'))?.with?.['fetch-depth']
 		).toBe(0);
 		expect(steps.some((step) => step.run === 'node scripts/review-changes.ts')).toBe(true);
+		const full = "steps.changes.outputs.review_additions != 'true'";
+		const checks = steps.find((step) => step.run?.includes('pnpm lint'))!;
+		expect(checks.if).toBe(full);
 		for (const command of [
 			'pnpm lint',
 			'pnpm check',
 			'pnpm test:unit --run --coverage',
-			'pnpm exec playwright install --with-deps chromium',
-			'pnpm test:integration'
+			'pnpm exec playwright install --with-deps chromium'
 		])
-			expect(steps.find((step) => step.run === command)?.if).toBe(
-				"steps.changes.outputs.review_additions != 'true'"
-			);
+			expect(checks.run?.split('\n')).toContain(command + ' &');
+		expect(steps.find((step) => step.run === 'pnpm test:integration')?.if).toBe(full);
 		for (const command of ['pnpm install --frozen-lockfile', 'pnpm build'])
 			expect(steps.find((step) => step.run === command)).not.toHaveProperty('if');
 		expect(steps.find((step) => step.run?.startsWith('pnpm audit'))).not.toHaveProperty('if');
 		expect(steps.some((step) => step.run === 'pnpm validate:content')).toBe(false);
 	});
+	it('restores image variants for production and only saves them from main', () => {
+		const { build, deploy } = workflows.find((workflow) => workflow.jobs.deploy)!.jobs;
+		const restore = build.steps.findIndex((step) =>
+			step.uses?.startsWith('actions/cache/restore@')
+		);
+		const save = build.steps.findIndex((step) => step.uses?.startsWith('actions/cache/save@'));
+		const production = build.steps.findIndex((step) => step.run === 'pnpm build');
+		expect(restore).toBeGreaterThan(
+			build.steps.findIndex((step) => step.run === 'pnpm test:integration')
+		);
+		expect(restore).toBeLessThan(production);
+		expect(save).toBeGreaterThan(production);
+		expect(build.steps[save].if).toBe(deploy.if + " && steps.variants.outputs.cache-hit != 'true'");
+		for (const index of [restore, save])
+			expect(build.steps[index].with?.path).toBe('node_modules/.cache/review-variants');
+	});
+
 	it('reevaluates automerge policy for new commits and changes to auto-merge state', () => {
 		const workflow = workflows.find((workflow) => workflow.jobs['review-automerge-policy'])!;
 		expect(workflow.on).not.toHaveProperty('pull_request.paths');

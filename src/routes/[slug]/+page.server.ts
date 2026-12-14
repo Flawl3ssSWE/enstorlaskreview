@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { loadReviews } from '#lib/server/content.js';
+import { loadReviews } from '#lib/server/published-reviews.js';
 import { relatedSodaReviews } from '#lib/content/related.js';
 import { reviewDisplayName } from '#lib/content/soda.js';
 import { reviewHistoryUrl } from '#lib/site.js';

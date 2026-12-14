@@ -13,6 +13,7 @@ export default defineConfig({
 			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}`, relative: false },
 			files: { assets: process.env.REVIEW_STATIC_DIR ?? 'static' },
 			prerender: {
+				concurrency: 4,
 				handleUnseenRoutes: ({ routes }) => {
 					const isEmpty = !readdirSync(process.env.REVIEW_CONTENT_DIR ?? 'content/reviews').some(
 						(name) => name.endsWith('.json')

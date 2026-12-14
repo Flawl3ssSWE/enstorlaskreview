@@ -1,5 +1,6 @@
 import { fillRating, fillTasting, openEditorTools } from './review-editor-helpers';
 import { expect, test, type Page } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import fixture from './fixtures/content/testsoda.json' with { type: 'json' };
 
@@ -15,9 +16,29 @@ async function mockGitHub(
 		executable?: boolean;
 		trusted?: boolean;
 		failAutoMerge?: boolean;
+		additionalReviews?: number;
+		sharedImage?: boolean;
 	} = {}
 ) {
 	const writes: { path: string; body: Record<string, unknown> }[] = [];
+	const reviewReads: string[] = [];
+	const gitBlobSha = (bytes: Buffer) =>
+		createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+	const fixtureBytes = options.stale
+		? Buffer.from(JSON.stringify({ ...fixture, description: 'Ändrat på GitHub' }))
+		: await readFile('tests/fixtures/content/testsoda.json');
+	const reviews = new Map([
+		[gitBlobSha(fixtureBytes), { slug: fixture.slug, bytes: fixtureBytes }]
+	]);
+	if (options.sharedImage) {
+		const bytes = await readFile('tests/fixtures/content/schemalagd-testlask.json');
+		reviews.set(gitBlobSha(bytes), { slug: 'schemalagd-testlask', bytes });
+	}
+	for (let i = 0; i < (options.additionalReviews ?? 0); i++) {
+		const slug = `extra-testlask-${i}`;
+		const bytes = Buffer.from(JSON.stringify({ ...fixture, slug }));
+		reviews.set(gitBlobSha(bytes), { slug, bytes });
+	}
 	let branchExists = false;
 	let prExists = false;
 	let failPr = options.failPr;
@@ -100,12 +121,12 @@ async function mockGitHub(
 			return respond({
 				truncated: false,
 				tree: [
-					{
-						path: 'content/reviews/testsoda.json',
+					...Array.from(reviews, ([sha, { slug }]) => ({
+						path: `content/reviews/${slug}.json`,
 						type: 'blob',
 						mode: options.executable ? '100755' : '100644',
-						sha: 'fixture'
-					},
+						sha
+					})),
 					{
 						path: 'content/reviews/images/test-bar.png',
 						type: 'blob',
@@ -114,16 +135,14 @@ async function mockGitHub(
 					}
 				]
 			});
-		if (path.endsWith('/git/blobs/fixture'))
+		const record = reviews.get(path.split('/').at(-1) ?? '');
+		if (!body && path.includes('/git/blobs/') && record) {
+			reviewReads.push(record.slug);
 			return respond({
 				encoding: 'base64',
-				content: Buffer.from(
-					JSON.stringify({
-						...fixture,
-						...(options.stale ? { description: 'Ändrat på GitHub' } : {})
-					})
-				).toString('base64')
+				content: record.bytes.toString('base64')
 			});
+		}
 		if (path.endsWith('/git/blobs/image'))
 			return respond({
 				encoding: 'base64',
@@ -158,7 +177,7 @@ async function mockGitHub(
 		}
 		throw new Error(`Unexpected GitHub request: ${path}`);
 	});
-	return writes;
+	return { writes, reviewReads };
 }
 
 async function fillReview(page: Page, wizard: boolean) {
@@ -200,7 +219,7 @@ for (const wizard of [false, true]) {
 	}) => {
 		const errors: string[] = [];
 		page.on('pageerror', (error) => errors.push(error.message));
-		const writes = await mockGitHub(page);
+		const { writes, reviewReads } = await mockGitHub(page, { additionalReviews: 60 });
 		await fillReview(page, wizard);
 		await connect(page);
 		await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
@@ -208,6 +227,7 @@ for (const wizard of [false, true]) {
 			'href',
 			prUrl
 		);
+		expect(reviewReads).toEqual([]);
 		const tree = writes.find((item) => item.path.endsWith('/git/trees'))!.body;
 		expect(tree.base_tree).toBe('base-tree');
 		expect(tree.tree).toHaveLength(2);
@@ -239,7 +259,7 @@ for (const wizard of [false, true]) {
 }
 
 test('failed PR submission preserves form and retries the same branch', async ({ page }) => {
-	const writes = await mockGitHub(page, { failPr: true });
+	const { writes } = await mockGitHub(page, { failPr: true });
 	await fillReview(page, false);
 	await connect(page);
 	await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
@@ -263,7 +283,7 @@ test('failed PR submission preserves form and retries the same branch', async ({
 });
 
 test('invalid credentials leave downloads available', async ({ page }) => {
-	const writes = await mockGitHub(page, { rejectAuth: true });
+	const { writes } = await mockGitHub(page, { rejectAuth: true });
 	await fillReview(page, false);
 	await page.getByLabel('GitHub-token', { exact: true }).fill(token);
 	await page.getByRole('button', { name: 'Anslut till GitHub', exact: true }).click();
@@ -282,7 +302,11 @@ test('invalid credentials leave downloads available', async ({ page }) => {
 });
 
 test('published edits retain images and stale edits are blocked', async ({ page }) => {
-	const writes = await mockGitHub(page, { stale: true, executable: true });
+	const { writes, reviewReads } = await mockGitHub(page, {
+		stale: true,
+		executable: true,
+		additionalReviews: 60
+	});
 	await page.goto('skapa/');
 	await openEditorTools(page);
 	await page.getByRole('button', { name: 'Visa hela formuläret', exact: true }).click();
@@ -294,9 +318,34 @@ test('published edits retain images and stale edits are blocked', async ({ page 
 	await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('ändrats eller tagits bort');
 	expect(writes).toHaveLength(0);
-	await mockGitHub(page, { executable: true });
+	expect(reviewReads).toEqual(['testsoda']);
+	const retry = await mockGitHub(page, { executable: true, additionalReviews: 60 });
 	await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
 	await expect(page.getByRole('link', { name: 'Öppna PR', exact: true })).toBeVisible();
+	expect(retry.reviewReads).toEqual(['testsoda']);
+});
+
+test('image replacement uses the build index to preserve an image shared by a scheduled review', async ({
+	page
+}) => {
+	const { writes, reviewReads } = await mockGitHub(page, { sharedImage: true });
+	await page.goto('skapa/');
+	await openEditorTools(page);
+	await page.getByRole('button', { name: 'Visa hela formuläret', exact: true }).click();
+	await page.getByLabel('Redigera en befintlig recension').selectOption('testsoda');
+	await page
+		.getByLabel('Bild till recensionen')
+		.setInputFiles('tests/fixtures/images/test-bar.png');
+	await expect(page.getByText('Komprimerad bild:')).toBeVisible();
+	await connect(page);
+	await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
+	await expect(page.getByRole('link', { name: 'Öppna PR', exact: true })).toBeVisible();
+	expect(reviewReads).toEqual(['testsoda']);
+	const tree = writes.find((item) => item.path.endsWith('/git/trees'))!.body;
+	expect(tree.tree).toHaveLength(2);
+	expect(tree.tree).not.toContainEqual(
+		expect.objectContaining({ path: 'content/reviews/images/test-bar.png' })
+	);
 });
 
 for (const wizard of [false, true]) {
@@ -324,7 +373,10 @@ for (const wizard of [false, true]) {
 test('imports and reloads a current GitHub review before deployment without losing conflict protection', async ({
 	page
 }) => {
-	const writes = await mockGitHub(page, { stale: true });
+	const { writes, reviewReads } = await mockGitHub(page, {
+		stale: true,
+		additionalReviews: 60
+	});
 	await page.goto('skapa/');
 	await openEditorTools(page);
 	await page.getByRole('button', { name: 'Visa hela formuläret', exact: true }).click();
@@ -338,6 +390,7 @@ test('imports and reloads a current GitHub review before deployment without losi
 	await connect(page);
 	await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('ändrats eller tagits bort');
+	expect(reviewReads.splice(0)).toEqual(['testsoda']);
 	await page
 		.getByRole('button', { name: 'Ladda aktuell recension från GitHub', exact: true })
 		.click();
@@ -345,9 +398,11 @@ test('imports and reloads a current GitHub review before deployment without losi
 		page.getByText('Den aktuella recensionen från GitHub är inläst.', { exact: false })
 	).toBeVisible();
 	await expect(page.getByLabel('Fri text')).toHaveValue('Ändrat på GitHub');
+	expect(reviewReads.splice(0)).toEqual(['testsoda']);
 	await page.getByLabel('Fri text').fill('Min ändring efter inläsningen');
 	await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();
 	await expect(page.getByRole('link', { name: 'Öppna PR', exact: true })).toBeVisible();
+	expect(reviewReads).toEqual(['testsoda']);
 	const exported = JSON.parse(
 		writes.find((item) => item.body.encoding === 'utf-8')!.body.content as string
 	);
@@ -362,7 +417,7 @@ for (const wizard of [false, true]) {
 	test(`${wizard ? 'wizard' : 'full form'} blocks PR writes without repurchase potential`, async ({
 		page
 	}) => {
-		const writes = await mockGitHub(page);
+		const { writes } = await mockGitHub(page);
 		await fillReview(page, wizard);
 		if (wizard) await page.getByRole('button', { name: '3. Smak', exact: true }).click();
 		await page.locator('#repurchase-potential').selectOption('');
@@ -384,7 +439,7 @@ for (const failAutoMerge of [false, true]) {
 	test(`trusted new-review automerge preserves the PR and retries: ${failAutoMerge}`, async ({
 		page
 	}) => {
-		const writes = await mockGitHub(page, { trusted: true, failAutoMerge });
+		const { writes } = await mockGitHub(page, { trusted: true, failAutoMerge });
 		await fillReview(page, false);
 		await connect(page, 'Flawl3ssSWE');
 		await page.getByRole('button', { name: 'Skicka som PR', exact: true }).click();

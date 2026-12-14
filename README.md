@@ -153,8 +153,9 @@ The included workflow targets `https://Flawl3ssSWE.github.io/enstorlaskreview/` 
 2. Configure the `github-pages` environment to accept deployment only from `main`.
 3. Protect `main`: require pull requests and the `build`, `dependency-review`, and `review-automerge-policy` checks from GitHub Actions, require branches to be up to date before merging, prevent bypassing required checks (including by administrators), block force pushes/deletion, and require CODEOWNER review for sensitive files. Plain review additions must not require a human approval if they should publish unattended. CODEOWNERS alone does not enforce review. Maintainers should enable 2FA/passkeys and restrict write access.
 4. Under **Settings → General → Pull Requests**, enable **Allow squash merging** and **Allow auto-merge** only after the required checks are enforced. The editor requests auto-merge only for new additions from `Flawl3ssSWE`; GitHub still enforces checks and required approvals. The policy check rejects enabled auto-merge for edits, code changes, or other authors; disable auto-merge to merge such PRs manually. PRs opened outside the editor are not opted in automatically.
-5. Enable Dependabot alerts/security updates and secret scanning/push protection where available. Dependency review requires a public repository or the applicable private-repository security entitlement.
-6. Merge the migration only after content acceptance. GitHub Actions deploys automatically; this local implementation does not change repository settings or publish anything.
+5. Enable **Automatically delete head branches** under **Settings → General → Pull Requests** to clean up eligible branches after manual or automatic merges. This repository-wide setting requires administrator access. Branch protection and repository rules can prevent deletion.
+6. Enable Dependabot alerts/security updates and secret scanning/push protection where available. Dependency review requires a public repository or the applicable private-repository security entitlement.
+7. Merge the migration only after content acceptance. GitHub Actions deploys automatically; this local implementation does not change repository settings or publish anything.
 
 ### New-review CI fast path
 
@@ -169,6 +170,17 @@ and manual workflow runs use full verification. The classifier compares the comp
 or the complete push before/after range. Required workflows are never skipped by path filters.
 Browser tests build fictional fixtures, so they do not verify a newly submitted review's rendering;
 the production build remains required on both paths. Production output is rebuilt after browser tests.
+
+During prerendering, each build process shares one validated collection across up to four concurrent
+requests. Development reads the files on each request. Production builds reuse generated WebP files
+in `node_modules/.cache/review-variants`. Each entry depends on the source bytes, transform settings
+and Sharp versions. Bump the transform version in `image-variants.ts` when changing the pipeline
+outside those settings. Missing or damaged entries are regenerated. Only builds on `main` save the
+Actions cache. Fixture builds bypass it, and only the requested variants enter the Pages artifact.
+
+Full CI runs lint, type checking, unit coverage and Chromium installation concurrently. All four must
+succeed before Playwright runs with two workers. Use `pnpm test:integration --workers=1` to debug
+serially.
 
 For a custom domain or an account-level Pages site, change workflow `BASE_PATH` to an empty string and configure the domain in Pages settings. For a renamed repository, update the base path and `src/lib/site.ts` history destination. Local testing of the project path:
 

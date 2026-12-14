@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { loadReviews } from '#lib/server/content.js';
+import { loadReviews } from '#lib/server/published-reviews.js';
 import { reviewHistoryUrl } from '#lib/site.js';
 import type { EntryGenerator, PageServerLoad } from './$types';
 export const entries: EntryGenerator = async () =>

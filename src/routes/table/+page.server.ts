@@ -1,4 +1,4 @@
-import { loadReviews } from '#lib/server/content.js';
+import { loadReviews } from '#lib/server/published-reviews.js';
 import { reviewOverview } from '#lib/content/review-overview.js';
 import { validateReview } from '#lib/content/validation.js';
 import demo from '#lib/server/demo-lask.json';

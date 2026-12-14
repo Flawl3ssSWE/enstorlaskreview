@@ -882,7 +882,8 @@
 				(message) => {
 					if (generation === githubGeneration) publicationProgress = message;
 				},
-				githubAccount
+				githubAccount,
+				data.imageReferences
 			);
 			if (generation === githubGeneration) {
 				publicationUrl = url;

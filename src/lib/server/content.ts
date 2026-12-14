@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { readFile, readdir, lstat, realpath } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
 import { validateReview } from '../content/validation.ts';
 import type { PublicReview } from '../types/bar-review.ts';
+import type { ReviewImageReference } from '../types/review-editor.ts';
 
 export function imageSignatureMatches(bytes: Uint8Array, filename: string): boolean {
 	const extension = extname(filename);
@@ -22,12 +24,19 @@ export function reviewImageDirectory(
 	return resolve(process.env.REVIEW_CONTENT_IMAGE_DIR ?? join(contentDirectory, 'images'));
 }
 
+export async function loadReviews(contentDirectory?: string, imageDirectory?: string) {
+	const { reviews } = await loadReviewCollection(contentDirectory, imageDirectory, false);
+	return reviews;
+}
+
 /** Reads files only during development/build; the deployed site needs no filesystem API. */
-export async function loadReviews(
+export async function loadReviewCollection(
 	contentDirectory = resolve(process.env.REVIEW_CONTENT_DIR ?? 'content/reviews'),
-	imageDirectory = reviewImageDirectory(contentDirectory)
-): Promise<PublicReview[]> {
+	imageDirectory = reviewImageDirectory(contentDirectory),
+	includeImageReferences = true
+) {
 	const reviews: PublicReview[] = [];
+	const imageReferences: ReviewImageReference[] = [];
 	const slugs = new Set<string>();
 	const entries = await readdir(contentDirectory, { withFileTypes: true });
 	for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
@@ -35,10 +44,8 @@ export async function loadReviews(
 		if (entry.name === 'images' && entry.isDirectory()) continue;
 		if (!entry.isFile() || !entry.name.endsWith('.json'))
 			throw new Error(`Otillåten innehållsfil: ${entry.name}`);
-		const review = validateReview(
-			JSON.parse(await readFile(join(contentDirectory, entry.name), 'utf8')),
-			entry.name
-		);
+		const bytes = await readFile(join(contentDirectory, entry.name));
+		const review = validateReview(JSON.parse(bytes.toString('utf8')), entry.name);
 		const slugKey = review.slug.toLowerCase();
 		if (slugs.has(slugKey)) throw new Error(`Duplicerad slug: ${review.slug}`);
 		slugs.add(slugKey);
@@ -55,6 +62,11 @@ export async function loadReviews(
 		if (!imageSignatureMatches(await readFile(imagePath), review.image))
 			throw new Error(`Bildens innehåll motsvarar inte filtypen: ${review.image}`);
 		reviews.push(review);
+		if (includeImageReferences) {
+			// Git hashes a blob header followed by the exact file bytes.
+			const sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+			imageReferences.push({ filename: entry.name, sha, image: review.image });
+		}
 	}
 	// Every image shipped by Pages is public, even if no review references it.
 	const referenced = new Set(reviews.map((review) => review.image));
@@ -63,11 +75,11 @@ export async function loadReviews(
 		images = await readdir(imageDirectory, { withFileTypes: true });
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== 'ENOENT' || reviews.length > 0) throw error;
-		return reviews;
+		return { reviews, imageReferences };
 	}
 	for (const image of images) {
 		if (!image.isFile() || !referenced.has(image.name))
 			throw new Error(`Orefererad eller otillåten offentlig bild: ${image.name}`);
 	}
-	return reviews;
+	return { reviews, imageReferences };
 }

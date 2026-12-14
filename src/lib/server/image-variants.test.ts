@@ -1,3 +1,6 @@
+import { mkdtemp, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { createImageVariant } from './image-variants';
@@ -29,6 +32,31 @@ describe('build-generated image variants', () => {
 			height: 8,
 			hasAlpha: true
 		});
+	});
+
+	it('reuses variants by source and size and repairs damaged entries', async ({
+		onTestFinished
+	}) => {
+		const dir = await mkdtemp(join(tmpdir(), 'review-variants-'));
+		onTestFinished(() => rm(dir, { recursive: true, force: true }));
+		const source = (background: string) =>
+			sharp({
+				create: { width: 100, height: 80, channels: 3, background }
+			})
+				.png()
+				.toBuffer();
+		const red = await source('red');
+		const preview = await createImageVariant(red, 32, dir);
+		const [entry] = await readdir(dir);
+		const path = join(dir, entry);
+		await utimes(path, 1, 1);
+		expect(await createImageVariant(red, 32, dir)).toEqual(preview);
+		expect((await stat(path)).mtimeMs).toBe(1000);
+		await writeFile(path, 'broken');
+		expect(await createImageVariant(red, 32, dir)).toEqual(preview);
+		expect(await createImageVariant(red, 480, dir)).not.toEqual(preview);
+		expect(await createImageVariant(await source('blue'), 32, dir)).not.toEqual(preview);
+		expect(await readdir(dir)).toHaveLength(3);
 	});
 
 	it('rejects invalid image content', async () => {
