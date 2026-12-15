@@ -1,0 +1,30 @@
+{
+	"title": "Vintersaga",
+	"sodaId": "ikea-vintersaga",
+	"slug": "ikea-vintersaga-anton",
+	"image": "ikea-vintersaga-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-15T19:35:03.007Z",
+	"updatedAt": "2026-12-15T19:35:03.007Z",
+	"author": "Anton",
+	"description": "Finns nog inte speciellt mycket positivt att säga om IKEAs \"julmust\", har en smak som påminner lite om julmust som har humle i sig, med lite blommiga toner men smaken på drycken överlag är för svag för att göra det gott. Kolsyran är frånvarande på en nivå så man kan tro att flaskan hade varit öppnad i en dag innan jag drack den. Detta till ett pris man ändå får säga är i den högre delen av spektrat speciellt då IKEA ändå får räknas som ett företag som inte behöver tänka allt för mycket på marginalerna till skillnad från alla mikrobryggeri som sysslar med julmust och ändå tar samma peng.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 1, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 4, "aftertaste": 3, "mouthfeel": 2 },
+		"extras": { "value": 3, "name": 3, "packaging": 2 }
+	},
+	"container": "Flaska",
+	"volumeMl": 500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.3,
+	"beerBrand": "IKEA",
+	"beerPriceKr": 18,
+	"imageFocusX": 50,
+	"imageFocusY": 73.32363295485604,
+	"imageZoom": 1
+}
