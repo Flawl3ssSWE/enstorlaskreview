@@ -1,0 +1,29 @@
+{
+	"title": "Julmust Extra Smak",
+	"sodaId": "train-station-brewery-julmust-extra-smak",
+	"slug": "train-station-brewery-julmust-extra-smak-anton",
+	"image": "train-station-brewery-julmust-extra-smak-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-16T21:04:48.478Z",
+	"updatedAt": "2026-12-16T21:04:48.478Z",
+	"author": "Anton",
+	"description": "Det första som slår en när man öppnar flasken är att det doftar julmust men också något annat, först tyckte jag det var typ lite metalliskt men sen såg jag på etiketten att det stod att den även hade granskott och enbär i sig, och ja det är precis vad det luktar. En god julmust som är ovanligt fyllig och med en len och god eftersmak. Smaken är julmust med lite grantoner, vilket faktiskt är trevligt. Jag är väldigt traditionell med vad jag tycker julmust ska smaka men den här kombon var ändå väldigt bra!\n\nDenna julmusten är inte bara extra smakrik som det står på framsidan, den är även extra sportdryckig med ett kolhydrat innehåll på 12 g/100 ml, rekord för julmust än så länge!",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 4, "acidity": 1, "carbonation": 2, "body": 3, "bitterness": 1 },
+		"ratings": { "taste": 4, "balance": 5, "aftertaste": 4, "mouthfeel": 5 },
+		"extras": { "value": 1, "name": 5, "packaging": 5 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 12,
+	"beerBrand": "Train Station Brewery",
+	"beerPriceKr": 24,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
