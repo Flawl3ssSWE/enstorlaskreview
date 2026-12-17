@@ -1,0 +1,30 @@
+{
+	"title": "Julmust",
+	"sodaId": "grebbestad-bryggeri-julmust",
+	"slug": "grebbestad-bryggeri-julmust-anton",
+	"image": "grebbestad-bryggeri-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-17T21:49:28.846Z",
+	"updatedAt": "2026-12-17T21:49:28.846Z",
+	"author": "Anton",
+	"description": "Sällan jag tycker en dryck är för kolsyrad, men tror vi har ett exempel här. Smaken är som klassisk julmust, kanske lite svag, men är verkligen inget fel på den. Hade gärna sett att eftersmaken hade legat kvar lite längre.\n\nHar nog ett av de coolaste/dummaste sätten jag sätt för att ange utgångsdatum på, de har 1-12, samt  27-29 ståendes på baksidan av flaskan och sen för att ange datumet så har de tagit väck den del av etiketten som den går ut, så typ på denna så saknades halva månad 10 och 27, alltså går den ut oktober 2027. Största frågan som detta skapar är ju vilken dag i månaden den går ut...\n\nÄlskar också hur de casually dedikerat typ 30% av sin etiketten på \"framsidan\" för att berätta att de har en ny etikett i år. Underbart!",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 5, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 5, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 4, "name": 5, "packaging": 5 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.8,
+	"beerBrand": "Grebbestad Bryggeri",
+	"beerPriceKr": 16,
+	"imageFocusX": 50,
+	"imageFocusY": 71.18560524098032,
+	"imageZoom": 1
+}
