@@ -1,0 +1,31 @@
+{
+	"title": "Guava",
+	"sodaId": "ice-drink-guava",
+	"slug": "ice-drink-guava-anton",
+	"image": "ice-drink-guava-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-17T13:20:01.475Z",
+	"updatedAt": "2026-12-17T13:20:01.475Z",
+	"author": "Anton",
+	"description": "Väldigt söt dryck som smakar fruktigt, har aldrig ätit en guava frukt så kan inte säga ifall den motsvarar den.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 4, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 3, "aftertaste": 4, "mouthfeel": 5 },
+		"extras": { "value": 3, "name": 3, "packaging": 3 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 11,
+	"beerBrand": "Ice Drink",
+	"beerPriceKr": 20,
+	"isKioskPrice": true,
+	"imageFocusX": 0,
+	"imageFocusY": 81.82957393483709,
+	"imageZoom": 1.1
+}
