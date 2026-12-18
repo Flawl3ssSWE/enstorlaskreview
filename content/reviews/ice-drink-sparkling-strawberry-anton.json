@@ -1,0 +1,30 @@
+{
+	"title": "Sparkling Strawberry",
+	"sodaId": "ice-drink-sparkling-strawberry",
+	"slug": "ice-drink-sparkling-strawberry-anton",
+	"image": "ice-drink-sparkling-strawberry-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-18T13:29:00.242Z",
+	"updatedAt": "2026-12-18T13:29:00.242Z",
+	"author": "Anton",
+	"description": "Det här var sött, för sött nästan. Smakar den här klassiska fejk jordgubbssmaken, lite åt smultronhållet nästan.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 4, "acidity": 1, "carbonation": 4, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 3, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 3, "name": 4, "packaging": 4 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 11,
+	"beerBrand": "Ice Drink",
+	"beerPriceKr": 20,
+	"imageFocusX": 50,
+	"imageFocusY": 26.02339181286555,
+	"imageZoom": 1
+}
