@@ -1,0 +1,30 @@
+{
+	"title": "Julmust Apelsin",
+	"sodaId": "hammars-bryggeri-julmust-apelsin",
+	"slug": "hammars-bryggeri-julmust-apelsin-anton",
+	"image": "hammars-bryggeri-julmust-apelsin-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-18T21:25:52.257Z",
+	"updatedAt": "2026-12-18T21:25:52.257Z",
+	"author": "Anton",
+	"description": "Ändå tämligen förvånad över hur bra apelsinsmaken gick hand i hand med julmustsmaken, apelsinsmaken är inte sur utan söt och god. Jag hade dock sett den mer som en apelsinig dryck än en julmust, då apelsinsmaken är väldigt tydlig.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 4, "balance": 4, "aftertaste": 5, "mouthfeel": 5 },
+		"extras": { "value": 3, "name": 5, "packaging": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Hammars Bryggeri",
+	"beerPriceKr": 16,
+	"imageFocusX": 50,
+	"imageFocusY": 62.05052856801203,
+	"imageZoom": 1
+}
