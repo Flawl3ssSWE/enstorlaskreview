@@ -1,0 +1,30 @@
+{
+	"title": "Julmust Kardemumma",
+	"sodaId": "hammars-bryggeri-julmust-kardemumma",
+	"slug": "hammars-bryggeri-julmust-kardemumma-anton",
+	"image": "hammars-bryggeri-julmust-kardemumma-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-19T22:11:48.511Z",
+	"updatedAt": "2026-12-19T22:11:48.511Z",
+	"author": "Anton",
+	"description": "Julmust med kardemumma var en spännande idé, det funkar men det är inte heller något lika fantastiskt. Påminner lite om en vaniljläsk/semla, samtidigt som den är lite krämigare än en vanlig julmust",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 3, "body": 3, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 5, "mouthfeel": 4 },
+		"extras": { "value": 3, "name": 5, "packaging": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.4,
+	"beerBrand": "Hammars Bryggeri",
+	"beerPriceKr": 16,
+	"imageFocusX": 50,
+	"imageFocusY": 56.41399416909621,
+	"imageZoom": 1
+}
