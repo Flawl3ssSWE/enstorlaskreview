@@ -1,0 +1,31 @@
+{
+	"title": "Julmust",
+	"sodaId": "zeunerts-julmust",
+	"slug": "zeunerts-julmust-anton",
+	"image": "zeunerts-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-20T22:57:42.255Z",
+	"publishOn": "2026-12-23",
+	"updatedAt": "2026-12-20T22:57:42.255Z",
+	"author": "Anton",
+	"description": "En del älskar Zeunerts Julmust och tycker den är bäst, det gör inte jag. Jag tycker den smakar lite kaffeaktigt och eventuellt lite mörk choklad. Men då jag inte är något fan av kaffe så faller den mig inte i smaken. Den är dock väldigt smakrik och eftersmaken ligger kvar en trevlig mängd tid.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 2, "carbonation": 3, "body": 2, "bitterness": 2 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 4, "name": 5, "packaging": 5 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 500,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.6,
+	"beerBrand": "Zeunerts",
+	"beerPriceKr": 12.8,
+	"imageFocusX": 50,
+	"imageFocusY": 62.63361894702077,
+	"imageZoom": 1
+}
