@@ -1,0 +1,30 @@
+{
+	"title": "1911 ́s Julmust Original",
+	"sodaId": "herrljunga-1911-s-julmust-original",
+	"slug": "herrljunga-1911-s-julmust-original-anton",
+	"image": "herrljunga-1911-s-julmust-original-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-20T21:08:13.718Z",
+	"updatedAt": "2026-12-20T21:08:13.718Z",
+	"author": "Anton",
+	"description": "Inte så mycket annat att säga än att den är faktiskt rätt så smaklös, börjar nog bli dags att ändra på deras recept från 1911.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 1, "balance": 4, "aftertaste": 3, "mouthfeel": 2 },
+		"extras": { "value": 5, "name": 4, "packaging": 3 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1000,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9.3,
+	"beerBrand": "Herrljunga",
+	"beerPriceKr": 15,
+	"imageFocusX": 50,
+	"imageFocusY": 63.02235772936407,
+	"imageZoom": 1
+}
