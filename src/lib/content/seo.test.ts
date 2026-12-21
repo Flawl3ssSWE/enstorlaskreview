@@ -114,12 +114,13 @@ describe('crawler discovery', () => {
 		(base) => {
 			const xml = serializeSitemap([soda, legacy], base);
 			const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-			expect(urls).toHaveLength(6);
+			expect(urls).toHaveLength(7);
 			for (const path of [
 				'',
 				'about/',
 				'karta/',
 				'statistik/',
+				'utmarkelser/',
 				`${soda.slug}/`,
 				`${legacy.slug}/`
 			]) {
@@ -137,7 +138,7 @@ describe('crawler discovery', () => {
 
 	it('produces a valid sitemap without any reviews', () => {
 		const xml = serializeSitemap([], '');
-		expect([...xml.matchAll(/<url>/g)]).toHaveLength(4);
+		expect([...xml.matchAll(/<url>/g)]).toHaveLength(5);
 		expect(xml).not.toContain('lastmod');
 	});
 });

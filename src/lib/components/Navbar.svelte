@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
+	import Trophy from '@lucide/svelte/icons/trophy';
 	import House from '@lucide/svelte/icons/house';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import ChartBar from '@lucide/svelte/icons/chart-line';
@@ -19,6 +20,7 @@
 	const publicLinks = [
 		{ route: '/', label: 'Hem', icon: House },
 		{ route: '/karta', label: 'Karta', icon: Map },
+		{ route: '/utmarkelser', label: 'Utmärkelser', icon: Trophy },
 		{ route: '/statistik', label: 'Statistik', icon: ChartBar },
 		{ route: '/about', label: 'FAQ', icon: CircleHelp }
 	] as const;
@@ -141,7 +143,7 @@
 					<a
 						href={link.href}
 						aria-current={active ? 'page' : undefined}
-						class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 transition-colors {active
+						class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-3 transition-colors {active
 							? ACTIVE
 							: REST}"
 					>

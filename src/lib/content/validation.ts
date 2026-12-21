@@ -24,6 +24,7 @@ const RESERVED_SLUGS = new Set([
 	'skapa',
 	'karta',
 	'statistik',
+	'utmarkelser',
 	'admin',
 	'table',
 	'login',
