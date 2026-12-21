@@ -10,6 +10,7 @@ const prUrl = 'https://github.com/Flawl3ssSWE/enstorlaskreview/pull/123';
 async function mockGitHub(
 	page: Page,
 	options: {
+		expiration?: string;
 		rejectAuth?: boolean;
 		failPr?: boolean;
 		stale?: boolean;
@@ -49,6 +50,12 @@ async function mockGitHub(
 		const request = route.request();
 		const path = new URL(request.url()).pathname;
 		const headers = {
+			...(options.expiration && path === '/user'
+				? {
+						'Access-Control-Expose-Headers': 'GitHub-Authentication-Token-Expiration',
+						'GitHub-Authentication-Token-Expiration': options.expiration
+					}
+				: {}),
 			'access-control-allow-origin': '*',
 			'access-control-allow-methods': 'GET, POST, OPTIONS',
 			'access-control-allow-headers': 'authorization, content-type, accept, x-github-api-version'
@@ -66,7 +73,7 @@ async function mockGitHub(
 		}
 		if (path === '/user')
 			return respond(
-				{ login: options.trusted ? 'Flawl3ssSWE' : 'TestReviewer' },
+				{ login: options.trusted ? 'Flawl3ssSWE' : 'TestReviewer', name: 'Lisa Svensson' },
 				options.rejectAuth ? 401 : 200
 			);
 		if (path.endsWith('/pulls/123'))
@@ -213,6 +220,25 @@ async function connect(page: Page, account = 'TestReviewer') {
 	await expect(page.getByText('Ansluten som')).toContainText(account);
 }
 
+for (const trusted of [true, false]) {
+	test(`first step uses ${trusted ? 'Anton for Flawl3ssSWE' : 'the GitHub first name'} for new reviews only`, async ({
+		page
+	}) => {
+		await mockGitHub(page, { trusted });
+		await page.goto('skapa/');
+		await connect(page, trusted ? 'Flawl3ssSWE' : 'TestReviewer');
+		await page.getByRole('button', { name: '2. Data', exact: true }).click();
+		const author = page.getByLabel('Författare', { exact: true });
+		await expect(author).toHaveValue(trusted ? 'Anton' : 'Lisa');
+		await openEditorTools(page);
+		await page.getByLabel('Redigera en befintlig recension').selectOption('testsoda');
+		await page.getByRole('button', { name: '2. Data', exact: true }).click();
+		await expect(author).toHaveValue(fixture.author);
+		await page.getByLabel('Redigera en befintlig recension').selectOption('');
+		await page.getByRole('button', { name: '2. Data', exact: true }).click();
+		await expect(author).toHaveValue(trusted ? 'Anton' : 'Lisa');
+	});
+}
 for (const wizard of [false, true]) {
 	test(`${wizard ? 'wizard' : 'editor'} submits a PR and keeps credentials transient`, async ({
 		page
@@ -462,3 +488,150 @@ for (const failAutoMerge of [false, true]) {
 		});
 	});
 }
+
+test('saved credentials require a passphrase after reload and are erased on disconnect', async ({
+	page
+}) => {
+	await mockGitHub(page);
+	await page.goto('skapa/');
+	const phrase = 'fake passphrase for testing';
+	const input = page.getByLabel('Lösenfras för GitHub-nyckeln');
+	await page.getByLabel('Spara med lösenfras').check();
+	await input.fill(phrase);
+	await connect(page);
+	const storage = await page.evaluate(() => JSON.stringify(localStorage));
+	expect(storage).toContain('soda-github-v1');
+	expect(storage).not.toContain(token);
+	expect(storage).not.toContain(phrase);
+	await page.reload();
+	await input.fill('wrong');
+	const unlock = page.getByRole('button', { name: 'Lås upp och anslut' });
+	await unlock.click();
+	await expect(page.getByText(/Kunde inte låsa upp/)).toBeVisible();
+	await input.fill(phrase);
+	await unlock.click();
+	await expect(page.getByText('Ansluten som')).toContainText('TestReviewer');
+	await page.getByRole('button', { name: 'Koppla från' }).click();
+	expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('soda-github-v1');
+	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
+
+async function virtualPasskey(page: Page) {
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('WebAuthn.enable');
+	await cdp.send('WebAuthn.addVirtualAuthenticator', {
+		options: {
+			protocol: 'ctap2',
+			ctap2Version: 'ctap2_1',
+			transport: 'internal',
+			hasResidentKey: true,
+			hasUserVerification: true,
+			isUserVerified: true,
+			hasPrf: true
+		}
+	});
+	await mockGitHub(page);
+	// WebAuthn requires a domain name for its relying party.
+	await page.goto(`http://localhost:4173${process.env.BASE_PATH ?? ''}/skapa/`);
+}
+
+test('a verified passkey unlocks the local token after reload and disconnect removes it', async ({
+	page
+}) => {
+	await virtualPasskey(page);
+	await connect(page);
+	await page.getByRole('button', { name: 'Spara med passkey' }).click();
+	await expect(page.getByText('Sparad med passkey i den här webbläsaren.')).toBeVisible();
+	const stored = await page.evaluate(() => JSON.stringify(localStorage));
+	expect(stored).toContain('soda-github-v1');
+	expect(stored).not.toContain(token);
+	await page.reload();
+	const unlock = page.getByRole('button', { name: 'Anslut med passkey' });
+	await expect(unlock).toBeVisible();
+	await expect(page.getByText('Ansluten som')).toHaveCount(0);
+	await unlock.click();
+	await expect(page.getByText('Ansluten som')).toContainText('TestReviewer');
+	await page.getByRole('button', { name: 'Koppla från' }).click();
+	await page.reload();
+	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
+
+test('cancelled passkey migration keeps the passphrase copy until setup succeeds', async ({
+	page
+}) => {
+	await virtualPasskey(page);
+	await page.getByLabel('Spara med lösenfras').check();
+	const phrase = 'another test passphrase';
+	const field = page.getByLabel('Lösenfras för GitHub-nyckeln');
+	await field.fill(phrase);
+	await connect(page);
+	await page.evaluate(() => {
+		navigator.credentials.create = async () => {
+			throw new DOMException('Cancelled', 'NotAllowedError');
+		};
+	});
+	const migrate = page.getByRole('button', { name: 'Byt till passkey' });
+	await migrate.click();
+	await expect(page.getByText(/Kunde inte spara med passkey/)).toBeVisible();
+	await page.reload();
+	await field.fill(phrase);
+	await page.getByRole('button', { name: 'Lås upp och anslut' }).click();
+	await migrate.click();
+	await expect(page.getByText('Sparad med passkey i den här webbläsaren.')).toBeVisible();
+	await page.reload();
+	await page.evaluate(() => {
+		navigator.credentials.get = async () => {
+			throw new DOMException('Cancelled', 'NotAllowedError');
+		};
+	});
+	await page.getByRole('button', { name: 'Anslut med passkey' }).click();
+	await expect(page.getByText(/Kunde inte låsa upp med passkey/)).toBeVisible();
+	await expect(page.getByText('Ansluten som')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Radera sparad nyckel' }).click();
+	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
+
+test('GitHub expiry warns seven days ahead on both wizard steps and clears on disconnect', async ({
+	page
+}) => {
+	await page.clock.setFixedTime(new Date('2099-06-08T12:00:00Z'));
+	await mockGitHub(page, { expiration: '2099-06-14 23:00:00 UTC' });
+	await page.goto('skapa/');
+	await connect(page);
+	const warning = page.getByText('Din token går ut om 7 dagar (2099-06-15).');
+	await expect(warning).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Hantera på GitHub' })).toHaveAttribute(
+		'href',
+		'https://github.com/settings/personal-access-tokens'
+	);
+	await page.getByRole('button', { name: '4. Skicka recension' }).click();
+	await expect(warning).toBeVisible();
+	await page.getByRole('button', { name: 'Koppla från' }).click();
+	await expect(warning).toHaveCount(0);
+});
+
+test('manual expiry stays with an encrypted token and is visible before unlocking', async ({
+	page
+}) => {
+	await page.clock.setFixedTime(new Date('2099-06-08T12:00:00Z'));
+	await mockGitHub(page);
+	await page.goto('skapa/');
+	await page.getByLabel('Spara med lösenfras').check();
+	const phrase = 'fake passphrase for testing';
+	await page.getByLabel('Lösenfras för GitHub-nyckeln').fill(phrase);
+	await connect(page);
+	await page.getByText('Ange utgångsdatum').click();
+	const date = page.getByLabel('Utgångsdatum för token');
+	await date.fill('2099-06-16');
+	await expect(page.getByText('Giltig till 2099-06-16.')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Hantera på GitHub' })).toHaveCount(0);
+	await page.clock.setFixedTime(new Date('2099-06-16T10:00:00Z'));
+	await page.reload();
+	await expect(page.getByText(/Din token går ut i dag/)).toBeVisible();
+	await page.getByLabel('Lösenfras för GitHub-nyckeln').fill(phrase);
+	await page.getByRole('button', { name: 'Lås upp och anslut' }).click();
+	await page.getByText('Ändra utgångsdatum').click();
+	await date.fill('');
+	await page.reload();
+	await expect(page.getByText(/Din token går ut/)).toHaveCount(0);
+});

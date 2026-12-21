@@ -1,7 +1,8 @@
 <script lang="ts">
+	import GitHubConnection from '#lib/components/GitHubConnection.svelte';
 	import RatingMug from '#lib/components/RatingMug.svelte';
 	import { publicationMessage } from '#lib/utils/github-review-automerge.js';
-	import { onDestroy, tick, untrack } from 'svelte';
+	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -57,6 +58,7 @@
 	import { nutrientAmounts, suggestDrinkTypes } from '#lib/utils/drink-facts.js';
 	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '#lib/content/soda.js';
 	import { fullSodaName, normalizeSodaName } from '#lib/utils/review-name.js';
+	import { priceGuidance } from '#lib/utils/price-guidance.js';
 	import { formatBeerPrice } from '#lib/utils/price.js';
 	import { ratingFromAverage } from '#lib/utils/ratings.js';
 	import { decodeReviewImage } from '#lib/utils/image-upload.js';
@@ -72,6 +74,11 @@
 	let { data, wizard: initialWizard = true }: { data: ReviewEditorData; wizard?: boolean } =
 		$props();
 	let wizard = $state(untrack(() => initialWizard));
+	// File selection and GitHub actions need their browser handlers before accepting input.
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
 	let toolsOpen = $state(false);
 	const steps = ['Bild', 'Data', 'Smak', 'Skicka recension'];
 	const stepIcons = [ImageIcon, ClipboardList, Star, Send];
@@ -212,7 +219,9 @@
 		)
 	);
 	const sodaId = $derived(existingReview?.sodaId ?? suggestSodaId(title, brand, data.reviews));
-	let author = $state('Anton');
+	let suggestedAuthor = $state('Anton');
+	let authorOverride = $state<string>();
+	const author = $derived(authorOverride ?? suggestedAuthor);
 	const suggestedSlug = $derived(suggestReviewSlug(title, brand, author));
 	const slug = $derived(customSlug || suggestedSlug);
 	const filename = $derived(`${slug}.json`);
@@ -367,6 +376,15 @@
 	let latitude = $state<number>();
 	let longitude = $state<number>();
 	let rateVenue = $state(false);
+	const guidance = $derived(
+		priceGuidance(
+			price,
+			volumeMl,
+			rateVenue || !!existingReview?.isHappyHourPrice,
+			data.reviews,
+			existingReview?.slug
+		)
+	);
 	let tastingProfile = $state<Partial<SodaTasting['profile']>>({});
 	let tastingRatings = $state<Partial<SodaTasting['ratings']>>({});
 	let tastingExtras = $state<Partial<SodaTasting['extras']>>({});
@@ -425,8 +443,9 @@
 			? `${slug}-${imageVersion}.webp`
 			: (existingReview?.image ?? `${slug}.webp`)
 	);
-	let token = $state('');
 	let githubAccount = $state('');
+	let tokenExpiry = $state('');
+	let reportedExpiry = $state(false);
 	let connectedToken = '';
 	let connecting = $state(false);
 	let publishing = $state(false);
@@ -442,33 +461,18 @@
 		githubGeneration++;
 		githubController?.abort();
 		githubController = undefined;
-		token = '';
 		connectedToken = '';
 		githubAccount = '';
 		connecting = false;
 		publishing = false;
 		githubError = '';
 	}
-	async function connectGitHub() {
-		if (!token.trim() || connecting) return;
-		const generation = ++githubGeneration;
-		githubController?.abort();
+	function connected(login: string, firstName: string | undefined, credential: string) {
 		githubController = new AbortController();
-		connecting = true;
 		githubError = '';
-		const credential = token.trim();
-		try {
-			const account = await createGitHubClient(credential, githubController.signal).connect();
-			if (generation !== githubGeneration) return;
-			githubAccount = account;
-			connectedToken = credential;
-			token = '';
-		} catch (cause) {
-			if (generation === githubGeneration)
-				githubError = cause instanceof Error ? cause.message : 'GitHub kunde inte anslutas.';
-		} finally {
-			if (generation === githubGeneration) connecting = false;
-		}
+		githubAccount = login;
+		connectedToken = credential;
+		suggestedAuthor = firstName ?? '';
 	}
 	const inputClass = 'field mt-2';
 	const panelClass = 'glass-panel space-y-5 p-3 sm:p-7';
@@ -648,7 +652,8 @@
 			iceOverride = undefined;
 			latitude = undefined;
 			longitude = undefined;
-			author = 'Anton';
+			authorOverride = undefined;
+			if (!githubAccount) suggestedAuthor = 'Anton';
 			containerOverride = undefined;
 			customContainer = undefined;
 			description = '';
@@ -698,7 +703,7 @@
 		iceOverride = product.servedWithIce ?? null;
 		latitude = product.latitude;
 		longitude = product.longitude;
-		author = product.author;
+		authorOverride = product.author;
 		containerOverride = product.container ?? null;
 		customContainer = product.customContainer;
 		volumeMl = product.volumeMl;
@@ -903,7 +908,19 @@
 	}
 </script>
 
-<section class="page-shell space-y-6">
+{#snippet connection()}
+	<GitHubConnection
+		account={githubAccount}
+		bind:expiresOn={tokenExpiry}
+		bind:reported={reportedExpiry}
+		getToken={() => connectedToken}
+		bind:connecting
+		onconnect={connected}
+		ondisconnect={disconnectGitHub}
+	/>
+{/snippet}
+
+<section class="page-shell space-y-6" inert={!ready}>
 	<header class="space-y-3">
 		<div class="flex items-center justify-between gap-4">
 			<h1 class="text-xl font-semibold tracking-tight sm:text-2xl">
@@ -1165,6 +1182,17 @@
 			<div class={wizard ? 'glass-panel' : 'space-y-6'}>
 				<section class={sectionClass} data-step="0" hidden={wizard && step !== 0}>
 					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Bild</h2>
+					{#if !wizard || step === 0}
+						<div class="space-y-2">
+							{#if !githubAccount}
+								<p class="text-sm text-secondary">
+									Anslut för att fylla i ditt förnamn från GitHub.
+									{#if wizard}Du kan också vänta till sista steget.{/if}
+								</p>
+							{/if}
+							{@render connection()}
+						</div>
+					{/if}
 					<label class="block" for="image"
 						>Bild till recensionen<input
 							id="image"
@@ -1287,7 +1315,7 @@
 							list="review-authors"
 							required
 							maxlength="100"
-							bind:value={author}
+							bind:value={() => author, (value) => (authorOverride = value)}
 							class={inputClass}
 						/></label
 					>
@@ -1626,6 +1654,7 @@
 						</p>
 						<RatingInputs
 							metrics={legacyMetrics}
+							{guidance}
 							bind:values={sodaRatings}
 							referenceValues={referenceLegacy ?? {
 								taste: referenceTasting?.ratings.taste,
@@ -1673,6 +1702,7 @@
 								]}
 								bind:values={tastingExtras}
 								referenceValues={referenceTasting?.extras ?? referenceLegacy}
+								{guidance}
 								prefix="extra"
 							/>
 						</fieldset>
@@ -1741,7 +1771,44 @@
 				</section>
 				<section class={sectionClass} data-step="3" hidden={wizard && step !== 3}>
 					<h2 tabindex="-1" class="scroll-mt-32 text-xl font-semibold">Skicka recension</h2>
-					<div class="space-y-2">
+					<div
+						role="group"
+						aria-label="Sammanfattning"
+						class="rounded-2xl border border-accent/30 bg-surface-raised p-4"
+					>
+						<div class="flex items-center justify-between gap-3">
+							<div class="min-w-0 wrap-anywhere">
+								<h3 class="font-semibold">{fullSodaName(title, brand) || 'Namn saknas'}</h3>
+								<p class="text-sm text-secondary">
+									{[
+										author.trim() || 'Författare saknas',
+										volumeMl ? `${volumeMl} ml` : '',
+										formatBeerPrice(price)
+									]
+										.filter(Boolean)
+										.join(' · ')}
+								</p>
+							</div>
+							{#if previewRating !== undefined}
+								<span class="text-xl text-accent"><RatingMug rating={previewRating} /></span>
+							{/if}
+						</div>
+						{#if previewScore !== undefined}
+							<p class="mt-2 text-sm text-secondary">
+								Viktad poäng: {previewScore.toLocaleString('sv-SE', {
+									maximumFractionDigits: sodaRatings ? 2 : 3
+								})}/5
+							</p>
+						{:else}
+							<p class="mt-2 text-sm text-secondary">
+								Fyll i delbetygen under Smak för att se helhetsbetyget.
+							</p>
+						{/if}
+					</div>
+					<details open={!wizard || !!publishOn} class="space-y-2">
+						<summary class="cursor-pointer text-sm font-medium"
+							>{publishOn ? `Publiceras ${publishOn}` : 'Schemalägg publicering'}</summary
+						>
 						<label for="publish-on" class="block">Publicera senare (valfritt)</label>
 						<input
 							id="publish-on"
@@ -1752,46 +1819,11 @@
 						/>
 						<p id="publish-on-help" class="text-sm text-secondary">
 							Välj dag i svensk tid. Lämna tomt för att visa recensionen direkt efter nästa
-							driftsättning. Filerna blir tillgängliga på GitHub när du skickar dem.
+							driftsättning.
 						</p>
-					</div>
-					<div class="grid gap-3 sm:grid-cols-3">
-						<button type="button" class="btn btn-secondary" onclick={() => goToStep(0)}
-							>Ändra bild</button
-						>
-						<button type="button" class="btn btn-secondary" onclick={() => goToStep(1)}
-							>Ändra data · {fullSodaName(title, brand) || 'Namn saknas'} · {author} · {volumeMl ??
-								'–'} ml · {container ?? 'Förpackning saknas'} · {price ?? '–'} kr</button
-						>
-						<button type="button" class="btn btn-secondary" onclick={() => goToStep(2)}
-							>Ändra smak · Återköpspotential {repurchasePotential ?? '–'}/5</button
-						>
-					</div>
-					{#if githubAccount}
-						<p>Ansluten som <strong>{githubAccount}</strong>.</p>
-						<button type="button" class="btn btn-secondary" onclick={disconnectGitHub}
-							>Koppla från</button
-						>
-					{:else}
-						<div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-							<label for="github-token" class="block min-w-0"
-								>GitHub-token
-								<input
-									id="github-token"
-									type="password"
-									bind:value={token}
-									autocomplete="current-password"
-									spellcheck="false"
-									class={inputClass}
-								/>
-							</label>
-							<button
-								type="button"
-								class="btn btn-secondary justify-self-start"
-								disabled={!token.trim() || connecting}
-								onclick={connectGitHub}>{connecting ? 'Ansluter…' : 'Anslut till GitHub'}</button
-							>
-						</div>
+					</details>
+					{#if wizard && step === 3}
+						{@render connection()}
 					{/if}
 					{#if githubAccount && existingReview}
 						<p class="text-sm text-secondary">
@@ -1826,6 +1858,9 @@
 						</p>{/if}
 					{#if error}<p role="alert" class="text-accent">{error}</p>{/if}
 					{#if notice}<p role="status" class="text-secondary">{notice}</p>{/if}
+					<p class="text-sm text-secondary">
+						Filerna blir offentliga på GitHub när du skickar dem.
+					</p>
 					<div class="flex flex-wrap gap-3">
 						<button
 							type="submit"
@@ -1855,8 +1890,7 @@
 							merge byggs sajten automatiskt.
 						</p>
 						<p class="text-secondary text-sm">
-							Token används bara under detta besök och sparas inte. Använd en repositorybegränsad
-							token med Contents och Pull requests: läs och skriv.
+							Använd en repositorybegränsad token med Contents och Pull requests: läs och skriv.
 						</p>
 						<p class="text-secondary text-sm">
 							Du kan också ladda ner filerna utan GitHub-token. Lägg JSON i <code

@@ -4,6 +4,7 @@ import {
 	REVIEW_BASE_BRANCH,
 	REVIEW_REPOSITORY
 } from '../site';
+import { isPublicationDate, publicationDay } from '../content/publication';
 import { isSodaReview, reviewDisplayName } from '../content/soda';
 import { isSafeSlug, validateReview } from '../content/validation';
 import { contentKey, type ReviewSubmission } from '../content/submission';
@@ -46,6 +47,7 @@ export class GitHubError extends Error {
 }
 
 export function createGitHubClient(token: string, signal?: AbortSignal) {
+	let expiresOn: string | undefined;
 	async function request<T>(path: string, body?: unknown): Promise<T> {
 		let response: Response;
 		try {
@@ -64,6 +66,12 @@ export function createGitHubClient(token: string, signal?: AbortSignal) {
 			});
 		} catch (_cause) {
 			throw new GitHubError(0, 'GitHub kunde inte nås. Kontrollera anslutningen och försök igen.');
+		}
+		const expiration = response.headers.get('GitHub-Authentication-Token-Expiration');
+		if (expiration && isPublicationDate(expiration.slice(0, 10))) {
+			// GitHub uses "YYYY-MM-DD HH:mm:ss UTC". Normalize for Safari.
+			const timestamp = Date.parse(expiration.replace(' UTC', 'Z').replace(' ', 'T'));
+			if (Number.isFinite(timestamp)) expiresOn = publicationDay(timestamp);
 		}
 		if (!response.ok) {
 			const rateLimited =
@@ -91,12 +99,18 @@ export function createGitHubClient(token: string, signal?: AbortSignal) {
 		request,
 		async connect() {
 			const [user, repo] = await Promise.all([
-				request<{ login: string }>('/user'),
+				request<{ login: string; name?: string | null }>('/user'),
 				request<{ permissions?: { push?: boolean }; archived?: boolean }>(repositoryPath)
 			]);
 			if (!user.login || !repo.permissions?.push || repo.archived)
 				throw new Error('Kontot behöver skrivåtkomst till repositoryt för att skicka recensioner.');
-			return user.login;
+			const firstName =
+				user.login.toLowerCase() === 'flawl3ssswe' ? 'Anton' : user.name?.trim().split(/\s+/)[0];
+			return {
+				login: user.login,
+				expiresOn,
+				firstName: firstName && firstName.length <= 100 ? firstName : undefined
+			};
 		}
 	};
 }

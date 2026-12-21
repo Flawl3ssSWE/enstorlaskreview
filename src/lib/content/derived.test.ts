@@ -12,24 +12,12 @@ describe('public derived content', () => {
 		expect(buildReviewStatistics([])).toMatchObject({
 			totalReviews: 0,
 			productCount: 0,
-			brandCount: 0,
-			averageSodaScore: null,
-			averagePrice: null,
 			totalRecordedSpend: 0,
-			averageClPerKrona: null,
+			totalVolumeMl: 0,
 			brands: [],
-			averagePricePerLiter: null,
-			favoritePercentage: null,
-			averageRepurchasePotential: null,
-			repurchaseReviewCount: 0,
 			topRatedProducts: [],
 			bestValueProducts: []
 		});
-		expect(
-			buildReviewStatistics([]).ratingAverages.every(
-				(metric) => metric.average === null && metric.count === 0
-			)
-		).toBe(true);
 		expect(buildReviewMap([])).toEqual({ totalReviews: 0, markers: [] });
 	});
 	it('counts one recorded purchase per independent review, including campaign prices and coauthors', () => {
@@ -54,23 +42,18 @@ describe('public derived content', () => {
 			{
 				brand: 'Pepsi',
 				reviewCount: 4,
-				priceReviewCount: 3,
 				unitPriceReviewCount: 2,
-				averagePrice: 20,
 				averagePricePerLiter: 30,
 				averageClPerKrona: 3.75
 			},
 			{
 				brand: 'Äpple',
 				reviewCount: 1,
-				priceReviewCount: 0,
 				unitPriceReviewCount: 0,
-				averagePrice: null,
 				averagePricePerLiter: null,
 				averageClPerKrona: null
 			}
 		]);
-		expect(statistics.averageClPerKrona).toBe(3.75);
 	});
 	it('counts products once and uses soda scores without mixing in venue scores', () => {
 		const statistics = buildReviewStatistics([
@@ -81,61 +64,56 @@ describe('public derived content', () => {
 		expect(statistics).toMatchObject({
 			totalReviews: 3,
 			productCount: 2,
-			brandCount: 2,
-			sodaReviewCount: 2,
-			averageSodaScore: 2.5,
+			totalVolumeMl: 1830,
 			favoriteReviewCount: 2,
 			favoriteCount: 1,
-			favoritePercentage: 50,
-			averageRepurchasePotential: 2.5,
-			repurchaseReviewCount: 2,
 			priceReviewCount: 3,
 			unitPriceReviewCount: 2
 		});
-		expect(statistics.averagePricePerLiter).toBeCloseTo(((20 * 1000) / 330 + 20) / 2);
 		expect(statistics.topRatedProducts).toEqual([
 			{ title: 'Pepsi Testläsk', slug: 'testsoda', value: 5 }
 		]);
 		expect(statistics.bestValueProducts).toEqual([
 			{ title: 'pepsi Testläsk', slug: 'testsoda-robin', value: 20 }
 		]);
-		expect(statistics.ratingAverages.find(({ key }) => key === 'sweetness')).toEqual({
-			key: 'sweetness',
-			average: 4,
-			count: 2
-		});
 	});
-	it('excludes missing prices, volumes, favorites and optional subscores from averages', () => {
+	it('counts reviews with a known sugar type regardless of repurchase intent', () => {
 		const statistics = buildReviewStatistics([
+			{ ...soda, sugarType: 'sugared', repurchasePotential: undefined },
+			{ ...soda, sugarType: 'sugared', repurchasePotential: 3 },
+			{ ...soda, sugarType: 'sugared', repurchasePotential: 4 },
+			{ ...otherSoda, sugarType: 'sugar-free' },
+			{ ...soda, sugarType: undefined },
+			soda
+		]);
+		expect(statistics.sugarCounts).toEqual({ sugared: 3, sugarFree: 2 });
+	});
+	it('excludes venue reviews and happy hour from comparisons while counting their spend', () => {
+		const statistics = buildReviewStatistics([
+			{ ...review, volumeMl: 100, isHappyHourPrice: false },
 			{
 				...soda,
-				beerPriceKr: undefined,
-				favorite: undefined,
-				sodaRatings: { ...soda.sodaRatings!, mouthfeelMatch: undefined }
+				beerPriceKr: 45,
+				volumeMl: 200,
+				venueRatings: { atmosphere: 4, service: 3, selection: 2, cleanliness: 4, soundLevel: 3 }
 			},
-			{ ...otherSoda, volumeMl: undefined },
-			{ ...review, volumeMl: 0 }
+			{ ...soda, slug: 'happy-hour', beerPriceKr: 1, isHappyHourPrice: true },
+			{
+				...soda,
+				slug: 'butik',
+				beerBrand: 'Test',
+				location: 'Göteborg',
+				beerPriceKr: 20,
+				volumeMl: 500,
+				isKioskPrice: true
+			},
+			{ ...soda, slug: 'utan-pris', beerPriceKr: undefined }
 		]);
-		expect(statistics.priceReviewCount).toBe(2);
-		expect(statistics.averagePrice).toBe(47.5);
-		expect(statistics.averagePricePerLiter).toBeNull();
-		expect(statistics.bestValueProducts).toEqual([]);
-		expect(statistics.favoritePercentage).toBe(0);
-		expect(statistics.ratingAverages.find(({ key }) => key === 'mouthfeelMatch')).toEqual({
-			key: 'mouthfeelMatch',
-			average: 0,
-			count: 1
-		});
-	});
-	it('excludes missing assessments but includes zero repurchase potential', () => {
-		const statistics = buildReviewStatistics([
-			{ ...soda, favorite: undefined, repurchasePotential: undefined, recommended: true },
-			otherSoda
-		]);
-		expect(statistics.favoriteReviewCount).toBe(1);
-		expect(statistics.favoriteCount).toBe(0);
-		expect(statistics.averageRepurchasePotential).toBe(0);
-		expect(statistics.repurchaseReviewCount).toBe(1);
+		expect(statistics.totalRecordedSpend).toBe(131);
+		expect(statistics.unitPriceReviewCount).toBe(1);
+		expect(statistics.bestValueProducts).toEqual(statistics.mostExpensiveProducts);
+		expect(statistics.mostExpensiveProducts).toMatchObject([{ slug: 'butik', value: 40 }]);
+		expect(statistics.brands.find(({ brand }) => brand === 'Test')?.averagePricePerLiter).toBe(40);
 	});
 	it('preserves ranking ties in a stable order without changing the input', () => {
 		const reviews = [soda, { ...soda, slug: 'andra', title: 'Andra' }];
@@ -161,7 +139,7 @@ describe('public derived content', () => {
 		const map = buildReviewMap([{ ...review, isKioskPrice: true, isOnSale: true }]);
 		expect(map.markers[0]).toMatchObject({ beerPriceKr: 65, isKioskPrice: true, isOnSale: true });
 	});
-	it('compares nutrient concentration separately from whole-package contents', () => {
+	it('ranks nutrient concentrations regardless of package size', () => {
 		const statistics = buildReviewStatistics([
 			{
 				...soda,
@@ -184,18 +162,12 @@ describe('public derived content', () => {
 		]);
 		const caffeine = statistics.nutrients.find(({ key }) => key === 'caffeine')!;
 		expect(caffeine.highestPer100Ml).toMatchObject([{ slug: 'liten', value: 40 }]);
-		expect(caffeine.highestPerContainer).toMatchObject([
-			{ slug: 'stor', value: 200, volumeMl: 1000 }
-		]);
 		const protein = statistics.nutrients.find(({ key }) => key === 'protein')!;
 		expect(protein.highestPer100Ml).toMatchObject([{ slug: 'liten', value: 6 }]);
-		expect(protein.highestPerContainer).toMatchObject([{ slug: 'stor', value: 30 }]);
 		const carbohydrate = statistics.nutrients.find(({ key }) => key === 'carbohydrate')!;
 		expect(carbohydrate.highestPer100Ml).toMatchObject([{ slug: 'liten', value: 12 }]);
-		expect(carbohydrate.highestPerContainer).toMatchObject([{ slug: 'stor', value: 80 }]);
 		for (const nutrient of statistics.nutrients) {
 			expect(nutrient.per100MlCount).toBe(2);
-			expect(nutrient.perContainerCount).toBe(2);
 		}
 	});
 	it('keeps unknown nutrient amounts and unknown volumes out of the corresponding comparisons', () => {
@@ -209,23 +181,17 @@ describe('public derived content', () => {
 			{
 				key: 'caffeine',
 				per100MlCount: 0,
-				perContainerCount: 1,
-				highestPer100Ml: [],
-				highestPerContainer: [{ slug: 'endast-total', value: 150 }]
+				highestPer100Ml: []
 			},
 			{
 				key: 'protein',
 				per100MlCount: 1,
-				perContainerCount: 0,
-				highestPer100Ml: [{ slug: 'endast-koncentration', value: 2 }],
-				highestPerContainer: []
+				highestPer100Ml: [{ slug: 'endast-koncentration', value: 2 }]
 			},
 			{
 				key: 'carbohydrate',
 				per100MlCount: 1,
-				perContainerCount: 1,
-				highestPer100Ml: [{ slug: 'noll', value: 0 }],
-				highestPerContainer: [{ slug: 'noll', value: 0 }]
+				highestPer100Ml: [{ slug: 'noll', value: 0 }]
 			}
 		]);
 	});
@@ -238,16 +204,10 @@ describe('public derived content', () => {
 		const before = structuredClone(reviews);
 		const caffeine = buildReviewStatistics(reviews).nutrients[0];
 		expect(caffeine.highestPer100Ml.map(({ slug }) => slug)).toEqual(['a', 'b']);
-		expect(caffeine.highestPerContainer.map(({ slug }) => slug)).toEqual(['a', 'b']);
-		expect(caffeine.highestPerContainer[0].value).toBe(160);
 		expect(reviews).toEqual(before);
 		expect(
 			buildReviewStatistics([]).nutrients.every(
-				(nutrient) =>
-					nutrient.highestPer100Ml.length === 0 &&
-					nutrient.highestPerContainer.length === 0 &&
-					nutrient.per100MlCount === 0 &&
-					nutrient.perContainerCount === 0
+				(nutrient) => nutrient.highestPer100Ml.length === 0 && nutrient.per100MlCount === 0
 			)
 		).toBe(true);
 	});

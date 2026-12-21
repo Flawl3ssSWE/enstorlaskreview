@@ -3,9 +3,8 @@ import sodaFixture from '../../../tests/fixtures/content/testsoda.json';
 import fixture from '../../../tests/fixtures/content/testbaren.json';
 import { DRINK_CONTAINERS, SODA_RATING_METRICS, VENUE_RATING_METRICS } from '../review-metadata';
 import { isSafeSlug, validateReview } from './validation';
-import { projectPublishedReview, publicReviewFilter } from '../../../tools/migration/projection';
 
-describe('repository content and migration boundary', () => {
+describe('repository content validation', () => {
 	it.each([0.5, 2.5, 4.5])('rejects fractional soda, venue, and legacy ratings: %s', (score) => {
 		expect(() =>
 			validateReview(
@@ -96,34 +95,6 @@ describe('repository content and migration boundary', () => {
 			...review
 		} = fixture;
 		expect(validateReview(review, 'testbaren.json').rating).toBe(2);
-	});
-	it('exports an allowlist rather than spreading the database document', () => {
-		const original = {
-			...fixture,
-			publicationStatus: 'published',
-			_id: 'mongo-id',
-			changeLog: [{ secret: 'old private text' }],
-			privateField: 'secret',
-			rating: 1
-		};
-		const exported = projectPublishedReview(original, [
-			{ status: 'resolved', addressKey: 'testgatan 1, göteborg', latitude: 57.7, longitude: 11.97 }
-		]);
-		expect(exported).toEqual(fixture);
-		expect(validateReview(exported, 'testbaren.json').rating).toBe(2);
-	});
-	it.each(['draft', 'unknown', null])('refuses non-public status %s', (publicationStatus) => {
-		expect(() => projectPublishedReview({ ...fixture, publicationStatus }, [])).toThrow();
-	});
-	it('includes legacy published records but never negative geocodes or invalid prices', () => {
-		const exported = projectPublishedReview({ ...fixture, beerPriceKr: 0 }, [
-			{ status: 'failed', addressKey: 'testgatan 1, göteborg', latitude: 57.7, longitude: 11.97 }
-		]);
-		expect(exported).not.toHaveProperty('latitude');
-		expect(exported).not.toHaveProperty('beerPriceKr');
-		expect(publicReviewFilter).toEqual({
-			$or: [{ publicationStatus: 'published' }, { publicationStatus: { $exists: false } }]
-		});
 	});
 });
 

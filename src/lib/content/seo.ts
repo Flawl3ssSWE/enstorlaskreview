@@ -8,7 +8,7 @@ export const SITE_NAME = 'En Stor Läsk Review';
 const defaultDescription =
 	'Läskrecensioner med fokus på smak, kolsyra och prisvärdhet. Hitta din nästa favorit hos En Stor Läsk Review.';
 
-export const PUBLIC_PAGES = ['', 'about', 'karta', 'statistik'] as const;
+export const PUBLIC_PAGES = ['', 'about', 'karta', 'statistik', 'utmarkelser'] as const;
 
 export function publicUrl(path: string, base: string): string {
 	return `${SITE_ORIGIN}${base}/${path.replace(/^\/+/, '')}`;
@@ -41,6 +41,10 @@ export function pageSeo(
 			`Läskkarta – ${SITE_NAME}`,
 			'Se var vi har provat läsk och läs recensionerna på kartan.'
 		],
+		'/utmarkelser': [
+			`Utmärkelser – ${SITE_NAME}`,
+			'Upptäck läsk som sticker ut med smak, bubblor eller återköpspotential.'
+		],
 		'/statistik': [
 			`Läskstatistik – ${SITE_NAME}`,
 			'Jämför läskbetyg, literpriser, märken och innehåll från våra publicerade recensioner.'
@@ -67,8 +71,7 @@ export function pageSeo(
 		]
 	};
 	const isReview = route === '/[slug]' && !!review && status < 400;
-	const isPublic =
-		status < 400 && (isReview || ['/', '/about', '/karta', '/statistik'].includes(route ?? ''));
+	const isPublic = status < 400 && (isReview || PUBLIC_PAGES.some((path) => route === '/' + path));
 	const filtered = route === '/' && new URLSearchParams(options.search).size > 0;
 	const noindex = !isPublic || filtered;
 	const [title, description] =
@@ -212,7 +215,7 @@ export function serializeRobots(base: string): string {
 }
 
 export function serializeLlmsGuide(base: string): string {
-	return `# ${SITE_NAME}\n\n> En svensk, oberoende guide med publicerade recensioner av läsk.\n\nRecensionerna bygger på recensenternas egna omdömen. Helhetsbetyget går från 0 till 3; delbetygen har egna skalor. Pris och tillgänglighet gäller vid recensionstillfället. Läskens egenskaper och omdömen om inköpsstället hålls isär.\n\n## Publika sidor\n\n- [Recensioner](${publicUrl('', base)}): Sök och filtrera publicerade recensioner. Varje recension har en egen permanent sida med författare och datum.\n- [Vanliga frågor](${publicUrl('about/', base)}): Betygsmetod och integritet.\n- [Karta](${publicUrl('karta/', base)}): Inköpsställen med manuellt sparade koordinater.\n- [Statistik](${publicUrl('statistik/', base)}): Sammanställningar av publicerade recensioner.\n- [Webbplatskarta](${publicUrl('sitemap.xml', base)}): Alla publika recensionsadresser.\n- [RSS](${publicUrl('rss.xml', base)}): Publicerade recensioner.\n\n## Avgränsningar\n\nDemosidan innehåller påhittade exempel. Recensionsverktyget och historikomdirigeringarna är inte recensioner. Utkast är inte publicerat innehåll. Citera recensionens permanenta adress och författare, och skilj subjektiva omdömen från produktfakta.\n`;
+	return `# ${SITE_NAME}\n\n> En svensk, oberoende guide med publicerade recensioner av läsk.\n\nRecensionerna bygger på recensenternas egna omdömen. Helhetsbetyget går från 0 till 3; delbetygen har egna skalor. Pris och tillgänglighet gäller vid recensionstillfället. Läskens egenskaper och omdömen om inköpsstället hålls isär.\n\n## Publika sidor\n\n- [Recensioner](${publicUrl('', base)}): Sök och filtrera publicerade recensioner. Varje recension har en egen permanent sida med författare och datum.\n- [Vanliga frågor](${publicUrl('about/', base)}): Betygsmetod och integritet.\n- [Karta](${publicUrl('karta/', base)}): Inköpsställen med manuellt sparade koordinater.\n- [Utmärkelser](${publicUrl('utmarkelser/', base)}): Läsk som sticker ut i recensionerna.\n- [Statistik](${publicUrl('statistik/', base)}): Sammanställningar av publicerade recensioner.\n- [Webbplatskarta](${publicUrl('sitemap.xml', base)}): Alla publika recensionsadresser.\n- [RSS](${publicUrl('rss.xml', base)}): Publicerade recensioner.\n\n## Avgränsningar\n\nDemosidan innehåller påhittade exempel. Recensionsverktyget och historikomdirigeringarna är inte recensioner. Utkast är inte publicerat innehåll. Citera recensionens permanenta adress och författare, och skilj subjektiva omdömen från produktfakta.\n`;
 }
 
 export function structuredDataScript(value: unknown): string {

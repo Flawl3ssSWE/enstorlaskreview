@@ -104,17 +104,15 @@ test('navigation, statistics, and About work without server actions', async ({ p
 	await expect(page).toHaveURL(new RegExp(`${basePath}/statistik/`));
 	await expect(page.getByRole('heading', { name: 'Lägst literpris', exact: true })).toBeVisible();
 	await expect(page.getByText('20 kr/l', { exact: true })).toBeVisible();
-	await expect(
-		page.getByText('Snittbetyg för läsk', { exact: true }).locator('../..')
-	).toContainText('3,5 / 5');
-	await expect(page.getByRole('heading', { name: 'Läskens snittbetyg' })).toBeVisible();
+	await expect(page.getByText('Snittbetyg för läsk', { exact: true })).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'Läskens snittbetyg' })).toHaveCount(0);
 	await expect(
 		page
 			.getByRole('heading', { name: 'Högst läskbetyg' })
 			.locator('..')
 			.getByRole('link', { name: 'Testläsk' })
 	).toHaveAttribute('href', `${basePath}/testsoda/`);
-	await expect(page.getByText('39,2 kr', { exact: true })).toBeVisible();
+	await expect(page.getByText('235 kr', { exact: true })).toBeVisible();
 	await page.getByRole('link', { name: 'FAQ', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Vanliga frågor' })).toBeVisible();
 	await expect(page.locator('form')).toHaveCount(0);

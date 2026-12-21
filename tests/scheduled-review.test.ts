@@ -34,7 +34,7 @@ test('admin mode previews scheduled reviews and persists across navigation and r
 	await expect(page.getByText('Opublicerad')).toBeVisible();
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
 	await page.reload();
-	await expect(logo).toHaveAttribute('aria-pressed', 'true');
+	await expect(logo).toHaveCount(0);
 	await expect(heading).toBeVisible();
 
 	await page.setViewportSize({ width: 320, height: 700 });
@@ -43,9 +43,12 @@ test('admin mode previews scheduled reviews and persists across navigation and r
 	await expect(table).toBeVisible();
 	await expect(create).toBeVisible();
 	await page.keyboard.press('Escape');
+	await page.getByRole('link', { name: 'Till startsidan', exact: true }).click();
+	await expect(logo).toHaveAttribute('aria-pressed', 'true');
 	for (let press = 0; press < 7; press++) await logo.click();
+	await page.goto('schemalagd-testlask/');
 	await expect(page.getByRole('heading', { name: 'Recensionen är planerad' })).toBeVisible();
-	await page.reload();
+	await page.goto('./');
 	await expect(logo).toHaveAttribute('aria-pressed', 'false');
 	await menu.click();
 	await expect(table).toHaveCount(0);

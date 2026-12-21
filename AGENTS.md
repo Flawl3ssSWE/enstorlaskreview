@@ -22,8 +22,6 @@ Every committed review and static asset may be public. Never commit drafts, pass
 
 Map markers use manually saved coordinates only. Preserve bundled worker URL and CSS, OpenFreeMap CSP allowances, Göteborg camera default (zoom 12.5), inner-button transforms, price labels, and stacking behavior. Keep browser location watch options, one-time centering unless interacted, nonblocking Swedish errors, and watcher/marker/listener cleanup. Never send visitor coordinates to servers, logs, analytics, storage, or cookies.
 
-Migration-only MongoDB tooling lives in `tools/migration`, with a separate package and lockfile. Its filter must match exactly published or missing status. Export only an allowlist of public fields and referenced images; normal installation/build must not depend on this tool.
-
 ## Supply chain and deployment
 
 Keep pnpm and direct packages pinned, frozen CI installs, seven-day release delay, strict install-script decisions, and integrity verification. Put pnpm settings in `pnpm-workspace.yaml`; `.npmrc` holds registry configuration. Never globally allow lifecycle scripts or bypass security controls to fix installation. Review policy changes and narrowly justify any exception.
@@ -34,4 +32,4 @@ Retain hash CSP for static output. Pages cannot set the former server's custom h
 
 ## Conventions
 
-Prettier uses tabs, single quotes, no trailing commas, print width 100, LF. Unit tests live beside their code; browser tests in `tests/`. See `docs/architecture.md` and README for content editing, migration, and deployment.
+Prettier uses tabs, single quotes, no trailing commas, print width 100, LF. Unit tests live beside their code; browser tests in `tests/`. See `docs/architecture.md` and README for content editing and deployment.
