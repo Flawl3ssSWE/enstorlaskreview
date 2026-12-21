@@ -64,9 +64,15 @@ organization policies, and fine-grained token collaborator limitations still app
 selection alone does not grant access. See [GitHub's token documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
 
 By default, the token stays in editor memory until disconnect, navigation or reload.
-On a personal device, **Spara krypterat på den här enheten** stores an encrypted copy locally.
-Use a strong, unique passphrase to unlock it next time. **Koppla från** or **Radera sparad nyckel**
-removes the saved copy. Other active sessions stay connected. Revoke the token on GitHub if needed.
+On a personal device, connect first and choose **Spara med passkey**. Approve the device prompt
+(you may be asked twice). Next time choose **Anslut med passkey**. Your device chooses the
+verification method, such as Face ID or a PIN. The encrypted token stays in this browser even
+if the passkey syncs. If your browser or provider lacks PRF support, select **Spara med lösenfras**
+before connecting and use a strong, unique passphrase. **Byt till passkey** replaces that protection
+after a successful setup. If you lose your passkey, delete the local copy and enter the token again.
+
+**Koppla från** or **Radera sparad nyckel**
+removes the saved copy. Manage the passkey separately in your password manager. Other active sessions stay connected. Revoke the token on GitHub if needed.
 Review files never include credentials. Token permissions
 cover repository content, not only the review folders. Required PRs and checks must be enforced by
 repository protections; the editor does not configure those settings. Auto-merge requires the

@@ -14,9 +14,11 @@ The `/skapa/` and `/skapa/wizard/` routes prepare one review JSON and a separate
 actions. A personal access token authenticates native browser requests to `https://api.github.com`,
 allowed explicitly by CSP `connect-src`. The client targets `Flawl3ssSWE/enstorlaskreview` and `main`
 from shared repository configuration. Plaintext credentials stay in editor memory until disconnect or editor destruction.
-Optional local storage holds only a random salt, IV and AES-GCM ciphertext. Web Crypto derives
-the key from a separate passphrase with PBKDF2-SHA256 (600,000 iterations). The site never saves
-the passphrase or derived key. This protects the locked copy at rest. Scripts running on the
+Optional local storage holds a random salt, IV and AES-GCM ciphertext. Passkey records also
+include the credential ID. The editor requires WebAuthn user verification and uses the 32-byte
+PRF result as a non-extractable AES key. This only unlocks the local copy. GitHub authenticates
+the token as usual. The passphrase alternative derives a key with PBKDF2-SHA256 (600,000
+iterations). The site never saves the passphrase, PRF result or derived key. This protects the locked copy at rest. Scripts running on the
 origin during unlock could still access credentials. The UI shows
 the authenticated GitHub account separately from authored review credits. All editor URLs remain
 outside public navigation.

@@ -909,6 +909,7 @@
 {#snippet connection()}
 	<GitHubConnection
 		account={githubAccount}
+		getToken={() => connectedToken}
 		bind:connecting
 		onconnect={connected}
 		ondisconnect={disconnectGitHub}

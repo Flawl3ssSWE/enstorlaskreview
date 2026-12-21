@@ -489,7 +489,7 @@ test('saved credentials require a passphrase after reload and are erased on disc
 	await page.goto('skapa/');
 	const phrase = 'fake passphrase for testing';
 	const input = page.getByLabel('Lösenfras för GitHub-nyckeln');
-	await page.getByLabel('Spara krypterat på den här enheten').check();
+	await page.getByLabel('Spara med lösenfras').check();
 	await input.fill(phrase);
 	await connect(page);
 	const storage = await page.evaluate(() => JSON.stringify(localStorage));
@@ -506,5 +506,80 @@ test('saved credentials require a passphrase after reload and are erased on disc
 	await expect(page.getByText('Ansluten som')).toContainText('TestReviewer');
 	await page.getByRole('button', { name: 'Koppla från' }).click();
 	expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('soda-github-v1');
+	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
+
+async function virtualPasskey(page: Page) {
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('WebAuthn.enable');
+	await cdp.send('WebAuthn.addVirtualAuthenticator', {
+		options: {
+			protocol: 'ctap2',
+			ctap2Version: 'ctap2_1',
+			transport: 'internal',
+			hasResidentKey: true,
+			hasUserVerification: true,
+			isUserVerified: true,
+			hasPrf: true
+		}
+	});
+	await mockGitHub(page);
+	// WebAuthn requires a domain name for its relying party.
+	await page.goto(`http://localhost:4173${process.env.BASE_PATH ?? ''}/skapa/`);
+}
+
+test('a verified passkey unlocks the local token after reload and disconnect removes it', async ({
+	page
+}) => {
+	await virtualPasskey(page);
+	await connect(page);
+	await page.getByRole('button', { name: 'Spara med passkey' }).click();
+	await expect(page.getByText('Sparad med passkey i den här webbläsaren.')).toBeVisible();
+	const stored = await page.evaluate(() => JSON.stringify(localStorage));
+	expect(stored).toContain('soda-github-v1');
+	expect(stored).not.toContain(token);
+	await page.reload();
+	const unlock = page.getByRole('button', { name: 'Anslut med passkey' });
+	await expect(unlock).toBeVisible();
+	await expect(page.getByText('Ansluten som')).toHaveCount(0);
+	await unlock.click();
+	await expect(page.getByText('Ansluten som')).toContainText('TestReviewer');
+	await page.getByRole('button', { name: 'Koppla från' }).click();
+	await page.reload();
+	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
+
+test('cancelled passkey migration keeps the passphrase copy until setup succeeds', async ({
+	page
+}) => {
+	await virtualPasskey(page);
+	await page.getByLabel('Spara med lösenfras').check();
+	const phrase = 'another test passphrase';
+	const field = page.getByLabel('Lösenfras för GitHub-nyckeln');
+	await field.fill(phrase);
+	await connect(page);
+	await page.evaluate(() => {
+		navigator.credentials.create = async () => {
+			throw new DOMException('Cancelled', 'NotAllowedError');
+		};
+	});
+	const migrate = page.getByRole('button', { name: 'Byt till passkey' });
+	await migrate.click();
+	await expect(page.getByText(/Kunde inte spara med passkey/)).toBeVisible();
+	await page.reload();
+	await field.fill(phrase);
+	await page.getByRole('button', { name: 'Lås upp och anslut' }).click();
+	await migrate.click();
+	await expect(page.getByText('Sparad med passkey i den här webbläsaren.')).toBeVisible();
+	await page.reload();
+	await page.evaluate(() => {
+		navigator.credentials.get = async () => {
+			throw new DOMException('Cancelled', 'NotAllowedError');
+		};
+	});
+	await page.getByRole('button', { name: 'Anslut med passkey' }).click();
+	await expect(page.getByText(/Kunde inte låsa upp med passkey/)).toBeVisible();
+	await expect(page.getByText('Ansluten som')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Radera sparad nyckel' }).click();
 	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
 });
