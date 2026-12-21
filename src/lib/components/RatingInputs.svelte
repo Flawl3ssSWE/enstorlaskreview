@@ -100,21 +100,16 @@
 			{#if metric.key === 'value'}
 				<details class="mt-2 text-sm text-muted">
 					<summary class="cursor-pointer font-semibold text-accent">Jämför literpris</summary>
-					{#if guidance}
+					{#if guidance?.suggestion}
+						<p class="mt-1 text-lg font-semibold text-ink">{guidance.suggestion}/5</p>
+					{:else if guidance}
 						<p class="mt-1">
-							Ditt pris: <strong>{formatDrinkNumber(guidance.perLiter)} kr/l</strong>.
-							{#if guidance.suggestion}
-								Betygsförslag utifrån priset: <strong>{guidance.suggestion}/5</strong>. Vi delar in {guidance.count}
-								andra literpriser i fem grupper. Billigast får 5, dyrast får 1. Väg också in smaken när
-								du väljer.
-							{:else if guidance.venue}
-								Jämför med liknande drycker på andra barer.
-							{:else}
-								För få jämförbara priser för ett betygsförslag.
-							{/if}
+							{formatDrinkNumber(guidance.perLiter)} kr/l · {guidance.venue
+								? 'Barpris'
+								: 'För få jämförelser'}
 						</p>
 					{:else}
-						<p class="mt-1">Fyll i pris och volym under Data för att se literpriset.</p>
+						<p class="mt-1">Fyll i pris och volym.</p>
 					{/if}
 				</details>
 			{/if}

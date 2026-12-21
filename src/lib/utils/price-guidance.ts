@@ -26,5 +26,5 @@ export function priceGuidance(
 	const tied = prices.filter((value) => value === perLiter).length;
 	const rank = (cheaper + tied / 2) / prices.length;
 	const suggestion = Math.max(1, 5 - Math.floor(rank * 5));
-	return { perLiter, venue, suggestion, count: prices.length };
+	return { perLiter, venue, suggestion };
 }

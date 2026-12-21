@@ -60,6 +60,6 @@ test('generator keeps labelled inputs and their rating descriptions', async ({ p
 	await expect(guide).toContainText('50 kr/l');
 	await expect(page.locator('#extra-value input:checked')).toHaveCount(0);
 	await page.getByLabel('Betygsätt stället också').check();
-	await expect(guide).toContainText('andra barer');
+	await expect(guide).toContainText('Barpris');
 	await expect(page.locator('#venue-service-3')).toBeChecked();
 });
