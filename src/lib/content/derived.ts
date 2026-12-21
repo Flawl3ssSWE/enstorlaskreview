@@ -3,18 +3,17 @@ import type { PublicReviewMapData } from '../types/review-map';
 import type {
 	PublicReviewStatistics,
 	ReviewStatisticProduct,
-	NutrientStatistic,
-	NutrientStatisticProduct
+	NutrientStatistic
 } from '../types/review-statistics';
 import { isValidBeerPriceKr } from '../utils/price';
-import { drinkVolumeMl, laskPerKrona, nutrientAmounts } from '../utils/drink-facts';
+import { drinkVolumeMl, nutrientAmounts } from '../utils/drink-facts';
 import {
-	SODA_RATING_METRICS,
-	TASTING_OTHER_METRICS,
-	TASTING_PROFILE_METRICS,
-	TASTING_SUBRATING_METRICS
-} from '../review-metadata';
-import { isSodaReview, reviewDisplayName, reviewScore, reviewerKey } from './soda';
+	isSodaReview,
+	retailLiterPrice,
+	reviewDisplayName,
+	reviewScore,
+	reviewerKey
+} from './soda';
 
 export function buildReviewMap(reviews: PublicReview[]): PublicReviewMapData {
 	return {
@@ -42,18 +41,18 @@ export function buildReviewMap(reviews: PublicReview[]): PublicReviewMapData {
 export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStatistics {
 	const average = (values: number[]): number | null =>
 		values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-	const ratingAverage = (read: (review: PublicReview) => number | undefined) => {
-		const values = reviews.flatMap((review) => {
-			const value = read(review);
-			return value === undefined ? [] : [value];
-		});
-		return { average: average(values), count: values.length };
-	};
 	const priced = reviews.filter((review) => isValidBeerPriceKr(review.beerPriceKr));
 	const sodaReviews = reviews.filter(isSodaReview);
-	const repurchases = reviews.flatMap((review) =>
-		review.repurchasePotential === undefined ? [] : [review.repurchasePotential]
-	);
+	const repurchases = (['sugared', 'sugar-free'] as const).map((type) => {
+		const entries = sodaReviews.filter(
+			(review) => review.sugarType === type && review.repurchasePotential !== undefined
+		);
+		return {
+			label: type === 'sugared' ? 'Sockrad' : 'Sockerfri',
+			count: entries.length,
+			likely: entries.filter((review) => review.repurchasePotential! >= 4).length
+		};
+	});
 	const favorites = reviews.filter((review) => review.favorite !== undefined);
 	const favoriteCount = favorites.filter((review) => review.favorite).length;
 	const scored = sodaReviews.map((review) => ({
@@ -62,16 +61,10 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 		value: reviewScore(review)
 	}));
 	const unitPrices = priced.flatMap((review) => {
-		const volume = drinkVolumeMl(review);
-		return volume === undefined
+		const value = retailLiterPrice(review);
+		return value === undefined
 			? []
-			: [
-					{
-						title: reviewDisplayName(review),
-						slug: review.slug,
-						value: (review.beerPriceKr! * 1000) / volume
-					}
-				];
+			: [{ title: reviewDisplayName(review), slug: review.slug, value }];
 	});
 	const brandReviews = new Map<string, { brand: string; reviews: PublicReview[] }>();
 	for (const review of reviews) {
@@ -84,18 +77,13 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 	}
 	const brands = [...brandReviews.values()]
 		.map(({ brand, reviews: entries }) => {
-			const prices = entries.filter((review) => isValidBeerPriceKr(review.beerPriceKr));
-			const comparable = prices.filter((review) => drinkVolumeMl(review) !== undefined);
+			const prices = entries.flatMap((review) => retailLiterPrice(review) ?? []);
 			return {
 				brand,
 				reviewCount: entries.length,
-				priceReviewCount: prices.length,
-				unitPriceReviewCount: comparable.length,
-				averagePrice: average(prices.map((review) => review.beerPriceKr!)),
-				averagePricePerLiter: average(
-					comparable.map((review) => (review.beerPriceKr! * 1000) / drinkVolumeMl(review)!)
-				),
-				averageClPerKrona: average(comparable.map((review) => laskPerKrona(review)!))
+				unitPriceReviewCount: prices.length,
+				averagePricePerLiter: average(prices),
+				averageClPerKrona: average(prices.map((price) => 100 / price))
 			};
 		})
 		.sort((a, b) => a.brand.localeCompare(b.brand, 'sv'));
@@ -132,94 +120,33 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 			perContainer: 'carbohydrateGPerContainer' as const
 		}
 	].map(({ key, label, unit, per100Ml, perContainer }) => {
-		const concentrations: NutrientStatisticProduct[] = [];
-		const totals: NutrientStatisticProduct[] = [];
+		const concentrations: ReviewStatisticProduct[] = [];
 		for (const review of reviews) {
 			const amounts = nutrientAmounts(review[per100Ml], review[perContainer], review.volumeMl);
-			const product = {
-				title: reviewDisplayName(review),
-				slug: review.slug,
-				author: review.author,
-				volumeMl: drinkVolumeMl(review)
-			};
-			if (
-				amounts.per100Ml !== undefined &&
-				Number.isFinite(amounts.per100Ml) &&
-				amounts.per100Ml >= 0
-			)
-				concentrations.push({ ...product, value: amounts.per100Ml });
-			if (
-				amounts.perContainer !== undefined &&
-				Number.isFinite(amounts.perContainer) &&
-				amounts.perContainer >= 0
-			)
-				totals.push({ ...product, value: amounts.perContainer });
+			const value = amounts.per100Ml;
+			if (value !== undefined && Number.isFinite(value) && value >= 0)
+				concentrations.push({ title: reviewDisplayName(review), slug: review.slug, value });
 		}
 		return {
 			key,
 			label,
 			unit,
 			per100MlCount: concentrations.length,
-			perContainerCount: totals.length,
-			highestPer100Ml: extremes(concentrations, 'max'),
-			highestPerContainer: extremes(totals, 'max')
+			highestPer100Ml: extremes(concentrations, 'max')
 		};
 	});
 	return {
 		totalReviews: reviews.length,
 		productCount: new Set(reviews.map((review) => review.sodaId ?? review.slug)).size,
-		brandCount: new Set(
-			reviews.flatMap((review) => {
-				const brand = review.beerBrand?.trim();
-				return brand ? [reviewerKey(brand)] : [];
-			})
-		).size,
-		sodaReviewCount: sodaReviews.length,
-		averageSodaScore: average(scored.map((product) => product.value)),
 		priceReviewCount: priced.length,
-		averagePrice: average(priced.map((review) => review.beerPriceKr!)),
+		totalVolumeMl: sodaReviews.reduce((sum, review) => sum + (drinkVolumeMl(review) ?? 0), 0),
 		totalRecordedSpend:
 			priced.reduce((sum, review) => sum + Math.round(review.beerPriceKr! * 10), 0) / 10,
 		unitPriceReviewCount: unitPrices.length,
-		averagePricePerLiter: average(unitPrices.map((product) => product.value)),
-		averageClPerKrona: average(priced.flatMap((review) => laskPerKrona(review) ?? [])),
 		brands,
-		repurchaseReviewCount: repurchases.length,
-		averageRepurchasePotential: average(repurchases),
+		repurchases,
 		favoriteReviewCount: favorites.length,
 		favoriteCount,
-		favoritePercentage: favorites.length ? (favoriteCount / favorites.length) * 100 : null,
-		ratingAverages: SODA_RATING_METRICS.map(({ key }) => ({
-			key,
-			...ratingAverage((review) => review.sodaRatings?.[key])
-		})),
-		tastingAverages: [
-			{
-				label: 'Smakprofil',
-				metrics: TASTING_PROFILE_METRICS.map((metric) => ({
-					...metric,
-					...ratingAverage((review) => review.sodaTasting?.profile[metric.key])
-				}))
-			},
-			{
-				label: 'Delbetyg',
-				metrics: TASTING_SUBRATING_METRICS.map((metric) => ({
-					...metric,
-					...ratingAverage((review) =>
-						metric.key === 'value'
-							? review.sodaTasting?.extras.value
-							: review.sodaTasting?.ratings[metric.key]
-					)
-				}))
-			},
-			{
-				label: 'Övriga betyg',
-				metrics: TASTING_OTHER_METRICS.map((metric) => ({
-					...metric,
-					...ratingAverage((review) => review.sodaTasting?.extras[metric.key])
-				}))
-			}
-		],
 		topRatedProducts: extremes(scored, 'max'),
 		bestValueProducts: extremes(unitPrices, 'min'),
 		mostExpensiveProducts: extremes(unitPrices, 'max'),

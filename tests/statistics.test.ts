@@ -13,40 +13,25 @@ test('soda statistics show comparable nutrient records and linked price extremes
 	);
 	await expect(page.getByRole('heading', { name: 'Högst literpris', exact: true })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Överblick', exact: true })).toContainText(
-		'Sammanlagt angivet inköpspris'
+		'Totalt spenderat'
 	);
 	const brands = page.getByRole('table', {
 		name: 'Genomsnittliga priser och volym per krona för varje märke'
 	});
 	await expect(brands.getByRole('rowheader')).toHaveText(['Pripps Blå', 'Testläsk']);
-	await expect(brands.getByRole('row').filter({ hasText: 'Pripps Blå' })).toContainText('70');
+	await expect(brands.getByRole('row').filter({ hasText: 'Pripps Blå' })).toContainText('–');
+	await expect(page.getByText('Per förpackning', { exact: true })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Överblick' })).toContainText('6,4 st');
+	await expect(page.getByRole('region', { name: 'Med eller utan socker?' })).toContainText(
+		'1 av 1'
+	);
 	const caffeine = page.getByRole('region', { name: 'Mest koffein', exact: true });
-	await expect(caffeine.getByRole('region', { name: 'Per 100 ml', exact: true })).toContainText(
-		'32 mg/100 ml'
-	);
+	await expect(caffeine).toContainText('32 mg/100 ml');
 	await expect(
-		caffeine.getByRole('region', { name: 'Per förpackning', exact: true })
-	).toContainText('480 mg');
-	await expect(
-		caffeine.getByRole('region', { name: 'Per förpackning', exact: true })
-	).toContainText('1,5 l');
-	await expect(
-		caffeine
-			.getByRole('region', { name: 'Per 100 ml', exact: true })
-			.getByRole('link', { name: 'Testläsk', exact: true })
-			.first()
+		caffeine.getByRole('link', { name: 'Testläsk', exact: true }).first()
 	).toHaveAttribute('href', `${basePath}/testsoda/`);
-	const protein = page.getByRole('region', { name: 'Mest protein', exact: true });
-	await expect(protein.getByRole('region', { name: 'Per 100 ml', exact: true })).toContainText(
-		'6,06 g/100 ml'
-	);
-	await expect(protein.getByRole('region', { name: 'Per förpackning', exact: true })).toContainText(
-		'20 g'
-	);
-	const carbohydrate = page.getByRole('region', { name: 'Mest kolhydrater', exact: true });
-	await expect(carbohydrate.getByRole('region', { name: 'Per 100 ml', exact: true })).toContainText(
-		'0 g/100 ml'
-	);
+	await expect(page.getByRole('region', { name: 'Mest protein' })).toContainText('6,06 g/100 ml');
+	await expect(page.getByRole('region', { name: 'Mest kolhydrater' })).toContainText('0 g/100 ml');
 	await expect(page.getByRole('region', { name: 'Innehållstoppen', exact: true })).toContainText(
 		'Kolhydrater är inte samma sak som socker'
 	);
@@ -58,15 +43,15 @@ test('brand comparisons sort numerically and expose the current direction', asyn
 	const table = page.getByRole('table', {
 		name: 'Genomsnittliga priser och volym per krona för varje märke'
 	});
-	await table.getByRole('button', { name: 'Snittpris (kr)', exact: true }).click();
+	await table.getByRole('button', { name: 'Recensioner', exact: true }).click();
 	await expect(table.getByRole('rowheader')).toHaveText(['Testläsk', 'Pripps Blå']);
 	await expect(
-		table.getByRole('columnheader', { name: 'Snittpris (kr)', exact: true })
+		table.getByRole('columnheader', { name: 'Recensioner', exact: true })
 	).toHaveAttribute('aria-sort', 'ascending');
-	await table.getByRole('button', { name: 'Snittpris (kr)', exact: true }).click();
+	await table.getByRole('button', { name: 'Recensioner', exact: true }).click();
 	await expect(table.getByRole('rowheader')).toHaveText(['Pripps Blå', 'Testläsk']);
 	await expect(
-		table.getByRole('columnheader', { name: 'Snittpris (kr)', exact: true })
+		table.getByRole('columnheader', { name: 'Recensioner', exact: true })
 	).toHaveAttribute('aria-sort', 'descending');
 });
 

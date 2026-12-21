@@ -143,33 +143,14 @@ it('rejects mixed scoring models', () => {
 	).toThrow('Använd en läskbetygsmodell per recension.');
 });
 
-it('supports mixed-model collections without combining their attribute ratings', () => {
+it('ranks mixed-model collections by soda score', () => {
 	const legacy = validateReview(sodaFixture, 'testsoda.json');
 	const review = validateReview(
 		{ ...tastingFixture, sodaTasting: tasting, sodaId: legacy.sodaId },
 		'exempellask.json'
 	);
 	const statistics = buildReviewStatistics([legacy, review]);
-	expect(statistics.sodaReviewCount).toBe(2);
-	expect(statistics.averageSodaScore).toBe(4.6125);
-	expect(statistics.ratingAverages.find(({ key }) => key === 'sweetness')).toMatchObject({
-		average: 3,
-		count: 1
-	});
-	expect(
-		statistics.tastingAverages[0].metrics.find(({ key }) => key === 'sweetness')
-	).toMatchObject({
-		average: 2,
-		count: 1
-	});
-	expect(
-		statistics.tastingAverages.find(({ label }) => label === 'Delbetyg')?.metrics
-	).toContainEqual(
-		expect.objectContaining({ key: 'value', average: tasting.extras.value, count: 1 })
-	);
-	expect(
-		statistics.tastingAverages.find(({ label }) => label === 'Övriga betyg')?.metrics
-	).not.toContainEqual(expect.objectContaining({ key: 'value' }));
+	expect(statistics.topRatedProducts).toMatchObject([{ slug: legacy.slug, value: 5 }]);
 	expect(relatedSodaReviews(legacy, [review])).toEqual([review]);
 	expect(relatedSodaReviews(review, [legacy])).toEqual([legacy]);
 	expect(reviewStructuredData(review, '').itemReviewed['@type']).toBe('Product');
