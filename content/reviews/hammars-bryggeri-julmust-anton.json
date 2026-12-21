@@ -1,0 +1,30 @@
+{
+	"title": "Julmust",
+	"sodaId": "hammars-bryggeri-julmust",
+	"slug": "hammars-bryggeri-julmust-anton",
+	"image": "hammars-bryggeri-julmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-21T20:34:06.481Z",
+	"updatedAt": "2026-12-21T20:34:06.481Z",
+	"author": "Anton",
+	"description": "En julmust som inte sticker ut åt något håll, smakar mest sött.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 4, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 4, "mouthfeel": 4 },
+		"extras": { "value": 5, "name": 5, "packaging": 4 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1000,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Hammars Bryggeri",
+	"beerPriceKr": 17,
+	"imageFocusX": 50,
+	"imageFocusY": 76.02339181286547,
+	"imageZoom": 1
+}
