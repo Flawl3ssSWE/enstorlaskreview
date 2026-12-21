@@ -71,6 +71,11 @@ if the passkey syncs. If your browser or provider lacks PRF support, select **Sp
 before connecting and use a strong, unique passphrase. **Byt till passkey** replaces that protection
 after a successful setup. If you lose your passkey, delete the local copy and enter the token again.
 
+The editor displays the token expiration date when GitHub exposes it to the browser. Otherwise,
+use **Ange utgångsdatum** after connecting. The reminder appears seven days before expiration
+using Swedish calendar dates. When you save a token, the date is stored as readable metadata
+so the reminder works before unlocking.
+
 **Koppla från** or **Radera sparad nyckel**
 removes the saved copy. Manage the passkey separately in your password manager. Other active sessions stay connected. Revoke the token on GitHub if needed.
 Review files never include credentials. Token permissions

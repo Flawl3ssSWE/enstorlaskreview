@@ -1,3 +1,4 @@
+import { isPublicationDate } from '../content/publication.js';
 import { createPasskey, getPasskeyKey } from './passkey.js';
 import { getBasePath } from '#lib/utils/site-paths.js';
 
@@ -21,15 +22,38 @@ async function deriveKey(passphrase: string, salt: Uint8Array<ArrayBuffer>) {
 	);
 }
 
-export type SavedMethod = 'passphrase' | 'passkey';
+type StoredToken = { id?: number[]; bytes: number[]; expiresOn?: string };
 
-export function savedMethod(): SavedMethod | undefined {
+function parseRecord(raw: string): StoredToken {
+	const record: number[] | StoredToken = JSON.parse(raw);
+	// Earlier passphrase records contain just the encrypted byte array.
+	return Array.isArray(record) ? { bytes: record } : record;
+}
+
+export function savedTokenInfo() {
 	try {
-		const record = localStorage.getItem(storageKey());
-		if (record !== null) return record.startsWith('{') ? 'passkey' : 'passphrase';
+		const raw = localStorage.getItem(storageKey());
+		if (raw === null) return;
+		try {
+			const { id, expiresOn } = parseRecord(raw);
+			return { passkey: !!id, expiresOn: isPublicationDate(expiresOn) ? expiresOn : '' };
+		} catch {
+			// Keep the delete control available for unreadable records.
+			return { passkey: false, expiresOn: '' };
+		}
 	} catch {
 		// Storage may be disabled.
 	}
+}
+
+export function updateExpiry(expiresOn: string) {
+	const raw = localStorage.getItem(storageKey());
+	if (!raw) return;
+	const record = parseRecord(raw);
+	localStorage.setItem(
+		storageKey(),
+		JSON.stringify({ ...record, expiresOn: expiresOn || undefined })
+	);
 }
 
 export function forgetToken() {
@@ -39,7 +63,8 @@ export function forgetToken() {
 export async function saveToken(
 	token: string,
 	protection: { login: string } | { passphrase: string },
-	signal: AbortSignal
+	signal: AbortSignal,
+	expiresOn: string
 ) {
 	const salt = crypto.getRandomValues(new Uint8Array(16));
 	const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -56,17 +81,19 @@ export async function saveToken(
 	signal.throwIfAborted();
 	if (previous !== localStorage.getItem(storageKey())) throw new Error('Storage changed');
 	const bytes = [...salt, ...iv, ...new Uint8Array(encrypted)];
-	// Retain the original byte array format for passphrase-protected tokens.
-	localStorage.setItem(storageKey(), JSON.stringify(id ? { id, bytes } : bytes));
+	localStorage.setItem(
+		storageKey(),
+		JSON.stringify({ id, bytes, expiresOn: expiresOn || undefined })
+	);
 }
 
 export async function unlockToken(passphrase: string, signal: AbortSignal) {
 	const raw = localStorage.getItem(storageKey());
 	if (!raw) throw new Error('Missing token');
-	const record: number[] | { id: number[]; bytes: number[] } = JSON.parse(raw);
-	const bytes = new Uint8Array(Array.isArray(record) ? record : record.bytes);
+	const record = parseRecord(raw);
+	const bytes = new Uint8Array(record.bytes);
 	const salt = bytes.slice(0, 16);
-	const key = Array.isArray(record)
+	const key = !record.id
 		? await deriveKey(passphrase, salt)
 		: await getPasskeyKey(new Uint8Array(record.id), salt, signal);
 	const decrypted = await crypto.subtle.decrypt(

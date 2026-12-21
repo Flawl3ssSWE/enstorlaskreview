@@ -1,17 +1,28 @@
 <script lang="ts">
-	import { forgetToken, savedMethod, saveToken, unlockToken } from '#lib/client/saved-token.js';
+	import {
+		forgetToken,
+		savedTokenInfo,
+		updateExpiry,
+		saveToken,
+		unlockToken
+	} from '#lib/client/saved-token.js';
+	import { usePublicationDay } from '#lib/client/publication-day.js';
 	import { supportsPasskeys } from '#lib/client/passkey.js';
 	import { onMount, onDestroy } from 'svelte';
 	import { createGitHubClient } from '#lib/utils/github-reviews.js';
 
 	let {
 		account,
+		expiresOn = $bindable(),
+		reported = $bindable(),
 		getToken,
 		connecting = $bindable(),
 		onconnect,
 		ondisconnect
 	}: {
 		account: string;
+		expiresOn: string;
+		reported: boolean;
 		getToken: () => string;
 		connecting: boolean;
 		onconnect: (login: string, name: string | undefined, credential: string) => void;
@@ -20,7 +31,20 @@
 
 	let token = $state('');
 	let error = $state('');
-	let saved = $state<ReturnType<typeof savedMethod>>();
+	let saved = $state<'passphrase' | 'passkey'>();
+	const today = usePublicationDay();
+	const days = $derived((Date.parse(expiresOn) - Date.parse(today())) / 86400000);
+	function setExpiry(date: string) {
+		expiresOn = date;
+		if (saved) {
+			try {
+				updateExpiry(date);
+			} catch {
+				error = 'Utgångsdatumet kunde inte sparas.';
+			}
+		}
+	}
+
 	let passkeys = $state(false);
 	let saving = $state(false);
 	let remember = $state(false);
@@ -31,7 +55,9 @@
 			: !!token.trim() && (!remember || phrase.trim().length >= 12)
 	);
 	onMount(() => {
-		saved = savedMethod();
+		const info = savedTokenInfo();
+		if (info) saved = info.passkey ? 'passkey' : 'passphrase';
+		if (!account) expiresOn = info?.expiresOn ?? '';
 		void supportsPasskeys().then((supported) => {
 			passkeys = supported;
 		});
@@ -41,6 +67,8 @@
 		error = '';
 		phrase = '';
 		remember = false;
+		expiresOn = '';
+		reported = false;
 		if (account) ondisconnect();
 		if (!saved) return;
 		try {
@@ -61,7 +89,7 @@
 		saving = true;
 		error = '';
 		try {
-			await saveToken(getToken(), { login: account }, controller.signal);
+			await saveToken(getToken(), { login: account }, controller.signal, expiresOn);
 			saved = 'passkey';
 		} catch {
 			error = 'Kunde inte spara med passkey. Försök igen eller använd lösenfras.';
@@ -91,14 +119,17 @@
 				if (controller.signal.aborted) return;
 			}
 
-			const { login, firstName } = await createGitHubClient(
-				credential,
-				controller.signal
-			).connect();
+			const {
+				login,
+				firstName,
+				expiresOn: githubExpiry
+			} = await createGitHubClient(credential, controller.signal).connect();
 			if (controller.signal.aborted) return;
+			reported = !!githubExpiry;
+			if (githubExpiry && githubExpiry !== expiresOn) setExpiry(githubExpiry);
 			if (remember && !saved) {
 				try {
-					await saveToken(credential, { passphrase: phrase }, controller.signal);
+					await saveToken(credential, { passphrase: phrase }, controller.signal, expiresOn);
 					saved = 'passphrase';
 				} catch {
 					error = 'Ansluten, men nyckeln kunde inte sparas på den här enheten.';
@@ -117,8 +148,44 @@
 	}
 </script>
 
+{#snippet expiration()}
+	{#if expiresOn}
+		<p role="status" class="text-sm {days <= 7 ? 'font-semibold text-accent' : 'text-muted'}">
+			{#if days < 0}Tokenens utgångsdatum har passerat ({expiresOn}).
+			{:else if days === 0}Din token går ut i dag ({expiresOn}).
+			{:else if days === 1}Din token går ut i morgon ({expiresOn}).
+			{:else if days <= 7}Din token går ut om {days} dagar ({expiresOn}).
+			{:else}Giltig till {expiresOn}.{/if}
+			{#if days <= 7}
+				<a
+					class="underline underline-offset-2"
+					href="https://github.com/settings/personal-access-tokens"
+					target="_blank"
+					rel="noopener noreferrer">Hantera på GitHub</a
+				>
+			{/if}
+		</p>
+	{/if}
+{/snippet}
 {#if account}
 	<p>Ansluten som <strong>{account}</strong>.</p>
+	{@render expiration()}
+	{#if !reported}
+		<details class="text-sm text-secondary">
+			<summary class="cursor-pointer"
+				>{expiresOn ? 'Ändra utgångsdatum' : 'Ange utgångsdatum'}</summary
+			>
+			<label class="mt-2 block"
+				>Utgångsdatum för token
+				<input
+					type="date"
+					class="field mt-1 max-w-xs"
+					value={expiresOn}
+					onchange={(event) => setExpiry(event.currentTarget.value)}
+				/>
+			</label>
+		</details>
+	{/if}
 	<div class="flex flex-wrap gap-2">
 		{#if passkeys && saved !== 'passkey'}
 			<button type="button" class="btn btn-primary" disabled={connecting} onclick={enablePasskey}>
@@ -138,6 +205,7 @@
 	{/if}
 	{#if saved}<p class="text-sm text-muted">Koppla från för att radera den sparade nyckeln.</p>{/if}
 {:else}
+	{@render expiration()}
 	<fieldset disabled={connecting} class="min-w-0 space-y-3">
 		{#if !saved}
 			<div class="grid gap-3">

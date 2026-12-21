@@ -10,6 +10,7 @@ const prUrl = 'https://github.com/Flawl3ssSWE/enstorlaskreview/pull/123';
 async function mockGitHub(
 	page: Page,
 	options: {
+		expiration?: string;
 		rejectAuth?: boolean;
 		failPr?: boolean;
 		stale?: boolean;
@@ -49,6 +50,12 @@ async function mockGitHub(
 		const request = route.request();
 		const path = new URL(request.url()).pathname;
 		const headers = {
+			...(options.expiration && path === '/user'
+				? {
+						'Access-Control-Expose-Headers': 'GitHub-Authentication-Token-Expiration',
+						'GitHub-Authentication-Token-Expiration': options.expiration
+					}
+				: {}),
 			'access-control-allow-origin': '*',
 			'access-control-allow-methods': 'GET, POST, OPTIONS',
 			'access-control-allow-headers': 'authorization, content-type, accept, x-github-api-version'
@@ -582,4 +589,49 @@ test('cancelled passkey migration keeps the passphrase copy until setup succeeds
 	await expect(page.getByText('Ansluten som')).toHaveCount(0);
 	await page.getByRole('button', { name: 'Radera sparad nyckel' }).click();
 	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
+
+test('GitHub expiry warns seven days ahead on both wizard steps and clears on disconnect', async ({
+	page
+}) => {
+	await page.clock.setFixedTime(new Date('2099-06-08T12:00:00Z'));
+	await mockGitHub(page, { expiration: '2099-06-14 23:00:00 UTC' });
+	await page.goto('skapa/');
+	await connect(page);
+	const warning = page.getByText('Din token går ut om 7 dagar (2099-06-15).');
+	await expect(warning).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Hantera på GitHub' })).toHaveAttribute(
+		'href',
+		'https://github.com/settings/personal-access-tokens'
+	);
+	await page.getByRole('button', { name: '4. Skicka recension' }).click();
+	await expect(warning).toBeVisible();
+	await page.getByRole('button', { name: 'Koppla från' }).click();
+	await expect(warning).toHaveCount(0);
+});
+
+test('manual expiry stays with an encrypted token and is visible before unlocking', async ({
+	page
+}) => {
+	await page.clock.setFixedTime(new Date('2099-06-08T12:00:00Z'));
+	await mockGitHub(page);
+	await page.goto('skapa/');
+	await page.getByLabel('Spara med lösenfras').check();
+	const phrase = 'fake passphrase for testing';
+	await page.getByLabel('Lösenfras för GitHub-nyckeln').fill(phrase);
+	await connect(page);
+	await page.getByText('Ange utgångsdatum').click();
+	const date = page.getByLabel('Utgångsdatum för token');
+	await date.fill('2099-06-16');
+	await expect(page.getByText('Giltig till 2099-06-16.')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Hantera på GitHub' })).toHaveCount(0);
+	await page.clock.setFixedTime(new Date('2099-06-16T10:00:00Z'));
+	await page.reload();
+	await expect(page.getByText(/Din token går ut i dag/)).toBeVisible();
+	await page.getByLabel('Lösenfras för GitHub-nyckeln').fill(phrase);
+	await page.getByRole('button', { name: 'Lås upp och anslut' }).click();
+	await page.getByText('Ändra utgångsdatum').click();
+	await date.fill('');
+	await page.reload();
+	await expect(page.getByText(/Din token går ut/)).toHaveCount(0);
 });

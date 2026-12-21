@@ -444,6 +444,8 @@
 			: (existingReview?.image ?? `${slug}.webp`)
 	);
 	let githubAccount = $state('');
+	let tokenExpiry = $state('');
+	let reportedExpiry = $state(false);
 	let connectedToken = '';
 	let connecting = $state(false);
 	let publishing = $state(false);
@@ -909,6 +911,8 @@
 {#snippet connection()}
 	<GitHubConnection
 		account={githubAccount}
+		bind:expiresOn={tokenExpiry}
+		bind:reported={reportedExpiry}
 		getToken={() => connectedToken}
 		bind:connecting
 		onconnect={connected}
