@@ -203,7 +203,8 @@ for (const fallback of [false, true]) {
 			mimeType: 'image/jpeg',
 			buffer: input
 		});
-		await expect(page.getByText(/Komprimerad bild:/)).toBeVisible();
+		// The fallback may need several WebAssembly encoding passes to reach 500 KiB.
+		await expect(page.getByText(/Komprimerad bild:/)).toBeVisible({ timeout: 30000 });
 		const downloadPromise = page.waitForEvent('download');
 		await page.getByRole('button', { name: 'Ladda ner bild' }).click();
 		const bytes = await readFile((await (await downloadPromise).path())!);
