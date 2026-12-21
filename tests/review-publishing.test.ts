@@ -481,3 +481,30 @@ for (const failAutoMerge of [false, true]) {
 		});
 	});
 }
+
+test('saved credentials require a passphrase after reload and are erased on disconnect', async ({
+	page
+}) => {
+	await mockGitHub(page);
+	await page.goto('skapa/');
+	const phrase = 'fake passphrase for testing';
+	const input = page.getByLabel('Lösenfras för GitHub-nyckeln');
+	await page.getByLabel('Spara krypterat på den här enheten').check();
+	await input.fill(phrase);
+	await connect(page);
+	const storage = await page.evaluate(() => JSON.stringify(localStorage));
+	expect(storage).toContain('soda-github-v1');
+	expect(storage).not.toContain(token);
+	expect(storage).not.toContain(phrase);
+	await page.reload();
+	await input.fill('wrong');
+	const unlock = page.getByRole('button', { name: 'Lås upp och anslut' });
+	await unlock.click();
+	await expect(page.getByText(/Kunde inte låsa upp/)).toBeVisible();
+	await input.fill(phrase);
+	await unlock.click();
+	await expect(page.getByText('Ansluten som')).toContainText('TestReviewer');
+	await page.getByRole('button', { name: 'Koppla från' }).click();
+	expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('soda-github-v1');
+	await expect(page.getByLabel('GitHub-token', { exact: true })).toHaveValue('');
+});
