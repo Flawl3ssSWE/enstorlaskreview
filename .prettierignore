@@ -2,7 +2,6 @@
 pnpm-lock.yaml
 
 .test-site/
-tools/migration/pnpm-lock.yaml
 playwright-report/
 test-results/
 

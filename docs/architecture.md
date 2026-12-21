@@ -64,7 +64,6 @@ The root layout prerenders with trailing slashes. Dynamic review/history routes 
 | Rule                                                                     | Owner                                          | Verification                                      |
 | ------------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------- |
 | Public JSON fields, ratings, paths, dates, coordinates                   | `lib/content/validation.ts`                    | `validation.test.ts`                              |
-| Only public legacy records and allowlisted export fields                 | `tools/migration/projection.ts`                | `validation.test.ts`                              |
 | Image signatures, missing/unreferenced images, symlinks, duplicate slugs | `lib/server/content.ts`                        | `content.test.ts`                                 |
 | Statistics, price ties, missing coordinates                              | `lib/content/derived.ts`                       | `derived.test.ts`                                 |
 | Markdown HTML escaping                                                   | `lib/utils/review-markdown.ts`                 | Adjacent unit tests                               |
@@ -77,7 +76,7 @@ The root layout prerenders with trailing slashes. Dynamic review/history routes 
 
 OpenFreeMap supplies map style/tiles only after the visitor accepts the overlay on the map page. The map never requests browser location; acceptance stays in component memory and resets when leaving the page. The site uses no analytics scripts, analytics cookies, or consent banner. Review content and code are deployed together after repository review. CI builds untrusted PRs without write credentials; only main-branch builds upload a Pages artifact. Added regular review JSON/images qualify for content validation, audit, and a production build without application/browser tests; edits, deletions, mixed changes, and uncertain comparisons retain full verification. The production build validates the whole collection. The classifier uses complete PR or push ranges and required checks remain present on every PR. The privileged deploy job runs no source-controlled scripts.
 
-Migration credentials exist only in a local, separately installed tool. Normal builds need no secrets and can run with an empty review collection. Static CSP uses hashes; Pages response headers differ from the retired Node deployment. See README for repository settings and cutover requirements.
+Normal builds need no secrets and can run with an empty review collection. Static CSP uses hashes; Pages response headers differ from the retired Node deployment. See README for repository settings and deployment requirements.
 
 Favorites use the optional `favorite` boolean; legacy `recommended` remains valid content but is not displayed or counted as a favorite. The integer `repurchasePotential` is separate from weighted soda ratings. V2 requires 1–5, while legacy reviews use 0–5. Missing values in older models still represent unassessed reviews. Labels live in `lib/review-metadata.ts`; missing assessments are excluded from statistics. Neither field changes the overall score.
 

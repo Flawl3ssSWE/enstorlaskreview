@@ -20,7 +20,7 @@ pnpm build
 pnpm preview
 ```
 
-Playwright builds only clearly labelled test reviews in a temporary asset directory. Run `pnpm build` afterward to restore the production build from `content/reviews` and `content/reviews/images`. No `.env` or MongoDB is required.
+Playwright builds only clearly labelled test reviews in a temporary asset directory. Run `pnpm build` afterward to restore the production build from `content/reviews` and `content/reviews/images`. No `.env` or database is required.
 
 ## Appearance
 
@@ -128,31 +128,11 @@ To edit existing bar-format content manually:
 8. Optional `beerPriceKr` is a number between 1 and 999 with at most one decimal place. The generator accepts both comma and period decimal separators. `isHappyHourPrice: true` requires a price. Optional image focus values are percentages from 0 to 100.
 9. Run validation and checks, open a pull request, and merge when checks pass. GitHub Actions then builds and publishes the site.
 
-**All committed content may be public before deployment.** Keep private drafts, backups, credentials, and database dumps outside the repository. There is no draft field. Unknown fields are rejected to prevent accidental export of private database data. Every image in `content/reviews/images` must be referenced by a review. Public history links point to the JSON file's GitHub history; legacy change logs stay in your private backup.
+**All committed content may be public before deployment.** Keep private drafts, backups, credentials, and database dumps outside the repository. There is no draft field. Unknown fields are rejected to prevent accidental publication of private data. Every image in `content/reviews/images` must be referenced by a review. Public history links point to the JSON file's GitHub history; legacy change logs stay in your private backup.
 
 Use **Publicera senare** in the editor to save an optional `publishOn` date (`YYYY-MM-DD`) for a finished review. Submit it through the usual pull request and deployment. After deployment, the browser reveals the review at the start of its chosen day in Europe/Stockholm, independently of when other reviews appear. The browser checks the date when the site opens or regains focus and once a minute while open. The review and image can already be found in the public GitHub repository and static site files. RSS, the sitemap, search metadata, and pages viewed without JavaScript reflect the most recent build.
 
 On the home page, press the soda logo seven times to enable admin mode and reveal **Tabell**, **Skapa**, and previews of scheduled reviews. The browser remembers the setting locally. Press the logo seven more times to turn it off. Admin mode is a display preference. Publishing permissions are managed by GitHub.
-
-## Migrate the existing site
-
-Back up the production database and uploads first. Migration tooling is isolated in `tools/migration` and is not installed by a normal application install.
-
-```sh
-pnpm --dir tools/migration install --ignore-workspace --frozen-lockfile
-```
-
-Set `MONGO_URI` and `REVIEW_IMAGE_DIR` in your shell using your existing secure credential handling. Do not put credentials in commands committed to Git or send them to Actions. With those variables set:
-
-```sh
-node tools/migration/export.ts /tmp/enstorstark-export
-```
-
-The output directory must not exist. The exporter reads only `published` reviews and legacy reviews with no status. It copies only referenced, validated raster images and saved resolved geocodes. It never exports users, audit logs, private drafts, or change-log contents. Images previously processed by the application already have EXIF stripped; the exporter preserves their bytes. A failed export may leave a partial directory; start a fresh export to a different path.
-
-Review `report.json`, especially rating differences and omitted invalid prices. Resolve content validation failures without widening the public-status filter. After reviewing the export, copy its review JSON to `content/reviews` and its images to `content/reviews/images`, then run `pnpm validate:content` and the full checks. Keep the report and backups outside committed content.
-
-Take a final export before cutover so edits made during migration are included. Verify review counts, content, prices, authors, images, map markers, and desktop/mobile appearance against the current public site. Retain the existing deployment and backups until acceptance passes.
 
 ## GitHub Pages
 
@@ -164,7 +144,7 @@ The included workflow targets `https://Flawl3ssSWE.github.io/enstorlaskreview/` 
 4. Under **Settings → General → Pull Requests**, enable **Allow squash merging** and **Allow auto-merge** only after the required checks are enforced. The editor requests auto-merge only for new additions from `Flawl3ssSWE`; GitHub still enforces checks and required approvals. The policy check rejects enabled auto-merge for edits, code changes, or other authors; disable auto-merge to merge such PRs manually. PRs opened outside the editor are not opted in automatically.
 5. Enable **Automatically delete head branches** under **Settings → General → Pull Requests** to clean up eligible branches after manual or automatic merges. This repository-wide setting requires administrator access. Branch protection and repository rules can prevent deletion.
 6. Enable Dependabot alerts/security updates and secret scanning/push protection where available. Dependency review requires a public repository or the applicable private-repository security entitlement.
-7. Merge the migration only after content acceptance. GitHub Actions deploys automatically; this local implementation does not change repository settings or publish anything.
+7. GitHub Actions deploys automatically after checks pass on `main`.
 
 ### New-review CI fast path
 
@@ -209,7 +189,7 @@ The build renders every review and legacy history path, emits `404.html` and `.n
 - GitHub Actions are pinned to verified release commit SHAs. Dependabot proposes package and action updates weekly; updates are not automatically merged. Dependency review blocks newly introduced known high/critical vulnerabilities, and CI audits the full graph before each build; neither can identify all malicious packages.
 - Build/test jobs have read-only repository tokens and no application secrets. The privileged deployment job performs no checkout, installation, or repository script execution. Only the checked artifact from the same default-branch workflow is deployed. PR artifacts are never deployed.
 - OpenFreeMap provides external map data only after acceptance in the map overlay. The map does not request browser location, and acceptance is not persisted. Fonts are bundled locally. The site uses no analytics scripts or analytics cookies. Local bundling and CSP reduce exposure but do not make a compromised build trustworthy.
-- `source-commit.txt` records the deployed commit. To roll back, revert the problematic change through a reviewed PR and redeploy. Keep the last successful deployment and private pre-migration backups available. If a compromised dependency is suspected, isolate affected artifacts/caches, investigate, and rotate any exposed credentials before rebuilding.
+- `source-commit.txt` records the deployed commit. To roll back, revert the problematic change through a reviewed PR and redeploy. Keep the last successful deployment and private backups available. If a compromised dependency is suspected, isolate affected artifacts/caches, investigate, and rotate any exposed credentials before rebuilding.
 
 ## Selected October 2026 upstream updates
 
