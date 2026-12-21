@@ -5,6 +5,8 @@ import type {
 	SodaRatingValues,
 	SodaTasting
 } from '../types/bar-review.ts';
+import { drinkVolumeMl } from '../utils/drink-facts.ts';
+import { isValidBeerPriceKr } from '../utils/price.ts';
 import { fullSodaName } from '../utils/review-name.ts';
 
 export const reviewerKey = (name: string) => name.trim().normalize('NFC').toLocaleLowerCase('sv');
@@ -40,6 +42,14 @@ export function tastingScore(ratings: SodaTasting['ratings'], value: number): nu
 
 export function isSodaReview(review: Pick<ReviewContent, 'sodaRatings' | 'sodaTasting'>): boolean {
 	return review.sodaTasting !== undefined || review.sodaRatings !== undefined;
+}
+
+/** A location alone can also be a shop. Only explicit venue reviews and happy hour indicate bar pricing. */
+export function retailLiterPrice(review: ReviewContent): number | undefined {
+	if (!isSodaReview(review) || review.venueRatings || review.isHappyHourPrice) return;
+	const volume = drinkVolumeMl(review);
+	if (volume !== undefined && isValidBeerPriceKr(review.beerPriceKr))
+		return (review.beerPriceKr * 1000) / volume;
 }
 
 export function reviewDisplayName(

@@ -148,14 +148,14 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 		await expect(page.getByRole('radiogroup', { name: 'Sötma' })).toContainText(
 			'Välj ett värde från 1 till 5.'
 		);
-		await fillTasting(page, true);
+		await fillTasting(page);
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 		await expect(page.locator('#extra-value-1')).toBeFocused();
-		await fillRating(page, 'extra-value', 2, true);
-		await fillRating(page, 'extra-name', 1, true);
+		await fillRating(page, 'extra-value', 2);
+		await fillRating(page, 'extra-name', 1);
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
 		await expect(page.locator('#extra-packaging-1')).toBeFocused();
-		await fillRating(page, 'extra-packaging', 4, true);
+		await fillRating(page, 'extra-packaging', 4);
 		await expect(page.locator('#extra-packaging-4')).toBeChecked();
 		await page.locator('#extra-packaging-4').press('ArrowRight');
 		await expect(page.locator('#extra-packaging-5')).toBeChecked();
@@ -164,7 +164,7 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 			true
 		);
 		await page.setViewportSize({ width: 850, height: 812 });
-		await expect(page.locator('#extra-packaging')).toHaveValue('5');
+		await expect(page.locator('#extra-packaging-5')).toBeChecked();
 		await page.setViewportSize({ width: 375, height: 812 });
 		await expect(page.locator('#extra-packaging-5')).toBeChecked();
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();

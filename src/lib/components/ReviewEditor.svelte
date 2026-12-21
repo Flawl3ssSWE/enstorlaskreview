@@ -57,6 +57,7 @@
 	import { nutrientAmounts, suggestDrinkTypes } from '#lib/utils/drink-facts.js';
 	import { isSodaReview, reviewDisplayName, sodaScore, tastingScore } from '#lib/content/soda.js';
 	import { fullSodaName, normalizeSodaName } from '#lib/utils/review-name.js';
+	import { priceGuidance } from '#lib/utils/price-guidance.js';
 	import { formatBeerPrice } from '#lib/utils/price.js';
 	import { ratingFromAverage } from '#lib/utils/ratings.js';
 	import { decodeReviewImage } from '#lib/utils/image-upload.js';
@@ -367,6 +368,15 @@
 	let latitude = $state<number>();
 	let longitude = $state<number>();
 	let rateVenue = $state(false);
+	const guidance = $derived(
+		priceGuidance(
+			price,
+			volumeMl,
+			rateVenue || !!existingReview?.isHappyHourPrice,
+			data.reviews,
+			existingReview?.slug
+		)
+	);
 	let tastingProfile = $state<Partial<SodaTasting['profile']>>({});
 	let tastingRatings = $state<Partial<SodaTasting['ratings']>>({});
 	let tastingExtras = $state<Partial<SodaTasting['extras']>>({});
@@ -1626,6 +1636,7 @@
 						</p>
 						<RatingInputs
 							metrics={legacyMetrics}
+							{guidance}
 							bind:values={sodaRatings}
 							referenceValues={referenceLegacy ?? {
 								taste: referenceTasting?.ratings.taste,
@@ -1673,6 +1684,7 @@
 								]}
 								bind:values={tastingExtras}
 								referenceValues={referenceTasting?.extras ?? referenceLegacy}
+								{guidance}
 								prefix="extra"
 							/>
 						</fieldset>
