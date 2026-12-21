@@ -30,11 +30,7 @@ export interface PublicReviewStatistics {
 	brands: BrandStatistic[];
 	favoriteReviewCount: number;
 	favoriteCount: number;
-	repurchases: Array<{
-		label: string;
-		count: number;
-		likely: number;
-	}>;
+	sugarCounts: { sugared: number; sugarFree: number };
 	topRatedProducts: ReviewStatisticProduct[];
 	bestValueProducts: ReviewStatisticProduct[];
 	mostExpensiveProducts: ReviewStatisticProduct[];

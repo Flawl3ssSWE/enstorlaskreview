@@ -77,7 +77,7 @@ describe('public derived content', () => {
 			{ title: 'pepsi Testläsk', slug: 'testsoda-robin', value: 20 }
 		]);
 	});
-	it('only counts known sugar types and recorded repurchase intent, including zero', () => {
+	it('counts reviews with a known sugar type regardless of repurchase intent', () => {
 		const statistics = buildReviewStatistics([
 			{ ...soda, sugarType: 'sugared', repurchasePotential: undefined },
 			{ ...soda, sugarType: 'sugared', repurchasePotential: 3 },
@@ -86,10 +86,7 @@ describe('public derived content', () => {
 			{ ...soda, sugarType: undefined },
 			soda
 		]);
-		expect(statistics.repurchases).toEqual([
-			{ label: 'Sockrad', count: 2, likely: 1 },
-			{ label: 'Sockerfri', count: 2, likely: 1 }
-		]);
+		expect(statistics.sugarCounts).toEqual({ sugared: 3, sugarFree: 2 });
 	});
 	it('excludes venue reviews and happy hour from comparisons while counting their spend', () => {
 		const statistics = buildReviewStatistics([

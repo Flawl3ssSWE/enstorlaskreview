@@ -32,7 +32,7 @@ Both **`/skapa/`** and **`/skapa/wizard/`** guide you through Bild → Data → 
 
 ## Statistics and awards
 
-`/statistik/` compares retail liter prices, repurchase intent by sugar type, and nutrient concentrations per 100 ml. The liter price comparisons and editor hint exclude venue reviews and happy hour. Sale and kiosk prices count. Unknown nutrient amounts are omitted and explicit zeroes count. Package totals require a known volume for conversion.
+`/statistik/` compares retail liter prices, review counts by sugar type, and nutrient concentrations per 100 ml. The liter price comparisons and editor hint exclude venue reviews and happy hour. Sale and kiosk prices count. Unknown nutrient amounts are omitted and explicit zeroes count. Package totals require a known volume for conversion.
 
 `/utmarkelser/` lists every qualifying published review by category. Each category explains its rule and stays open until a review qualifies. The rules live in `src/routes/utmarkelser/+page.server.ts`.
 

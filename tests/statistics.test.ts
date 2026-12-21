@@ -21,9 +21,9 @@ test('soda statistics show comparable nutrient records and linked price extremes
 	await expect(brands.getByRole('rowheader')).toHaveText(['Pripps Blå', 'Testläsk']);
 	await expect(brands.getByRole('row').filter({ hasText: 'Pripps Blå' })).toContainText('–');
 	await expect(page.getByText('Per förpackning', { exact: true })).toHaveCount(0);
-	await expect(page.getByRole('region', { name: 'Överblick' })).toContainText('6,4 st');
+	await expect(page.getByRole('region', { name: 'Överblick' })).toContainText('2,105 l');
 	await expect(page.getByRole('region', { name: 'Med eller utan socker?' })).toContainText(
-		'1 av 1'
+		'Sockerfri läsk leder med 1 recension'
 	);
 	const caffeine = page.getByRole('region', { name: 'Mest koffein', exact: true });
 	await expect(caffeine).toContainText('32 mg/100 ml');
@@ -32,9 +32,6 @@ test('soda statistics show comparable nutrient records and linked price extremes
 	).toHaveAttribute('href', `${basePath}/testsoda/`);
 	await expect(page.getByRole('region', { name: 'Mest protein' })).toContainText('6,06 g/100 ml');
 	await expect(page.getByRole('region', { name: 'Mest kolhydrater' })).toContainText('0 g/100 ml');
-	await expect(page.getByRole('region', { name: 'Innehållstoppen', exact: true })).toContainText(
-		'Kolhydrater är inte samma sak som socker'
-	);
 	await context.close();
 });
 

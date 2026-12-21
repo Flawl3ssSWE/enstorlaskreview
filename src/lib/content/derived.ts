@@ -43,16 +43,10 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 		values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 	const priced = reviews.filter((review) => isValidBeerPriceKr(review.beerPriceKr));
 	const sodaReviews = reviews.filter(isSodaReview);
-	const repurchases = (['sugared', 'sugar-free'] as const).map((type) => {
-		const entries = sodaReviews.filter(
-			(review) => review.sugarType === type && review.repurchasePotential !== undefined
-		);
-		return {
-			label: type === 'sugared' ? 'Sockrad' : 'Sockerfri',
-			count: entries.length,
-			likely: entries.filter((review) => review.repurchasePotential! >= 4).length
-		};
-	});
+	const sugarCounts = {
+		sugared: sodaReviews.filter((r) => r.sugarType === 'sugared').length,
+		sugarFree: sodaReviews.filter((r) => r.sugarType === 'sugar-free').length
+	};
 	const favorites = reviews.filter((review) => review.favorite !== undefined);
 	const favoriteCount = favorites.filter((review) => review.favorite).length;
 	const scored = sodaReviews.map((review) => ({
@@ -144,7 +138,7 @@ export function buildReviewStatistics(reviews: PublicReview[]): PublicReviewStat
 			priced.reduce((sum, review) => sum + Math.round(review.beerPriceKr! * 10), 0) / 10,
 		unitPriceReviewCount: unitPrices.length,
 		brands,
-		repurchases,
+		sugarCounts,
 		favoriteReviewCount: favorites.length,
 		favoriteCount,
 		topRatedProducts: extremes(scored, 'max'),

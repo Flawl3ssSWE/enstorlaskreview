@@ -3,7 +3,7 @@
 	import { usePublicationDay } from '#lib/client/publication-day.js';
 	import { buildReviewStatistics } from '#lib/content/derived.js';
 	import { isPublished } from '#lib/content/publication.js';
-	import { formatDrinkNumber, formatDrinkVolume } from '#lib/utils/drink-facts.js';
+	import { formatDrinkNumber } from '#lib/utils/drink-facts.js';
 	import type { ReviewStatisticProduct } from '#lib/types/review-statistics.js';
 	import type { PageProps } from './$types';
 
@@ -54,6 +54,8 @@
 	const formatDecimal = (value: number | null): string =>
 		value === null ? '–' : decimalFormatter.format(value);
 	const formatWholeNumber = (value: number): string => wholeNumberFormatter.format(value);
+	const { sugared, sugarFree } = $derived(statistics.sugarCounts);
+	const difference = $derived(Math.abs(sugared - sugarFree));
 	const overview = $derived([
 		{
 			label: 'Recenserade produkter',
@@ -64,22 +66,20 @@
 			label: 'Läskfavoriter',
 			value: statistics.favoriteReviewCount
 				? `${statistics.favoriteCount} av ${statistics.favoriteReviewCount}`
-				: '–',
-			note: 'Andel favoriter bland recensioner med favoritval'
+				: '–'
 		},
 		{
 			label: 'Totalt spenderat',
 			value: statistics.priceReviewCount
 				? `${formatDecimal(statistics.totalRecordedSpend)} kr`
 				: '–',
-			note: `${statistics.priceReviewCount} inköp, även på bar`
+			note: `${statistics.priceReviewCount} inköp`
 		},
 		{
-			label: 'Om allt var på burk',
-			value: statistics.totalVolumeMl ? `${formatDecimal(statistics.totalVolumeMl / 330)} st` : '–',
-			note: statistics.totalVolumeMl
-				? `${formatDrinkVolume(statistics.totalVolumeMl)} läsk omräknat till 33 cl-burkar`
-				: 'Ingen volym angiven'
+			label: 'Totalt drucket',
+			value: statistics.totalVolumeMl
+				? `${formatWholeNumber(statistics.totalVolumeMl / 1000)} l`
+				: '–'
 		}
 	]);
 	const rankings = $derived([
@@ -123,9 +123,6 @@
 		<h1 class="text-balance text-3xl font-semibold leading-tight text-ink sm:text-5xl">
 			Läsk i siffror.
 		</h1>
-		<p class="mt-4 max-w-2xl text-base leading-relaxed text-secondary">
-			Favoriter, prisfynd och innehållstoppar. Allt bygger på våra publicerade recensioner.
-		</p>
 	</div>
 
 	{#if statistics.totalReviews === 0}
@@ -133,9 +130,7 @@
 			class="mx-auto mt-8 w-full max-w-6xl rounded-3xl border border-line bg-surface p-8 text-center backdrop-blur-xl"
 		>
 			<h2 class="text-2xl font-semibold text-ink">Ingen statistik än</h2>
-			<p class="mt-3 text-sm leading-relaxed text-secondary">
-				Statistiken vaknar till liv när den första recensionen har publicerats.
-			</p>
+
 			<a
 				href={resolve('/')}
 				class="mt-6 inline-flex rounded-full border border-line bg-surface-raised px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-secondary transition hover:bg-surface-raised hover:text-ink"
@@ -151,7 +146,7 @@
 					<div>
 						<dt class="text-sm font-semibold text-secondary">{item.label}</dt>
 						<dd class="mt-2 text-3xl font-semibold tabular-nums text-ink">{item.value}</dd>
-						<dd class="mt-1 text-sm leading-relaxed text-muted">{item.note}</dd>
+						{#if item.note}<dd class="mt-1 text-sm text-muted">{item.note}</dd>{/if}
 					</div>
 				{/each}
 			</dl>
@@ -160,9 +155,7 @@
 		<section class="glass-panel mt-6 p-6 sm:p-8" aria-labelledby="records-heading">
 			<h2 id="records-heading" class="text-2xl font-semibold text-ink">Betyg och priser</h2>
 			<p class="mt-3 max-w-prose text-sm leading-relaxed text-secondary">
-				Vi jämför literpris från {statistics.unitPriceReviewCount}
-				{statistics.unitPriceReviewCount === 1 ? 'recension' : 'recensioner'} med pris och volym. Reapriser
-				och kioskpriser ingår. Vi räknar bort happy hour och recensioner med platsbetyg.
+				Literpris från {statistics.unitPriceReviewCount} köp, exklusive barpriser.
 			</p>
 			<div class="mt-6 grid gap-6 md:grid-cols-3">
 				{#each rankings as ranking, index (ranking.title)}
@@ -185,45 +178,40 @@
 			</div>
 		</section>
 
-		{#if statistics.repurchases.some((group) => group.count)}
+		{#if sugared + sugarFree}
 			<section class="glass-panel mt-6 p-6 sm:p-8" aria-labelledby="sugar-heading">
 				<h2 id="sugar-heading" class="text-2xl font-semibold text-ink">Med eller utan socker?</h2>
-				<p class="mt-3 text-sm leading-relaxed text-secondary">
-					Vilken läsk köper vi gärna igen? Så ofta fick återköpspotentialen en fyra eller femma.
-				</p>
-				<dl class="mt-6 grid gap-6 sm:grid-cols-2">
-					{#each statistics.repurchases as group (group.label)}
-						<div>
-							<dt class="font-semibold text-ink">{group.label}</dt>
-							{#if group.count}
-								<dd class="mt-1 text-sm text-secondary">
-									<span class="mr-2 text-2xl font-semibold text-accent">
-										{formatDecimal((group.likely / group.count) * 100)} %
-									</span>
-									{group.likely} av {group.count}
-									{group.count === 1 ? 'omdöme' : 'omdömen'}
-									<progress
-										aria-label={group.label}
-										class="mt-3 block h-2 w-full accent-accent"
-										value={group.likely}
-										max={group.count}
-									></progress>
-								</dd>
-							{:else}
-								<dd class="mt-2 text-sm text-muted">Inga omdömen än.</dd>
-							{/if}
-						</div>
-					{/each}
+				<dl class="mt-5 flex justify-between text-secondary">
+					<div>
+						<dt>Sockrad</dt>
+						<dd class="text-2xl font-semibold tabular-nums text-ink">
+							{formatWholeNumber(sugared)}
+						</dd>
+					</div>
+					<div class="text-right">
+						<dt>Sockerfri</dt>
+						<dd class="text-2xl font-semibold tabular-nums text-ink">
+							{formatWholeNumber(sugarFree)}
+						</dd>
+					</div>
 				</dl>
+				<div aria-hidden="true" class="mt-2 flex h-3 overflow-hidden rounded-full bg-secondary">
+					<div class="bg-accent" style:width={`${(100 * sugared) / (sugared + sugarFree)}%`}></div>
+				</div>
+				<p class="mt-3 text-sm text-secondary">
+					{#if difference}
+						{sugared > sugarFree ? 'Sockrad' : 'Sockerfri'} läsk leder med {formatWholeNumber(
+							difference
+						)}
+						{difference === 1 ? 'recension' : 'recensioner'}.
+					{:else}Lika många recensioner{/if}
+				</p>
 			</section>
 		{/if}
 
 		<section class="glass-panel mt-6 p-6 sm:p-8" aria-labelledby="nutrients-heading">
 			<h2 id="nutrients-heading" class="text-2xl font-semibold text-ink">Innehållstoppen</h2>
-			<p class="mt-3 max-w-prose text-sm leading-relaxed text-secondary">
-				Vi jämför alltid per 100 ml, oavsett storlek på burken eller flaskan. Kolhydrater är inte
-				samma sak som socker.
-			</p>
+
 			<div class="mt-6 grid gap-6 md:grid-cols-3">
 				{#each statistics.nutrients as nutrient (nutrient.key)}
 					<section aria-labelledby={`nutrient-${nutrient.key}`} class="border-t border-line pt-5">
@@ -246,11 +234,8 @@
 			</div>
 		</section>
 		<section class="glass-panel mt-6 p-6 sm:p-8" aria-labelledby="brands-heading">
-			<h2 id="brands-heading" class="text-2xl font-semibold text-ink">Priser per märke</h2>
-			<p class="mt-3 max-w-prose text-sm leading-relaxed text-secondary">
-				Jämför märken med samma urval som för literpriserna ovan. Varje jämförbart inköp väger lika
-				i snittet. Välj en kolumnrubrik för att sortera. Saknade uppgifter visas sist.
-			</p>
+			<h2 id="brands-heading" class="text-2xl font-semibold text-ink">Snittpriser per märke</h2>
+
 			{#if sortedBrands.length}
 				<!-- Keyboard users need to scroll the wide table. -->
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
