@@ -2,7 +2,7 @@
 	import GitHubConnection from '#lib/components/GitHubConnection.svelte';
 	import RatingMug from '#lib/components/RatingMug.svelte';
 	import { publicationMessage } from '#lib/utils/github-review-automerge.js';
-	import { onDestroy, tick, untrack } from 'svelte';
+	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -74,6 +74,11 @@
 	let { data, wizard: initialWizard = true }: { data: ReviewEditorData; wizard?: boolean } =
 		$props();
 	let wizard = $state(untrack(() => initialWizard));
+	// File selection and GitHub actions need their browser handlers before accepting input.
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
 	let toolsOpen = $state(false);
 	const steps = ['Bild', 'Data', 'Smak', 'Skicka recension'];
 	const stepIcons = [ImageIcon, ClipboardList, Star, Send];
@@ -910,7 +915,7 @@
 	/>
 {/snippet}
 
-<section class="page-shell space-y-6">
+<section class="page-shell space-y-6" inert={!ready}>
 	<header class="space-y-3">
 		<div class="flex items-center justify-between gap-4">
 			<h1 class="text-xl font-semibold tracking-tight sm:text-2xl">
@@ -1176,8 +1181,8 @@
 						<div class="space-y-2">
 							{#if !githubAccount}
 								<p class="text-sm text-secondary">
-									Anslut för att fylla i ditt förnamn från GitHub.{#if wizard}
-										Du kan också vänta till sista steget.{/if}
+									Anslut för att fylla i ditt förnamn från GitHub.
+									{#if wizard}Du kan också vänta till sista steget.{/if}
 								</p>
 							{/if}
 							{@render connection()}
@@ -1770,9 +1775,13 @@
 							<div class="min-w-0 wrap-anywhere">
 								<h3 class="font-semibold">{fullSodaName(title, brand) || 'Namn saknas'}</h3>
 								<p class="text-sm text-secondary">
-									{author.trim() || 'Författare saknas'}{#if volumeMl}
-										· {volumeMl} ml{/if}{#if formatBeerPrice(price)}
-										· {formatBeerPrice(price)}{/if}
+									{[
+										author.trim() || 'Författare saknas',
+										volumeMl ? `${volumeMl} ml` : '',
+										formatBeerPrice(price)
+									]
+										.filter(Boolean)
+										.join(' · ')}
 								</p>
 							</div>
 							{#if previewRating !== undefined}
