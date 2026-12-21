@@ -1,0 +1,32 @@
+{
+	"title": "The Cherry Edition",
+	"sodaId": "red-bull-the-cherry-edition",
+	"slug": "red-bull-the-cherry-edition-anton",
+	"image": "red-bull-the-cherry-edition-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-21T14:40:27.784Z",
+	"updatedAt": "2026-12-21T14:40:27.784Z",
+	"author": "Anton",
+	"description": "Om du är trött på energidryck som bara smakar olika variationer av sött så är denna något för dig! Den påminner lite om en halvt omogen jordgubbe i smaken, men samtidigt lite körsbärsgodis, men utan sötma. Att säga att den inte har någon sötma känns dock fel i och med den har elva gram socker per 100 ml.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 3, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 2, "name": 2, "packaging": 3 }
+	},
+	"container": "Burk",
+	"volumeMl": 250,
+	"isEnergyDrink": true,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"caffeineMgPer100Ml": 32,
+	"carbohydrateGPer100Ml": 11,
+	"beerBrand": "Red Bull",
+	"beerPriceKr": 11,
+	"imageFocusX": 50,
+	"imageFocusY": 73.12924576917821,
+	"imageZoom": 1
+}
