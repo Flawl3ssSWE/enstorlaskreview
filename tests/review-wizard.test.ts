@@ -179,6 +179,13 @@ for (const route of ['skapa/', 'skapa/wizard/']) {
 		await expect(page.getByRole('group', { name: 'Visningsläge', exact: true })).toBeHidden();
 		await expect(page.locator('#review-1-price')).toHaveValue('12,5');
 		await page.getByRole('button', { name: 'Nästa', exact: true }).click();
+		const summary = page.getByRole('group', { name: 'Sammanfattning' });
+		await expect(summary).toContainText('Viktad poäng: 2,9/5');
+		await expect(summary.getByRole('img', { name: 'Helhetsbetyg 1 av 3' })).toBeVisible();
+		await expect(summary).toContainText('12,5 kr');
+		await expect(page.locator('#publish-on')).toBeHidden();
+		await page.getByText('Schemalägg publicering', { exact: true }).click();
+		await expect(page.locator('#publish-on')).toBeVisible();
 		const downloaded = page.waitForEvent('download');
 		await page.getByRole('button', { name: 'Ladda ner JSON', exact: true }).click();
 		const file = await downloaded;

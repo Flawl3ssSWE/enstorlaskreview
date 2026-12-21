@@ -162,7 +162,7 @@ describe('GitHub review publishing', () => {
 	it('connects and creates one atomic content commit on a new branch', async () => {
 		const { writes } = mockGitHub();
 		const client = createGitHubClient(token);
-		expect(await client.connect()).toBe('Reviewer');
+		expect(await client.connect()).toEqual({ login: 'Reviewer', firstName: undefined });
 		const input = await prepareReviewSubmission(
 			{ ...review, slug: 'ny-lask', image: 'new.webp' },
 			{ image, editing: false }

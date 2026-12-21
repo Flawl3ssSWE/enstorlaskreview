@@ -91,12 +91,17 @@ export function createGitHubClient(token: string, signal?: AbortSignal) {
 		request,
 		async connect() {
 			const [user, repo] = await Promise.all([
-				request<{ login: string }>('/user'),
+				request<{ login: string; name?: string | null }>('/user'),
 				request<{ permissions?: { push?: boolean }; archived?: boolean }>(repositoryPath)
 			]);
 			if (!user.login || !repo.permissions?.push || repo.archived)
 				throw new Error('Kontot behöver skrivåtkomst till repositoryt för att skicka recensioner.');
-			return user.login;
+			const firstName =
+				user.login.toLowerCase() === 'flawl3ssswe' ? 'Anton' : user.name?.trim().split(/\s+/)[0];
+			return {
+				login: user.login,
+				firstName: firstName && firstName.length <= 100 ? firstName : undefined
+			};
 		}
 	};
 }

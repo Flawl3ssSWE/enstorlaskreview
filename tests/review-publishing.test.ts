@@ -66,7 +66,7 @@ async function mockGitHub(
 		}
 		if (path === '/user')
 			return respond(
-				{ login: options.trusted ? 'Flawl3ssSWE' : 'TestReviewer' },
+				{ login: options.trusted ? 'Flawl3ssSWE' : 'TestReviewer', name: 'Lisa Svensson' },
 				options.rejectAuth ? 401 : 200
 			);
 		if (path.endsWith('/pulls/123'))
@@ -213,6 +213,25 @@ async function connect(page: Page, account = 'TestReviewer') {
 	await expect(page.getByText('Ansluten som')).toContainText(account);
 }
 
+for (const trusted of [true, false]) {
+	test(`first step uses ${trusted ? 'Anton for Flawl3ssSWE' : 'the GitHub first name'} for new reviews only`, async ({
+		page
+	}) => {
+		await mockGitHub(page, { trusted });
+		await page.goto('skapa/');
+		await connect(page, trusted ? 'Flawl3ssSWE' : 'TestReviewer');
+		await page.getByRole('button', { name: '2. Data', exact: true }).click();
+		const author = page.getByLabel('Författare', { exact: true });
+		await expect(author).toHaveValue(trusted ? 'Anton' : 'Lisa');
+		await openEditorTools(page);
+		await page.getByLabel('Redigera en befintlig recension').selectOption('testsoda');
+		await page.getByRole('button', { name: '2. Data', exact: true }).click();
+		await expect(author).toHaveValue(fixture.author);
+		await page.getByLabel('Redigera en befintlig recension').selectOption('');
+		await page.getByRole('button', { name: '2. Data', exact: true }).click();
+		await expect(author).toHaveValue(trusted ? 'Anton' : 'Lisa');
+	});
+}
 for (const wizard of [false, true]) {
 	test(`${wizard ? 'wizard' : 'editor'} submits a PR and keeps credentials transient`, async ({
 		page
