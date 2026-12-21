@@ -60,7 +60,10 @@
 		return () => window.removeEventListener('storage', syncTheme);
 	});
 
-	afterNavigate(() => menu?.close());
+	afterNavigate(() => {
+		logoPresses = 0;
+		menu?.close();
+	});
 
 	function toggleTheme() {
 		isDark = !isDark;
@@ -96,13 +99,7 @@
 		aria-label="Huvudmeny"
 		class="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6 lg:gap-6 lg:px-8"
 	>
-		<button
-			type="button"
-			onclick={pressLogo}
-			aria-label="Växla adminläge med sju tryck"
-			aria-pressed={admin.enabled()}
-			class="size-11 shrink-0 rounded-xl"
-		>
+		{#snippet logo()}
 			<img
 				src={`${getBasePath()}/image-variants/logo/80.webp`}
 				width="40"
@@ -111,7 +108,26 @@
 				alt=""
 				class="mx-auto size-10 object-contain"
 			/>
-		</button>
+		{/snippet}
+		{#if page.route.id === '/'}
+			<button
+				type="button"
+				onclick={pressLogo}
+				aria-label="Växla adminläge med sju tryck"
+				aria-pressed={admin.enabled()}
+				class="size-11 shrink-0 rounded-xl"
+			>
+				{@render logo()}
+			</button>
+		{:else}
+			<a
+				href={resolve('/')}
+				aria-label="Till startsidan"
+				class="grid size-11 shrink-0 place-items-center rounded-xl"
+			>
+				{@render logo()}
+			</a>
+		{/if}
 		<a href={resolve('/')} class="min-w-0 flex-1 rounded-xl lg:-ml-4">
 			<span class="text-sm font-semibold tracking-wide text-ink sm:text-base"
 				>En Stor Läsk Review</span
