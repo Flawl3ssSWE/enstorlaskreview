@@ -28,18 +28,13 @@ The design follows the photo-led cards and simpler navigation of En Stor Stark R
 
 The latest upstream refinements use shared form and button styles, calmer FAQ and statistics layouts,
 and five-cell rating displays, while retaining the soda palette, dark default, local fonts, and RSS links.
-Both **`/skapa/`** and **`/skapa/wizard/`** guide you through Bild → Smak → Data → Skicka recension. “Visa hela formuläret” switches views without losing entered values. Image processing, import, GitHub PR submission, and JSON/image downloads remain browser-only. Price and value for money are grouped in Data; venue details and manual IDs are collapsed.
+Both **`/skapa/`** and **`/skapa/wizard/`** guide you through Bild → Data → Smak → Skicka recension. “Visa hela formuläret” switches views without losing entered values. Image processing, import, GitHub PR submission, and JSON/image downloads remain browser-only. Enter the price and volume in Data, then expand **Jämför literpris** in Smak for an optional price-based suggestion. The hint uses five price bands when at least five comparable reviews exist. The final step previews the weighted score and mug rating. Venue details and manual IDs are collapsed.
 
-## Statistics
+## Statistics and awards
 
-`/statistik/` follows the upstream overview-and-records layout, adapted for soda. It shows an overview,
-lowest and highest liter prices, the highest soda score, and caffeine/protein/carbohydrate records.
-Nutrient records compare concentrations per 100 ml separately from totals per package; totals show
-the recorded package volume when available. The existing nutrient conversion derives the other
-basis only when the review has an explicit volume. Unknown amounts stay unknown; an explicit zero
-is included. Ties retain links to every matching review, with author credits, and comparisons use
-unrounded values. Display figures use Swedish formatting. These records describe recorded content,
-not quality, and carbohydrate amounts are not presented as sugar. The page works without JavaScript.
+`/statistik/` compares retail liter prices, repurchase intent by sugar type, and nutrient concentrations per 100 ml. The liter price comparisons and editor hint exclude venue reviews and happy hour. Sale and kiosk prices count. Unknown nutrient amounts are omitted and explicit zeroes count. Package totals require a known volume for conversion.
+
+`/utmarkelser/` lists every qualifying published review by category. Each category explains its rule and stays open until a review qualifies. The rules live in `src/routes/utmarkelser/+page.server.ts`.
 
 ## Add or edit a review
 
@@ -63,13 +58,16 @@ The existing deployment then publishes the site; submitting a PR alone does not 
 For the repository owner's account, create a GitHub **fine-grained personal access token** with
 access only to `Flawl3ssSWE/enstorlaskreview`, an expiration date, and repository permissions
 **Contents: Read and write** and **Pull requests: Read and write**. Enter it in **GitHub-token**
-and select **Anslut till GitHub**. The editor shows the authenticated account; the review's author
-remains separately editable. Each reviewer should use their own credentials. GitHub account access,
+and select **Anslut till GitHub**. Connecting in the first step suggests the profile's first name
+(Anton for Flawl3ssSWE) for a blank new review. The author remains editable. Each reviewer should use their own credentials. GitHub account access,
 organization policies, and fine-grained token collaborator limitations still apply; repository
 selection alone does not grant access. See [GitHub's token documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
 
-Tokens stay only in the current editor's memory and are cleared on **Koppla från**, navigation,
-or reload. They are never included in review files or stored in browser storage. Token permissions
+By default, the token stays in editor memory until disconnect, navigation or reload.
+On a personal device, **Spara krypterat på den här enheten** stores an encrypted copy locally.
+Use a strong, unique passphrase to unlock it next time. **Koppla från** or **Radera sparad nyckel**
+removes the saved copy. Other active sessions stay connected. Revoke the token on GitHub if needed.
+Review files never include credentials. Token permissions
 cover repository content, not only the review folders. Required PRs and checks must be enforced by
 repository protections; the editor does not configure those settings. Auto-merge requires the
 repository setup below. It uses the existing browser token, with no additional repository secret.
@@ -123,7 +121,7 @@ To edit existing bar-format content manually:
 
 Use **Publicera senare** in the editor to save an optional `publishOn` date (`YYYY-MM-DD`) for a finished review. Submit it through the usual pull request and deployment. After deployment, the browser reveals the review at the start of its chosen day in Europe/Stockholm, independently of when other reviews appear. The browser checks the date when the site opens or regains focus and once a minute while open. The review and image can already be found in the public GitHub repository and static site files. RSS, the sitemap, search metadata, and pages viewed without JavaScript reflect the most recent build.
 
-Press the soda logo seven times to enable admin mode and reveal **Tabell**, **Skapa**, and previews of scheduled reviews. The browser remembers the setting locally. Press the logo seven more times to turn it off. Admin mode is a display preference. Publishing permissions are managed by GitHub.
+On the home page, press the soda logo seven times to enable admin mode and reveal **Tabell**, **Skapa**, and previews of scheduled reviews. The browser remembers the setting locally. Press the logo seven more times to turn it off. Admin mode is a display preference. Publishing permissions are managed by GitHub.
 
 ## Migrate the existing site
 
