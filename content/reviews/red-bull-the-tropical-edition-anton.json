@@ -1,0 +1,33 @@
+{
+	"title": "The Tropical Edition",
+	"sodaId": "red-bull-the-tropical-edition",
+	"slug": "red-bull-the-tropical-edition-anton",
+	"image": "red-bull-the-tropical-edition-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-22T15:31:59.903Z",
+	"updatedAt": "2026-12-22T15:31:59.903Z",
+	"author": "Anton",
+	"description": "Rent generellt så förväntar jag mig att tropiska drycker ska vara rätt så söta, men denna var både söt och sur vilket förvånade mig lite. Smakar väl rent typiskt tropisk smak, lite som Fanta Exotic men mer åt det sura hållet, surheten ligger även kvar i munnen även när man druckit upp drycken.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 2, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 2, "name": 4, "packaging": 4 }
+	},
+	"container": "Burk",
+	"volumeMl": 250,
+	"isEnergyDrink": true,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Rumstempererad",
+	"servedWithIce": false,
+	"caffeineMgPer100Ml": 32,
+	"carbohydrateGPer100Ml": 11,
+	"beerBrand": "Red Bull",
+	"beerPriceKr": 11,
+	"isOnSale": true,
+	"imageFocusX": 50,
+	"imageFocusY": 79.15451895043732,
+	"imageZoom": 1
+}
