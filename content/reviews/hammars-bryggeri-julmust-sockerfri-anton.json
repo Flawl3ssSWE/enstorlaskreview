@@ -1,0 +1,29 @@
+{
+	"title": "Julmust Sockerfri",
+	"sodaId": "hammars-bryggeri-julmust-sockerfri",
+	"slug": "hammars-bryggeri-julmust-sockerfri-anton",
+	"image": "hammars-bryggeri-julmust-sockerfri-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-22T16:24:49.011Z",
+	"updatedAt": "2026-12-22T16:24:49.011Z",
+	"author": "Anton",
+	"description": "Gjorde misstaget att tänka att en timme i frysen borde kyla ner den tillräckligt, well det resulterade i en julmustvulkan när jag öppnade den, då typ 50% av musten hade hunnit frusit. Så betyget kan vara lite halvskevt på denna, framförallt kolsyrebetyget. Men summa summarum ändå en helt okej sockerfri julmust.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 4, "mouthfeel": 3 },
+		"extras": { "value": 3, "name": 5, "packaging": 3 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Hammars Bryggeri",
+	"beerPriceKr": 16,
+	"imageFocusX": 50,
+	"imageFocusY": 68.09338521400778,
+	"imageZoom": 1
+}
