@@ -1,0 +1,30 @@
+{
+	"title": "Julmust Special",
+	"sodaId": "kronleins-julmust-special",
+	"slug": "kronleins-julmust-special-anton",
+	"image": "kronleins-julmust-special-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-23T19:46:51.295Z",
+	"updatedAt": "2026-12-23T19:46:51.295Z",
+	"author": "Anton",
+	"description": "Julmust med lite blommig smak, påminner lite om typ Nygårdas Humle Julmust men denna har ingen humle i.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 3, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 4, "balance": 5, "aftertaste": 5, "mouthfeel": 4 },
+		"extras": { "value": 3, "name": 5, "packaging": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.3,
+	"beerBrand": "Krönleins",
+	"beerPriceKr": 12,
+	"imageFocusX": 50,
+	"imageFocusY": 38.888888888888914,
+	"imageZoom": 1
+}
