@@ -1,0 +1,29 @@
+{
+	"title": "Humanist",
+	"sodaId": "jula-humanist",
+	"slug": "jula-humanist-anton",
+	"image": "jula-humanist-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-24T20:59:39.045Z",
+	"updatedAt": "2026-12-24T20:59:39.045Z",
+	"author": "Anton",
+	"description": "Smakar typ julmust men känns som det är något mer eller något som saknas. Funderar på om den är lite surare eller något oklart.\n\nMinst juliga julmustförpackning är det nog i alla fall, inga juliga tendenser. Namnet är ju i alla fall väldigt fyndigt.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 4, "acidity": 2, "carbonation": 2, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 5, "name": 5, "packaging": 3 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Jula",
+	"beerPriceKr": 6,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
