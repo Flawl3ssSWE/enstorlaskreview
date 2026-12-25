@@ -1,0 +1,30 @@
+{
+	"title": "Julamust",
+	"sodaId": "jula-julamust",
+	"slug": "jula-julamust-anton",
+	"image": "jula-julamust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-25T20:14:41.005Z",
+	"updatedAt": "2026-12-25T20:14:41.005Z",
+	"author": "Anton",
+	"description": "En riktigt smaklös julmust inget att hänga i granen. Enda roliga med den är namnet…",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 1, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 1, "balance": 3, "aftertaste": 2, "mouthfeel": 3 },
+		"extras": { "value": 5, "name": 5, "packaging": 3 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 8.5,
+	"beerBrand": "Jula",
+	"beerPriceKr": 6,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
