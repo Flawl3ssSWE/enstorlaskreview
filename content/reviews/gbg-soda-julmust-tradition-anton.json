@@ -1,0 +1,30 @@
+{
+	"title": "Julmust Tradition",
+	"sodaId": "gbg-soda-julmust-tradition",
+	"slug": "gbg-soda-julmust-tradition-anton",
+	"image": "gbg-soda-julmust-tradition-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-27T19:59:13.315Z",
+	"updatedAt": "2026-12-27T19:59:13.315Z",
+	"author": "Anton",
+	"description": "Musten hade varit toppen om det inte var för enbären som lite tar över den klassiska smaken med en lite otrevlig beska. \n\nPriset är också på den högsta sidan, och en av de dyraste läskerna jag testat.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 2, "body": 3, "bitterness": 2 },
+		"ratings": { "taste": 3, "balance": 3, "aftertaste": 4, "mouthfeel": 5 },
+		"extras": { "value": 1, "name": 5, "packaging": 4 }
+	},
+	"container": "Burk",
+	"volumeMl": 330,
+	"sugarType": "sugared",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 6.9,
+	"beerBrand": "GBG Soda",
+	"beerPriceKr": 25.6,
+	"imageFocusX": 50,
+	"imageFocusY": 27.19298245614034,
+	"imageZoom": 1
+}
