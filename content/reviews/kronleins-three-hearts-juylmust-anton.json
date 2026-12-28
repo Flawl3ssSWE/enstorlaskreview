@@ -1,0 +1,30 @@
+{
+	"title": "Three Hearts Juylmust",
+	"sodaId": "kronleins-three-hearts-juylmust",
+	"slug": "kronleins-three-hearts-juylmust-anton",
+	"image": "kronleins-three-hearts-juylmust-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-28T21:54:56.831Z",
+	"updatedAt": "2026-12-28T21:54:56.831Z",
+	"author": "Anton",
+	"description": "Den här musten smakade inte mycket, väldigt svag i smaken. Hade förväntat sig att den skulle påminna lite om Krönleins Julmust Special men finns inga likheter, för den var i alla fall en bra julmust, det var inte denna.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 2, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 1, "balance": 3, "aftertaste": 3, "mouthfeel": 3 },
+		"extras": { "value": 4, "name": 4, "packaging": 4 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1000,
+	"sugarType": "sugared",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Krönleins",
+	"beerPriceKr": 14.1,
+	"imageFocusX": 50,
+	"imageFocusY": 76.62780583773687,
+	"imageZoom": 1
+}
