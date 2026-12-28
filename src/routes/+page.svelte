@@ -445,7 +445,7 @@
 				class="row-span-2 grid grid-rows-subgrid rounded-3xl hover:no-underline focus-visible:outline-accent"
 			>
 				<Card
-					imagePriority={index === 0}
+					{index}
 					drink={bar}
 					distanceKm={distanceKm(userLocation.position, bar)}
 					title={reviewDisplayName(bar)}

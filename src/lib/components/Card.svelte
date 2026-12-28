@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { reviewImageVariants } from '#lib/utils/review-images.js';
 	import { getBasePath } from '#lib/utils/site-paths.js';
 	import FavoriteBadge from '#lib/components/FavoriteBadge.svelte';
 	import ReviewImage from '#lib/components/ReviewImage.svelte';
@@ -17,7 +18,7 @@
 		drink?: DrinkFacts;
 		distanceKm?: number | null;
 		title: string;
-		imagePriority?: boolean;
+		index: number;
 		description: string;
 		rating: number;
 		favorite?: string;
@@ -35,7 +36,7 @@
 
 	let {
 		drink,
-		imagePriority = false,
+		index,
 		distanceKm,
 		title,
 		description,
@@ -65,7 +66,22 @@
 			isKioskPrice: drink?.isKioskPrice
 		})
 	);
+	const sizes =
+		'(min-width: 1024px) 348px, (min-width: 640px) calc(50vw - 36px), calc(100vw - 34px)';
 </script>
+
+<svelte:head>
+	{#if index === 1 || index === 2}
+		<link
+			rel="preload"
+			as="image"
+			media={index === 1 ? '(min-width: 640px)' : '(min-width: 1024px)'}
+			imagesrcset={reviewImageVariants(resolvedImage)?.srcset}
+			imagesizes={sizes}
+			fetchpriority="high"
+		/>
+	{/if}
+</svelte:head>
 
 <div
 	class="glass-panel group row-span-2 grid h-full grid-rows-subgrid gap-y-0 overflow-hidden transition-colors duration-200 hover:bg-surface-raised"
@@ -80,8 +96,8 @@
 				focusX={imageFocusX}
 				focusY={imageFocusY}
 				zoom={imageZoom}
-				priority={imagePriority}
-				sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+				priority={index === 0}
+				{sizes}
 				square
 			/>
 		</div>

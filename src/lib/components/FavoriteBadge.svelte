@@ -1,11 +1,17 @@
 <script lang="ts">
-	import badgeImage from '#lib/images/laskfavorit.png';
+	import { getBasePath } from '#lib/utils/site-paths.js';
 
 	let { large = false }: { large?: boolean } = $props();
 </script>
 
 <span class="favorite-badge" class:large>
-	<img src={badgeImage} alt="" width="1312" height="1199" />
+	<img
+		src={`${getBasePath()}/image-variants/favorite/256.webp`}
+		alt=""
+		width="256"
+		height="234"
+		loading="lazy"
+	/>
 	<span class="sr-only">Läskfavorit</span>
 </span>
 
