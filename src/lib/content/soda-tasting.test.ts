@@ -153,7 +153,7 @@ it('ranks mixed-model collections by soda score', () => {
 	expect(statistics.topRatedProducts).toMatchObject([{ slug: legacy.slug, value: 5 }]);
 	expect(relatedSodaReviews(legacy, [review])).toEqual([review]);
 	expect(relatedSodaReviews(review, [legacy])).toEqual([legacy]);
-	expect(reviewStructuredData(review, '').itemReviewed['@type']).toBe('Product');
+	expect(reviewStructuredData(review, '')['@type']).toBe('Product');
 	const overview = reviewOverview(review);
 	expect(overview).toMatchObject({
 		isSoda: true,

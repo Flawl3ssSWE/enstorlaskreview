@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import fixture from '../../../tests/fixtures/content/testsoda.json';
 import legacyFixture from '../../../tests/fixtures/content/testbaren.json';
 import { validateReview } from './validation';
@@ -54,23 +54,33 @@ describe('public search metadata', () => {
 
 	it('retains the complete written review in structured data', () => {
 		const description = 'Läsk med långa bubblor. '.repeat(100);
-		expect(reviewStructuredData({ ...soda, description }, '').reviewBody).toBe(description.trim());
+		const data = reviewStructuredData({ ...soda, description }, '');
+		assert(data['@type'] === 'Product');
+		expect(data.review.reviewBody).toBe(description.trim());
 	});
 
 	it('describes products with the visible rating scale, authors, and dates', () => {
-		const data = reviewStructuredData({ ...soda, rating: 0 }, '/enstorlaskreview');
-		expect(data.itemReviewed['@type']).toBe('Product');
-		expect(data.itemReviewed.brand?.name).toBe(soda.beerBrand);
-		expect(data.reviewRating).toEqual({
+		const data = reviewStructuredData(
+			{ ...soda, beerBrand: 'Testmärket', rating: 0 },
+			'/enstorlaskreview'
+		);
+		assert(data['@type'] === 'Product');
+		expect(data.review['@type']).toBe('Review');
+		expect(data.review).not.toHaveProperty('itemReviewed');
+		expect(data.brand?.name).toBe('Testmärket');
+		expect(data.review.reviewRating).toEqual({
 			'@type': 'Rating',
 			ratingValue: 0,
 			worstRating: 0,
 			bestRating: 3
 		});
-		expect(data.author).toHaveLength(1 + (soda.coAuthors?.length ?? 0));
-		expect(data.datePublished).toBe(soda.createdAt);
-		expect(data.dateModified).toBe(soda.updatedAt);
-		expect(reviewStructuredData(legacy, '').itemReviewed['@type']).toBe('LocalBusiness');
+		expect(data.review.author).toHaveLength(1 + (soda.coAuthors?.length ?? 0));
+		expect(data.review.datePublished).toBe(soda.createdAt);
+		expect(data.review.dateModified).toBe(soda.updatedAt);
+		expect(reviewStructuredData(legacy, '')).toMatchObject({
+			'@type': 'Review',
+			itemReviewed: { '@type': 'LocalBusiness' }
+		});
 	});
 
 	it.each(['/table', '/demo', '/skapa', '/skapa/wizard', '/[slug]/history', '/404', null])(
