@@ -5,8 +5,9 @@ import { reviewImageVariants } from './review-images';
 it('uses the configured repository path for every generated variant', () => {
 	expect(reviewImageVariants('/enstorlaskreview/images/test-bar.png')).toEqual({
 		preview: '/enstorlaskreview/image-variants/test-bar.png/preview.webp',
-		srcset:
-			'/enstorlaskreview/image-variants/test-bar.png/480.webp 480w, /enstorlaskreview/image-variants/test-bar.png/960.webp 960w'
+		srcset: [360, 480, 720, 960]
+			.map((width) => `/enstorlaskreview/image-variants/test-bar.png/${width}.webp ${width}w`)
+			.join(', ')
 	});
 });
 

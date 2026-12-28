@@ -3,7 +3,12 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
-export const REVIEW_IMAGE_VARIANTS = ['preview.webp', '480.webp', '960.webp'] as const;
+import { REVIEW_IMAGE_WIDTHS } from '#lib/review-image-widths.js';
+
+export const REVIEW_IMAGE_VARIANTS = [
+	'preview.webp',
+	...REVIEW_IMAGE_WIDTHS.map((width) => `${width}.webp`)
+];
 
 /** Preserve the entire frame: crop and zoom are shared with the original in the browser. */
 export async function createImageVariant(

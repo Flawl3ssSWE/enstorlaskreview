@@ -45,11 +45,14 @@ test('published reviews include safe structured data in the prerendered HTML', a
 	const data = JSON.parse(
 		(await page.locator('script[type="application/ld+json"]').textContent())!
 	);
-	expect(data['@type']).toBe('Review');
-	expect(data.itemReviewed['@type']).toBe('Product');
+	expect(data).toEqual(JSON.parse(jsonLd));
+	expect(data['@type']).toBe('Product');
+	expect(data.name).toBe('Testläsk');
+	expect(data.review['@type']).toBe('Review');
+	expect(data.review).not.toHaveProperty('itemReviewed');
 	expect(data.url).toBe(`${origin}/testsoda/`);
-	expect(data.reviewRating.worstRating).toBe(0);
-	expect(data.reviewRating.bestRating).toBe(3);
+	expect(data.review.reviewRating.worstRating).toBe(0);
+	expect(data.review.reviewRating.bestRating).toBe(3);
 	const socialImage = await page.locator('meta[property="og:image"]').getAttribute('content');
 	const imagePath = new URL(socialImage!).pathname.slice(basePath.length + 1);
 	expect((await request.get(imagePath)).ok()).toBe(true);

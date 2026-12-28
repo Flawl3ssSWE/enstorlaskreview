@@ -80,7 +80,7 @@ test('review image endpoints publish the exact referenced bytes at stable URLs',
 	expect(image.status()).toBe(200);
 	expect(image.headers()['content-type']).toBe('image/png');
 	expect(await image.body()).toEqual(await readFile('tests/fixtures/images/test-bar.png'));
-	for (const variant of ['preview.webp', '480.webp', '960.webp']) {
+	for (const variant of ['preview.webp', '360.webp', '480.webp', '720.webp', '960.webp']) {
 		const response = await request.get(`image-variants/test-bar.png/${variant}`);
 		expect(response.ok()).toBe(true);
 		expect(response.headers()['content-type']).toBe('image/webp');
@@ -88,7 +88,11 @@ test('review image endpoints publish the exact referenced bytes at stable URLs',
 		expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');
 		expect(bytes.toString('ascii', 8, 12)).toBe('WEBP');
 	}
+	const badge = await request.get('image-variants/favorite/256.webp');
+	expect(badge.headers()['content-type']).toBe('image/webp');
+	expect((await badge.body()).length).toBeLessThan(50000);
 	for (const path of [
+		'image-variants/favorite/960.webp',
 		'image-variants/unreferenced.png/preview.webp',
 		'image-variants/test-bar.png/100000.webp'
 	]) {
@@ -343,7 +347,7 @@ test('packaging and favorite follow the selected reviewer', async ({ page }) => 
 
 test('a small preview remains visible while its responsive photo is loading', async ({ page }) => {
 	const pending: Array<() => void> = [];
-	await page.route('**/image-variants/test-bar.png/{480,960}.webp', async (route) => {
+	await page.route('**/image-variants/test-bar.png/{360,480,720,960}.webp', async (route) => {
 		await new Promise<void>((resolve) => pending.push(resolve));
 		await route.continue();
 	});

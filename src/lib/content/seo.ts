@@ -142,12 +142,18 @@ export function homeStructuredData(reviews: readonly PublicReview[], base: strin
 }
 
 export function reviewStructuredData(review: PublicReview, base: string) {
-	return {
+	const page = {
 		'@context': 'https://schema.org',
-		'@type': 'Review',
-		url: publicUrl(`${encodeURIComponent(review.slug)}/`, base),
-		inLanguage: 'sv',
+		url: publicUrl(`${encodeURIComponent(review.slug)}/`, base)
+	};
+	const item = {
 		name: reviewDisplayName(review),
+		image: publicUrl(`images/${encodeURIComponent(review.image)}`, base)
+	};
+	const editorialReview = {
+		'@type': 'Review' as const,
+		inLanguage: 'sv',
+		name: item.name,
 		reviewBody: plainDescription(review.description),
 		datePublished: publishedAt(review),
 		dateModified: review.updatedAt,
@@ -156,20 +162,28 @@ export function reviewStructuredData(review: PublicReview, base: string) {
 			name: capitalizeAuthorName(name)
 		})),
 		publisher: { '@type': 'Organization', name: SITE_NAME },
-		itemReviewed: {
-			'@type': isSodaReview(review) ? 'Product' : 'LocalBusiness',
-			name: reviewDisplayName(review),
-			image: publicUrl(`images/${encodeURIComponent(review.image)}`, base),
-			...(isSodaReview(review) && review.beerBrand
-				? { brand: { '@type': 'Brand', name: review.beerBrand } }
-				: {})
-		},
 		reviewRating: {
 			'@type': 'Rating',
 			ratingValue: review.rating,
 			worstRating: 0,
 			bestRating: 3
 		}
+	};
+
+	if (!isSodaReview(review)) {
+		return {
+			...page,
+			...editorialReview,
+			itemReviewed: { '@type': 'LocalBusiness', ...item }
+		};
+	}
+
+	return {
+		...page,
+		'@type': 'Product' as const,
+		...item,
+		...(review.beerBrand ? { brand: { '@type': 'Brand', name: review.beerBrand } } : {}),
+		review: editorialReview
 	};
 }
 

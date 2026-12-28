@@ -1,3 +1,4 @@
+import { REVIEW_IMAGE_WIDTHS } from '#lib/review-image-widths.js';
 import { getBasePath } from '#lib/utils/site-paths.js';
 
 /** Only published images have build-generated variants; editor blob URLs keep working. */
@@ -9,6 +10,6 @@ export function reviewImageVariants(src: string): { preview: string; srcset: str
 	const path = `${getBasePath()}/image-variants/${filename}`;
 	return {
 		preview: `${path}/preview.webp`,
-		srcset: `${path}/480.webp 480w, ${path}/960.webp 960w`
+		srcset: REVIEW_IMAGE_WIDTHS.map((width) => `${path}/${width}.webp ${width}w`).join(', ')
 	};
 }

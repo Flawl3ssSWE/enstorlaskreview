@@ -80,7 +80,7 @@ test('favorite seals follow each review on cards and soda pages', async ({ page 
 		await expect(badge).toBeVisible();
 		const badgeImage = badge.locator('..').locator('img');
 		await expect(badgeImage).toBeVisible();
-		await expect(badgeImage).toHaveJSProperty('naturalWidth', 1312);
+		await expect(badgeImage).toHaveJSProperty('naturalWidth', 256);
 		await expect(otherCard.getByText('Läskfavorit', { exact: true })).toHaveCount(0);
 		const photo = await favoriteCard.getByRole('img', { name: 'Testläsk' }).boundingBox();
 		const seal = await badge.locator('..').boundingBox();
@@ -96,7 +96,7 @@ test('favorite seals follow each review on cards and soda pages', async ({ page 
 		await expect(page.getByText('Läskfavorit', { exact: true })).toBeVisible();
 		await expect(
 			page.getByText('Läskfavorit', { exact: true }).locator('..').locator('img')
-		).toHaveJSProperty('naturalWidth', 1312);
+		).toHaveJSProperty('naturalWidth', 256);
 	}
 	for (const slug of ['testsoda-robin', 'testlask-hallonsoda']) {
 		await page.goto(`${slug}/`);
