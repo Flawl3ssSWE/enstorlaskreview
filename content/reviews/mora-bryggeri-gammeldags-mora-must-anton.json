@@ -1,0 +1,29 @@
+{
+	"title": "Gammeldags Mora Must",
+	"sodaId": "mora-bryggeri-gammeldags-mora-must",
+	"slug": "mora-bryggeri-gammeldags-mora-must-anton",
+	"image": "mora-bryggeri-gammeldags-mora-must-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-29T20:20:20.609Z",
+	"updatedAt": "2026-12-29T20:20:20.609Z",
+	"author": "Anton",
+	"description": "Läste på lite om musten och det pratas en hel del om att den ska vara skummig, måste fått ett måndagsexemplar, för skummade inget när jag hällde upp den och kolsyran lyser lyser i princip helt med sin frånvaro när man dricker musten. Drycken överlag smakar julmust dock inte tillräckligt mycket, smaken som finns är dock trevlig. Noterade även att det fanns en liten svag eftersmak som påminner lite om tonerna från Zeunerts julmust, kanske är det mörk choklad typ. För tycker inte den har samma kaffetendenser som Zeunerts hade som jag inte uppskattade, dessa var trevligare.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 1, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 3, "mouthfeel": 2 },
+		"extras": { "value": 3, "name": 3, "packaging": 3 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1000,
+	"sugarType": "sugared",
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"carbohydrateGPer100Ml": 9,
+	"beerBrand": "Mora Bryggeri",
+	"beerPriceKr": 25,
+	"imageFocusX": 50,
+	"imageFocusY": 50,
+	"imageZoom": 1
+}
