@@ -20,6 +20,7 @@ test('static RSS parses with all fixture reviews, absolute URLs and full text', 
 			async (file) =>
 				JSON.parse(await readFile(`tests/fixtures/content/${file}`, 'utf8')) as {
 					slug: string;
+					previousSlugs?: string[];
 					title: string;
 					createdAt: string;
 					updatedAt: string;
@@ -70,7 +71,7 @@ test('static RSS parses with all fixture reviews, absolute URLs and full text', 
 		expect(parsed.items[index]).toMatchObject({
 			title: review.slug === 'testlask-hallonsoda' ? 'Testläsk Hallonsoda' : review.title,
 			link: url,
-			guid: url,
+			guid: `${siteUrl}${encodeURIComponent(review.previousSlugs?.[0] ?? review.slug)}/`,
 			permalink: 'true',
 			date: new Date(review.createdAt).toUTCString()
 		});

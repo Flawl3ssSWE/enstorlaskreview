@@ -1,7 +1,20 @@
+import { waitForHydration } from './hydration';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const basePath = process.env.BASE_PATH ?? '';
+
+test('all previous review URLs redirect directly to the current review', async ({
+	page,
+	request
+}) => {
+	for (const slug of ['gammal-testbar', 'tidigare-testbar']) {
+		const response = await request.get(slug + '/');
+		expect(await response.text()).toContain(`0;url=${basePath}/andra-testbaren/`);
+	}
+	await page.goto('gammal-testbar/');
+	await expect(page).toHaveURL(new URL(basePath + '/andra-testbaren/', page.url()).href);
+});
 
 test('footer keeps its height at the bottom of short and long pages', async ({ page }) => {
 	for (const viewport of [
@@ -185,6 +198,7 @@ test('map waits for acceptance, bundles its worker, and never requests location'
 		if (request.url().includes('worker')) workerFailures.push(request.url());
 	});
 	await page.goto('karta/');
+	await waitForHydration(page);
 	const accept = page.getByRole('button', { name: 'Jag godkänner – ladda kartan' });
 	await expect(accept).toBeVisible();
 	await page.waitForLoadState('networkidle');
@@ -224,6 +238,7 @@ test('map waits for acceptance, bundles its worker, and never requests location'
 test('map failures after acceptance show a Swedish error', async ({ page }) => {
 	await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
 	await page.goto('karta/');
+	await waitForHydration(page);
 	await page.getByRole('button', { name: 'Jag godkänner – ladda kartan' }).click();
 	await expect(page.getByRole('status')).toHaveText(
 		'Kartan kunde inte laddas just nu. Försök igen om en liten stund.'
@@ -278,6 +293,7 @@ test('filter icon shares the search row and shows review counts only with advanc
 	for (const width of [320, 1280]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto('./');
+		await waitForHydration(page);
 		const toggle = page.getByRole('button', { name: 'Avancerade filter' });
 		const search = page.locator('input[name="search"]');
 		await expect(toggle).toHaveAttribute('aria-expanded', 'false');

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { usePublicationDay } from '#lib/client/publication-day.js';
 	import { useAdminMode } from '#lib/client/admin-mode.js';
 	import { isPublished } from '#lib/content/publication.js';
@@ -29,6 +29,10 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
 	const day = usePublicationDay();
 	const published = $derived(data.reviews.filter((review) => isPublished(review, day())));
 	const admin = useAdminMode();
@@ -398,6 +402,7 @@
 									<select
 										class="field h-11 min-h-11! min-w-0 flex-1 px-2 py-2 text-sm"
 										aria-label="Välj delbetyg"
+										disabled={!ready}
 										bind:value={selectedMetric}
 									>
 										{#each tastingMetricGroups as group (group.label)}

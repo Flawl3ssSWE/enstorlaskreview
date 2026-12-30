@@ -52,3 +52,23 @@ test('category symbols on cards retain accessible names and work as review links
 	await expect(page.getByRole('heading', { name: 'Testläsk', exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Om sockerfri', exact: true })).toBeVisible();
 });
+
+test('a drink icon focused before hydration shows its explanation on mount', async ({ page }) => {
+	const scripts = Promise.withResolvers<void>();
+	await page.route('**/_app/**/*.js', async (route) => {
+		await scripts.promise;
+		await route.continue();
+	});
+	const icon = page.getByRole('button', { name: 'Om sockerfri', exact: true }).first();
+	try {
+		await page.goto('testsoda/', { waitUntil: 'commit' });
+		await icon.focus();
+		await expect(icon).toBeFocused();
+		await expect(page.locator('main')).toHaveAttribute('data-hydrated', 'false');
+	} finally {
+		scripts.resolve();
+	}
+	await expect(page.locator('main')).toHaveAttribute('data-hydrated', 'true');
+	await expect(icon).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.getByRole('tooltip')).toContainText('Klassad som sockerfri');
+});

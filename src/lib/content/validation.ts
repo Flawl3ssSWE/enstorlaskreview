@@ -62,6 +62,7 @@ const fields = new Set([
 	'title',
 	'description',
 	'slug',
+	'previousSlugs',
 	'image',
 	'imageFocusX',
 	'imageFocusY',
@@ -131,6 +132,18 @@ export function validateReview(value: unknown, filename: string): PublicReview {
 	text('image', 200);
 	if (!isSafeSlug(data.slug as string) || filename !== `${data.slug}.json`)
 		fail('Filnamnet måste motsvara en unik, säker slug.');
+	if (data.previousSlugs !== undefined) {
+		const previous = data.previousSlugs;
+		if (
+			!Array.isArray(previous) ||
+			!previous.length ||
+			previous.some((slug) => typeof slug !== 'string' || !isSafeSlug(slug))
+		) {
+			throw new Error(`${filename}: Ogiltig tidigare webbadress.`);
+		}
+		const keys = [data.slug as string, ...previous].map((slug) => slug.toLowerCase());
+		if (new Set(keys).size !== keys.length) fail('Webbadressen har redan använts för recensionen.');
+	}
 	if (!isSafeImageName(data.image as string))
 		fail('Bilden måste vara en lokal JPEG-, PNG- eller WebP-fil.');
 	if (

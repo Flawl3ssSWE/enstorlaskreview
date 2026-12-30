@@ -210,6 +210,47 @@ describe('GitHub review publishing', () => {
 		}
 	);
 
+	it('moves the original JSON atomically and retains all old addresses', async () => {
+		const baseline = { ...review, previousSlugs: ['first'] };
+		const { writes } = mockGitHub({ reviews: [baseline] });
+		const input = await prepareReviewSubmission(
+			{ ...review, slug: 'new', previousSlugs: ['first', review.slug] },
+			{ baseline, editing: true }
+		);
+		await publishReview(createGitHubClient(token), createReviewPublication(input));
+		expect(writes.find((item) => item.path.endsWith('/git/trees'))!.body.tree).toEqual([
+			expect.objectContaining({ path: 'content/reviews/new.json', sha: 'json-blob' }),
+			expect.objectContaining({ path: 'content/reviews/testsoda.json', sha: null })
+		]);
+	});
+
+	it.each(['taken', 'stale', 'lost redirect'])(
+		'rejects unsafe URL changes before writing: %s',
+		async (scenario) => {
+			const baseline = { ...review, previousSlugs: ['first'] };
+			const { writes } = mockGitHub({
+				reviews:
+					scenario === 'taken'
+						? [baseline, { ...review, slug: 'NEW' }]
+						: scenario === 'stale'
+							? [review]
+							: [baseline]
+			});
+			const input = await prepareReviewSubmission(
+				{
+					...review,
+					slug: 'new',
+					previousSlugs: scenario === 'lost redirect' ? [review.slug] : ['first', review.slug]
+				},
+				{ baseline, editing: true }
+			);
+			await expect(
+				publishReview(createGitHubClient(token), createReviewPublication(input))
+			).rejects.toThrow();
+			expect(writes).toHaveLength(0);
+		}
+	);
+
 	it.each([false, true])('replaces an image, preserving shared images: %s', async (shared) => {
 		const { writes } = mockGitHub({
 			reviews: shared ? [review, { ...review, slug: 'annan' }] : [review]

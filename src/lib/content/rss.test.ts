@@ -53,7 +53,16 @@ describe('review RSS', () => {
 	it('keeps GUID and publication date stable after edits', () => {
 		const before = serializeReviewsRss([review], '');
 		const after = serializeReviewsRss(
-			[{ ...review, title: 'Ändrad', description: 'Ny text', updatedAt: '2026-01-01T00:00:00Z' }],
+			[
+				{
+					...review,
+					slug: 'ny',
+					previousSlugs: [review.slug, 'mellan'],
+					title: 'Ändrad',
+					description: 'Ny text',
+					updatedAt: '2026-01-01T00:00:00Z'
+				}
+			],
 			''
 		);
 		expect(itemValues(after, 'guid')).toEqual(itemValues(before, 'guid'));

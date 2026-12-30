@@ -20,6 +20,14 @@ async function setup() {
 	return { content, images };
 }
 describe('build-time public content loading', () => {
+	it('reserves previous addresses across the collection', async () => {
+		const { content } = await setup();
+		await writeFile(
+			join(content, 'ny.json'),
+			JSON.stringify({ ...fixture, slug: 'ny', previousSlugs: ['Testbaren'] })
+		);
+		await expect(loadReviews(content)).rejects.toThrow('Duplicerad slug');
+	});
 	it('loads real files and supports an empty collection', async () => {
 		expect(
 			await loadReviews(resolve('tests/fixtures/content'), resolve('tests/fixtures/images'))

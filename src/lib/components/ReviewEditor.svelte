@@ -37,6 +37,7 @@
 		VENUE_RATING_METRICS,
 		REPURCHASE_POTENTIAL_LABELS
 	} from '#lib/review-metadata.js';
+	import { previousSlugsForEdit } from '#lib/content/review-slugs.js';
 	import { validateReview } from '#lib/content/validation.js';
 	import { prepareReviewSubmission, submissionKey } from '#lib/content/submission.js';
 	import {
@@ -166,6 +167,7 @@
 	});
 	let title = $state('');
 	let publishOn = $state('');
+	let changeUrl = $state(false);
 	let customSlug = $state('');
 	const brands = $derived([
 		...new Set(data.reviews.flatMap(({ beerBrand }) => (beerBrand ? [beerBrand] : [])))
@@ -223,7 +225,11 @@
 	let authorOverride = $state<string>();
 	const author = $derived(authorOverride ?? suggestedAuthor);
 	const suggestedSlug = $derived(suggestReviewSlug(title, brand, author));
-	const slug = $derived(customSlug || suggestedSlug);
+	const slug = $derived(existingReview ? customSlug : customSlug || suggestedSlug);
+	let githubBaseline = $state<ReviewContent>();
+	const baseline = $derived(
+		githubBaseline ?? data.reviews.find((item) => item.slug === existingReview?.slug)
+	);
 	const filename = $derived(`${slug}.json`);
 	let volumeMl = $state<number>();
 	let volumeRevision = $state(0);
@@ -449,7 +455,6 @@
 	let connectedToken = '';
 	let connecting = $state(false);
 	let publishing = $state(false);
-	let githubBaseline = $state<ReviewContent>();
 	let publication = $state<ReviewPublication>();
 	let publicationUrl = $state('');
 	let comparisonUrl = $state('');
@@ -614,6 +619,7 @@
 	function loadReview(baseline?: ReviewContent) {
 		referenceSearch = '';
 		selectReference('');
+		changeUrl = false;
 		githubBaseline = baseline;
 		publication = undefined;
 		publicationUrl = '';
@@ -771,16 +777,19 @@
 			throw new Error('Denna slug används redan. Välj en annan.');
 		return prepareReviewSubmission(buildReview(), {
 			image,
-			baseline: githubBaseline ?? data.reviews.find((item) => item.slug === existingReview?.slug),
+			baseline,
 			editing: !!existingReview
 		});
 	}
 	function buildReview(): ReviewContent {
 		const now = new Date().toISOString();
+		const source = baseline ?? existingReview;
+		const previousSlugs = source && previousSlugsForEdit(source, slug);
 		return {
 			title: title.trim(),
 			...(sodaId ? { sodaId } : {}),
 			slug,
+			...(previousSlugs ? { previousSlugs } : {}),
 			image: imageName,
 			location: location.trim(),
 			createdAt: existingReview?.createdAt ?? now,
@@ -1095,7 +1104,7 @@
 		<p role="status" class="sr-only">Steg {step + 1} av {steps.length}: {steps[step]}</p>
 	{/if}
 	<form bind:this={editorForm} onsubmit={exportReview} novalidate>
-		<fieldset disabled={publishing || connecting} class="min-w-0">
+		<fieldset disabled={!ready || publishing || connecting} class="min-w-0">
 			{#if referenceReviews.length && (!wizard || step === 1 || step === 2)}
 				<details class="glass-panel mb-4 px-4 sm:px-5">
 					<summary class="min-h-11 cursor-pointer py-3 font-semibold">
@@ -1586,10 +1595,25 @@
 					</details>
 					<details class="space-y-5">
 						<summary>Avancerade inställningar</summary>
+						{#if existingReview}
+							<label class="flex items-center gap-2">
+								<input
+									type="checkbox"
+									class="size-5 accent-ember"
+									checked={changeUrl}
+									onchange={(event) => {
+										changeUrl = event.currentTarget.checked;
+										if (!changeUrl && existingReview) customSlug = existingReview.slug;
+									}}
+								/>
+								Ändra webbadress
+							</label>
+						{/if}
 						<label class="block" for="slug"
 							>Slug<input
 								id="slug"
-								readonly={!!existingReview}
+								readonly={!!existingReview && !changeUrl}
+								required={changeUrl}
 								maxlength="160"
 								bind:value={customSlug}
 								placeholder={suggestedSlug || 'hallonsoda-anton'}
@@ -1598,7 +1622,12 @@
 							/></label
 						>
 						<p id="slug-help" class="text-sm text-muted">
-							{#if existingReview}Filnamn: {filename}.{:else}Lämna tomt för automatiskt filnamn: {slug
+							{#if existingReview}Filnamn: {filename}.
+								{#if changeUrl && slug && slug !== existingReview.slug}
+									Den gamla adressen leder vidare till {getBasePath()}/{slug}/. Vid manuell
+									publicering ersätter du {existingReview.slug}.json med {filename}.
+								{/if}
+							{:else}Lämna tomt för automatiskt filnamn: {slug
 									? filename
 									: 'marke-hallonsoda-anton.json'}.{/if}
 						</p>

@@ -1,3 +1,4 @@
+import { waitForHydration } from './hydration';
 import { expect, test } from '@playwright/test';
 
 test('admin mode previews scheduled reviews and persists across navigation and reloads', async ({
@@ -6,6 +7,7 @@ test('admin mode previews scheduled reviews and persists across navigation and r
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.clock.setFixedTime(new Date('2099-06-14T21:59:30Z'));
 	await page.goto('./');
+	await waitForHydration(page);
 
 	const logo = page.getByRole('button', { name: 'Växla adminläge med sju tryck' });
 	const table = page.getByRole('link', { name: 'Tabell', exact: true });
@@ -34,6 +36,7 @@ test('admin mode previews scheduled reviews and persists across navigation and r
 	await expect(page.getByText('Opublicerad')).toBeVisible();
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
 	await page.reload();
+	await waitForHydration(page);
 	await expect(logo).toHaveCount(0);
 	await expect(heading).toBeVisible();
 
@@ -49,6 +52,7 @@ test('admin mode previews scheduled reviews and persists across navigation and r
 	await page.goto('schemalagd-testlask/');
 	await expect(page.getByRole('heading', { name: 'Recensionen är planerad' })).toBeVisible();
 	await page.goto('./');
+	await waitForHydration(page);
 	await expect(logo).toHaveAttribute('aria-pressed', 'false');
 	await menu.click();
 	await expect(table).toHaveCount(0);
@@ -68,6 +72,7 @@ test('a review appears at Swedish midnight while static feeds wait for a build',
 	await page.goto('testsoda/');
 	await expect(page.locator(`a[href$="/${slug}/"]`)).toHaveCount(0);
 	await page.goto(`${slug}/`);
+	await waitForHydration(page);
 	await expect(page.getByRole('heading', { name: 'Recensionen är planerad' })).toBeVisible();
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
 

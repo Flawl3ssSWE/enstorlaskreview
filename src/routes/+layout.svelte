@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { getBasePath } from '#lib/utils/site-paths.js';
 	import Navbar from '../lib/components/Navbar.svelte';
 	import Seo from '#lib/components/Seo.svelte';
@@ -16,6 +17,11 @@
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+
 	let adminEnabled = $state(false);
 	setAdminMode({
 		enabled: () => adminEnabled,
@@ -43,7 +49,7 @@
 <Seo />
 <Navbar />
 
-<main class="flex-1">
+<main class="flex-1" data-hydrated={hydrated}>
 	{@render children?.()}
 </main>
 
