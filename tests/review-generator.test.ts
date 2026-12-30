@@ -483,6 +483,19 @@ test('JSON import loads an existing review and exports its edits with stable ide
 	await page.getByLabel('Pris i kronor', { exact: true }).fill('22,5');
 	const { json, filename } = await exportJson(page);
 	expect(filename).toBe('testsoda.json');
+	const changeUrl = page.getByLabel('Ändra webbadress');
+	await changeUrl.check();
+	await page.getByLabel('Slug').fill('ny-testlask');
+	const renamed = await exportJson(page);
+	expect(renamed.filename).toBe('ny-testlask.json');
+	expect(renamed.json).toMatchObject({
+		slug: 'ny-testlask',
+		previousSlugs: ['testsoda'],
+		image: 'test-bar.png',
+		createdAt: '2025-01-01T12:00:00.000Z'
+	});
+	await changeUrl.uncheck();
+	await expect(page.getByLabel('Slug')).toHaveValue('testsoda');
 	expect(json).toMatchObject({
 		slug: 'testsoda',
 		image: 'test-bar.png',

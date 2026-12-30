@@ -33,12 +33,13 @@ export function serializeReviewsRss(
 	);
 	const items = sorted.map((review) => {
 		const url = `${siteUrl}${encodeURIComponent(review.slug)}/`;
+		const guid = `${siteUrl}${encodeURIComponent(review.previousSlugs?.[0] ?? review.slug)}/`;
 		const credits = `<p>Författare: ${escapeXml(formatAuthors(review.author, review.coAuthors))}</p>`;
 		const html = renderReviewMarkdown(review.description) + credits;
 		return `    <item>
       <title>${escapeXml(reviewDisplayName(review))}</title>
       <link>${escapeXml(url)}</link>
-      <guid isPermaLink="true">${escapeXml(url)}</guid>
+      <guid isPermaLink="true">${escapeXml(guid)}</guid>
       <pubDate>${new Date(publishedAt(review)).toUTCString()}</pubDate>
       <description>${escapeXml(html)}</description>
     </item>`;

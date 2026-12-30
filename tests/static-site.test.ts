@@ -3,6 +3,18 @@ import { expect, test } from '@playwright/test';
 
 const basePath = process.env.BASE_PATH ?? '';
 
+test('all previous review URLs redirect directly to the current review', async ({
+	page,
+	request
+}) => {
+	for (const slug of ['gammal-testbar', 'tidigare-testbar']) {
+		const response = await request.get(slug + '/');
+		expect(await response.text()).toContain(`0;url=${basePath}/andra-testbaren/`);
+	}
+	await page.goto('gammal-testbar/');
+	await expect(page).toHaveURL(new URL(basePath + '/andra-testbaren/', page.url()).href);
+});
+
 test('footer keeps its height at the bottom of short and long pages', async ({ page }) => {
 	for (const viewport of [
 		{ width: 320, height: 568 },

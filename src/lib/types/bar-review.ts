@@ -78,6 +78,7 @@ export interface ReviewContent extends Partial<ReviewRatingValues>, DrinkFacts {
 	title: string;
 	description: string;
 	slug: string;
+	previousSlugs?: string[];
 	image: string;
 	imageFocusX?: number;
 	imageFocusY?: number;

@@ -1,3 +1,4 @@
+import { previousSlugsForEdit } from '../content/review-slugs';
 import {
 	REVIEW_REPOSITORY_OWNER,
 	REVIEW_REPOSITORY_NAME,
@@ -245,12 +246,20 @@ async function inspectSubmission(
 	validateReview(JSON.parse(input.json), `${review.slug}.json`);
 	if (contentKey(JSON.parse(input.json)) !== contentKey(review))
 		throw new Error('JSON och recensionens innehåll stämmer inte överens.');
-	if (baseline && baseline.slug !== review.slug)
-		throw new Error('Recensionens slug måste behållas vid ändringar.');
+	if (
+		baseline &&
+		contentKey(review.previousSlugs ?? []) !==
+			contentKey(previousSlugsForEdit(baseline, review.slug) ?? [])
+	)
+		throw new Error('Recensionens tidigare webbadresser måste behållas.');
+	if (!baseline && review.previousSlugs)
+		throw new Error('Ladda den publicerade recensionen innan du ändrar webbadressen.');
 	if (baseline && review.createdAt !== baseline.createdAt)
 		throw new Error('Recensionens skapandedatum måste behållas vid ändringar.');
 	const { parentSha, treeSha, entries, reviews } = await readRepositorySnapshot(client);
-	const currentEntry = reviews.get(review.slug.toLowerCase());
+	const currentEntry = reviews.get((baseline?.slug ?? review.slug).toLowerCase());
+	if (baseline && baseline.slug !== review.slug && reviews.has(review.slug.toLowerCase()))
+		throw new Error('Denna slug används redan på GitHub. Välj en annan.');
 	let oldImage: string | undefined;
 	if (baseline) {
 		const current = currentEntry && (await readReviewBlob(client, currentEntry));
@@ -348,6 +357,13 @@ export async function publishReview(
 			type: 'blob',
 			sha: jsonBlob.sha
 		});
+		if (input.baseline && input.baseline.slug !== input.review.slug)
+			entries.push({
+				path: `${reviewDirectory}${input.baseline.slug}.json`,
+				mode: '100644',
+				type: 'blob',
+				sha: null
+			});
 		if (input.image) {
 			const imageBlob = await client.request<{ sha: string }>(`${repositoryPath}/git/blobs`, {
 				content: encodeBase64(new Uint8Array(await input.image.arrayBuffer())),
@@ -400,6 +416,10 @@ export async function publishReview(
 		return job.prUrl;
 	}
 	const paths = [reviewPath];
+	if (input.baseline && input.baseline.slug !== input.review.slug)
+		paths.push(
+			`Tidigare adress: /${input.baseline.slug}/ (leder vidare till /${input.review.slug}/)`
+		);
 	if (input.image) paths.push(`content/reviews/images/${input.review.image}`);
 	if (input.baseline && input.baseline.image !== input.review.image)
 		paths.push(

@@ -5,6 +5,10 @@ import { DRINK_CONTAINERS, SODA_RATING_METRICS, VENUE_RATING_METRICS } from '../
 import { isSafeSlug, validateReview } from './validation';
 
 describe('repository content validation', () => {
+	it('rejects invalid and duplicate previous addresses', () => {
+		for (const previousSlugs of ['old', [], ['../x'], ['karta'], ['Testbaren'], ['one', 'ONE']])
+			expect(() => validateReview({ ...fixture, previousSlugs }, 'testbaren.json')).toThrow();
+	});
 	it.each([0.5, 2.5, 4.5])('rejects fractional soda, venue, and legacy ratings: %s', (score) => {
 		expect(() =>
 			validateReview(

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, lstat, realpath } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
+import { reviewSlugs } from '../content/review-slugs.ts';
 import { validateReview } from '../content/validation.ts';
 import type { PublicReview } from '../types/bar-review.ts';
 import type { ReviewImageReference } from '../types/review-editor.ts';
@@ -46,9 +47,11 @@ export async function loadReviewCollection(
 			throw new Error(`Otillåten innehållsfil: ${entry.name}`);
 		const bytes = await readFile(join(contentDirectory, entry.name));
 		const review = validateReview(JSON.parse(bytes.toString('utf8')), entry.name);
-		const slugKey = review.slug.toLowerCase();
-		if (slugs.has(slugKey)) throw new Error(`Duplicerad slug: ${review.slug}`);
-		slugs.add(slugKey);
+		for (const slug of reviewSlugs(review)) {
+			const slugKey = slug.toLowerCase();
+			if (slugs.has(slugKey)) throw new Error(`Duplicerad slug: ${slug}`);
+			slugs.add(slugKey);
+		}
 		const imagePath = join(imageDirectory, review.image);
 		const stat = await lstat(imagePath);
 		if (

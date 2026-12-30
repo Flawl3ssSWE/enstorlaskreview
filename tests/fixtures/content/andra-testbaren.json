@@ -2,6 +2,7 @@
 	"title": "Andra testbaren",
 	"description": "**En testrecension**, inte en verklig bar.",
 	"slug": "andra-testbaren",
+	"previousSlugs": ["gammal-testbar", "tidigare-testbar"],
 	"image": "test-bar.png",
 	"location": "Testgatan 1, Göteborg",
 	"author": "test",
