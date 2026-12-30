@@ -1,0 +1,30 @@
+{
+	"title": "Julmust Mandarin Utan Socker",
+	"sodaId": "hammars-bryggeri-julmust-mandarin-utan-socker",
+	"slug": "hammars-bryggeri-julmust-mandarin-utan-socker-anton",
+	"image": "hammars-bryggeri-julmust-mandarin-utan-socker-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-30T20:47:33.092Z",
+	"updatedAt": "2026-12-30T20:47:33.092Z",
+	"author": "Anton",
+	"description": "Finns svaga toner av julmust, men på något sätt så tas det över den svaga mandarinsmaken. Julmusten kommer dock tillbaka delvis i eftersmaken där den kombineras med mandarin. Vet dock inte om jag hade sagt att det här funkar för det finns inte tillräckligt med smak.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 3, "body": 1, "bitterness": 1 },
+		"ratings": { "taste": 1, "balance": 3, "aftertaste": 3, "mouthfeel": 2 },
+		"extras": { "value": 5, "name": 4, "packaging": 4 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 330,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Hammars Bryggeri",
+	"beerPriceKr": 10,
+	"isOnSale": true,
+	"imageFocusX": 50,
+	"imageFocusY": 63.994169096209916,
+	"imageZoom": 1
+}
