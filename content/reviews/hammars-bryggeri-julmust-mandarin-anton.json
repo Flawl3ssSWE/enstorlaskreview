@@ -1,18 +1,19 @@
 {
-	"title": "Apelsin",
+	"title": "Julmust Mandarin",
 	"sodaId": "hammars-bryggeri-apelsin",
-	"slug": "hammars-bryggeri-apelsin-anton",
+	"slug": "hammars-bryggeri-julmust-mandarin-anton",
+	"previousSlugs": ["hammars-bryggeri-apelsin-anton"],
 	"image": "hammars-bryggeri-apelsin-anton.webp",
 	"location": "",
 	"createdAt": "2026-12-26T18:26:01.280Z",
-	"updatedAt": "2026-12-26T18:26:01.280Z",
+	"updatedAt": "2026-12-30T22:39:59.225Z",
 	"author": "Anton",
 	"description": "Smakar lite svaga men trevliga av julmust och en svagare toner av apelsin/mandarin.",
 	"favorite": false,
 	"repurchasePotential": 1,
 	"sodaTasting": {
 		"profile": { "sweetness": 3, "acidity": 2, "carbonation": 2, "body": 2, "bitterness": 1 },
-		"ratings": { "taste": 3, "balance": 4, "aftertaste": 4, "mouthfeel": 3 },
+		"ratings": { "taste": 3, "balance": 4, "aftertaste": 3, "mouthfeel": 3 },
 		"extras": { "value": 5, "name": 5, "packaging": 4 }
 	},
 	"container": "Flaska",
