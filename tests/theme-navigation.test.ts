@@ -1,3 +1,4 @@
+import { waitForHydration } from './hydration';
 import { expect, test } from '@playwright/test';
 
 const basePath = process.env.BASE_PATH ?? '';
@@ -14,6 +15,7 @@ test('warm themes persist across pages and reloads under the static CSP', async 
 	});
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto('./');
+	await waitForHydration(page);
 	const toggle = page.getByRole('button', { name: 'Mörkt läge', exact: true });
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
@@ -35,6 +37,7 @@ test('warm themes persist across pages and reloads under the static CSP', async 
 	await page.setViewportSize({ width: 320, height: 700 });
 	await page.screenshot({ path: testInfo.outputPath('review-light-mobile.png'), fullPage: true });
 	await page.goto('./');
+	await waitForHydration(page);
 	await page.screenshot({ path: testInfo.outputPath('home-light-mobile.png'), fullPage: true });
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await toggle.click();
@@ -55,6 +58,7 @@ test('theme switching works when local storage is unavailable', async ({ page })
 		};
 	});
 	await page.goto('./');
+	await waitForHydration(page);
 	await page.getByRole('button', { name: 'Mörkt läge', exact: true }).click();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	await page.getByRole('button', { name: 'Mörkt läge', exact: true }).click();
@@ -64,6 +68,7 @@ test('theme switching works when local storage is unavailable', async ({ page })
 test('mobile menu supports keyboard dismissal and closes after navigation', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 700 });
 	await page.goto('./');
+	await waitForHydration(page);
 	const toggle = page.getByRole('button', { name: 'Meny', exact: true });
 	const menu = page.getByRole('dialog', { name: 'Meny', exact: true });
 	await toggle.focus();

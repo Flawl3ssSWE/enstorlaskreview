@@ -1104,7 +1104,7 @@
 		<p role="status" class="sr-only">Steg {step + 1} av {steps.length}: {steps[step]}</p>
 	{/if}
 	<form bind:this={editorForm} onsubmit={exportReview} novalidate>
-		<fieldset disabled={publishing || connecting} class="min-w-0">
+		<fieldset disabled={!ready || publishing || connecting} class="min-w-0">
 			{#if referenceReviews.length && (!wizard || step === 1 || step === 2)}
 				<details class="glass-panel mb-4 px-4 sm:px-5">
 					<summary class="min-h-11 cursor-pointer py-3 font-semibold">

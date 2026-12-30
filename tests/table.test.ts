@@ -1,3 +1,4 @@
+import { waitForHydration } from './hydration';
 import { expect, test } from '@playwright/test';
 
 const basePath = process.env.BASE_PATH ?? '';
@@ -7,6 +8,7 @@ test('a test soda follows V2 calibration and stays outside the published reviews
 }) => {
 	await page.setViewportSize({ width: 320, height: 812 });
 	await page.goto('table/');
+	await waitForHydration(page);
 	const reviews = page.getByRole('table');
 	const originalReviews = await reviews.innerText();
 	const thresholds = page.getByRole('region', { name: 'Gränser för helhetsbetyg' });
@@ -50,6 +52,7 @@ test('calibration sliders update scores, ratings, counts and sorting and can be 
 	page
 }) => {
 	await page.goto('table/');
+	await waitForHydration(page);
 	await page.getByText('Kalibrera poängen', { exact: true }).click();
 	await page.getByLabel('Betygsmodell att kalibrera').selectOption('weighted');
 	const soda = page.locator('tr[data-review="testsoda"]');
@@ -80,6 +83,7 @@ test('calibration sliders update scores, ratings, counts and sorting and can be 
 	await expect(soda).toContainText('Viktad läskmodell');
 	await expect(thresholds.locator('[data-rating-band="2"]')).toContainText('1 läskrecension');
 	await page.reload();
+	await waitForHydration(page);
 	await page.getByText('Kalibrera poängen', { exact: true }).click();
 	await page.getByLabel('Betygsmodell att kalibrera').selectOption('weighted');
 	await expect(sweetness).toHaveValue('15');
@@ -89,6 +93,7 @@ test('V2 includes value by default and the example stays outside published resul
 	page
 }) => {
 	await page.goto('table/');
+	await waitForHydration(page);
 	const formula = page.getByRole('heading', { name: 'Så räknas läskmodell V2' });
 	await expect(formula).toBeHidden();
 	await page.getByText('Så räknas poängen', { exact: true }).click();
@@ -144,6 +149,7 @@ test('overview renders all published reviews and shared thresholds without JavaS
 	await expect(thresholds).toContainText('4,5 till 5 poäng');
 	const table = page.getByRole('table');
 	await expect(table.locator('tr[data-review]')).toHaveCount(6);
+	await expect(table.getByRole('combobox', { name: 'Välj delbetyg' })).toBeDisabled();
 	const soda = table.getByRole('row').filter({ has: page.locator('a[href$="/testsoda/"]') });
 	await expect(soda.getByRole('img', { name: 'Helhetsbetyg 3 av 3' })).toBeVisible();
 	await expect(soda).toContainText('Högsta betyg');
@@ -170,6 +176,7 @@ test('overview renders all published reviews and shared thresholds without JavaS
 
 test('column headings toggle sorting and search retains the chosen order', async ({ page }) => {
 	await page.goto('table/');
+	await waitForHydration(page);
 	const table = page.getByRole('table');
 	const rows = table.locator('tr[data-review]');
 	const names = rows.getByRole('link');
@@ -211,6 +218,7 @@ test('wide table and metric selector fit desktop and stay accessible on mobile',
 	page
 }, testInfo) => {
 	await page.goto('table/');
+	await waitForHydration(page);
 	await page.evaluate(() => document.fonts.ready);
 	const table = page.getByRole('table');
 	const frame = page.getByRole('region', { name: 'Recensionstabell', exact: true });
@@ -291,6 +299,7 @@ test('individual-score selector swaps raw and transformed scores and sorts missi
 
 test('rating cards count only soda reviews in the current search', async ({ page }) => {
 	await page.goto('table/');
+	await waitForHydration(page);
 	const thresholds = page.getByRole('region', { name: 'Gränser för helhetsbetyg' });
 	const search = page.getByRole('searchbox', { name: 'Sök recension eller recensent' });
 	await search.fill('Alex');

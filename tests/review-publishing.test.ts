@@ -220,6 +220,15 @@ async function connect(page: Page, account = 'TestReviewer') {
 	await expect(page.getByText('Ansluten som')).toContainText(account);
 }
 
+test.describe('before the editor mounts', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the token field cannot accept credentials yet', async ({ page }) => {
+		await page.goto('skapa/');
+		await expect(page.locator('#github-token')).toBeDisabled();
+	});
+});
+
 for (const trusted of [true, false]) {
 	test(`first step uses ${trusted ? 'Anton for Flawl3ssSWE' : 'the GitHub first name'} for new reviews only`, async ({
 		page

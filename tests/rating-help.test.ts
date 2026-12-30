@@ -1,3 +1,4 @@
+import { waitForHydration } from './hydration';
 import { openEditorTools } from './review-editor-helpers';
 import { expect, test } from '@playwright/test';
 
@@ -5,6 +6,7 @@ test('rating help opens on hover and keyboard focus and dismisses with Escape', 
 	page
 }) => {
 	await page.goto('testsoda/');
+	await waitForHydration(page);
 	const help = page.getByRole('button', { name: 'Om sötma', exact: true });
 	const tooltip = page.getByRole('tooltip').filter({ hasText: 'Hur söt är läsken?' });
 	await expect(tooltip).toBeHidden();
@@ -23,6 +25,7 @@ test('rating help opens on hover and keyboard focus and dismisses with Escape', 
 test('help fits the mobile viewport and dismisses when tapping outside', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 812 });
 	await page.goto('testsoda/');
+	await waitForHydration(page);
 	await page.getByRole('button', { name: 'Om sötma', exact: true }).click();
 	const tooltip = page.getByRole('tooltip').filter({ hasText: 'Hur söt är läsken?' });
 	await expect(tooltip).toBeVisible();

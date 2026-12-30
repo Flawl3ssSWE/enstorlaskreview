@@ -1,6 +1,6 @@
 <script lang="ts">
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
-	import { onDestroy, type Snippet } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 
 	const generatedId = $props.id();
 	let {
@@ -24,6 +24,9 @@
 	};
 	let open = $state(false);
 	let closeTimer: ReturnType<typeof setTimeout>;
+	onMount(() => {
+		if (document.activeElement === trigger) show();
+	});
 	onDestroy(() => clearTimeout(closeTimer));
 
 	function show() {

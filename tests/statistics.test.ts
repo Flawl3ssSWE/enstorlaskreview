@@ -1,3 +1,4 @@
+import { waitForHydration } from './hydration';
 import { expect, test } from '@playwright/test';
 
 const basePath = process.env.BASE_PATH ?? '';
@@ -37,6 +38,7 @@ test('soda statistics show comparable nutrient records and linked price extremes
 
 test('brand comparisons sort numerically and expose the current direction', async ({ page }) => {
 	await page.goto('statistik/');
+	await waitForHydration(page);
 	const table = page.getByRole('table', {
 		name: 'Genomsnittliga priser och volym per krona för varje märke'
 	});
@@ -56,6 +58,7 @@ test('statistics overview and nutrient sections fit mobile and desktop in both t
 	page
 }, testInfo) => {
 	await page.goto('statistik/');
+	await waitForHydration(page);
 	for (const width of [375, 1280]) {
 		await page.setViewportSize({ width, height: 900 });
 		for (const theme of ['dark', 'light']) {
