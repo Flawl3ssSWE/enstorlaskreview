@@ -1,0 +1,29 @@
+{
+	"title": "Julmust Zero",
+	"sodaId": "nyckelbeyggerier-julmust-zero",
+	"slug": "nyckelbeyggerier-julmust-zero-anton",
+	"image": "nyckelbeyggerier-julmust-zero-anton.webp",
+	"location": "",
+	"createdAt": "2026-12-31T18:51:50.444Z",
+	"updatedAt": "2026-12-31T18:51:50.444Z",
+	"author": "Anton",
+	"description": "En helt okej julmust utan socker, finns en smak där som är trevlig kunde dock varit lite ”starkare”. Blev en sjuk skumkrona när jag hällde upp lite oförsiktigt. Flaskan är väldigt lyxig, nästan så man kan undra om det höga priset är för den.",
+	"favorite": false,
+	"repurchasePotential": 2,
+	"sodaTasting": {
+		"profile": { "sweetness": 3, "acidity": 1, "carbonation": 4, "body": 2, "bitterness": 1 },
+		"ratings": { "taste": 3, "balance": 5, "aftertaste": 5, "mouthfeel": 4 },
+		"extras": { "value": 2, "name": 5, "packaging": 5 }
+	},
+	"container": "Flaska",
+	"volumeMl": 1000,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Glas"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Nyckelbeyggerier",
+	"beerPriceKr": 49,
+	"imageFocusX": 50,
+	"imageFocusY": 61.69590643274848,
+	"imageZoom": 1
+}
