@@ -1,0 +1,29 @@
+{
+	"title": "Julmust Sockerfri",
+	"sodaId": "zeunerts-julmust-sockerfri",
+	"slug": "zeunerts-julmust-sockerfri-anton",
+	"image": "zeunerts-julmust-sockerfri-anton.webp",
+	"location": "",
+	"createdAt": "2027-01-01T17:53:05.987Z",
+	"updatedAt": "2027-01-01T17:53:05.987Z",
+	"author": "Anton",
+	"description": "Är som klassiska Zeunerts julmusten, vilken jag inte är ett superstort fan av. Dock hade den lite mindre kolsyra och var inte lika besk.",
+	"favorite": false,
+	"repurchasePotential": 1,
+	"sodaTasting": {
+		"profile": { "sweetness": 2, "acidity": 1, "carbonation": 2, "body": 2, "bitterness": 2 },
+		"ratings": { "taste": 2, "balance": 3, "aftertaste": 3, "mouthfeel": 4 },
+		"extras": { "value": 4, "name": 5, "packaging": 5 }
+	},
+	"container": "Glasflaska",
+	"volumeMl": 500,
+	"sugarType": "sugar-free",
+	"servingMethods": ["Originalförpackning"],
+	"servingTemperature": "Kylskåpskall",
+	"servedWithIce": false,
+	"beerBrand": "Zeunerts",
+	"beerPriceKr": 11,
+	"imageFocusX": 50,
+	"imageFocusY": 83.91812865497074,
+	"imageZoom": 1
+}
